@@ -329,10 +329,6 @@ body::before {
 /* --- the diary --- */
 
 .diary {
-  width: 100
-/* --- the diary --- */
-
-.diary {
   width: 100%;
   padding: 1.5rem 1.6rem 1.2rem;
   border: 1px solid var(--line);
