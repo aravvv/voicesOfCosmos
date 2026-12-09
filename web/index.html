@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voices of Cosmos</title>
+<meta name="description" content="Ask the International Space Station where it is, listen to the music its numbers make, and read what it wrote in its diary.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="stage">
+
+  <header class="masthead">
+    <span class="star" aria-hidden="true">✦</span>
+    <span class="wordmark">voices of cosmos</span>
+  </header>
+
+  <h1 class="headline">
+    There is a small house above your head.
+    <span class="soft">It has been moving all night.</span>
+  </h1>
+
+  <p class="lede">
+    The International Space Station circles the planet every ninety minutes.
+    Its numbers never sit still, so every listen comes out different.
+  </p>
+
+  <button class="ask" id="ask" type="button">
+    <span class="pulse" aria-hidden="true"></span>
+    <span class="ask-label">Where is the International Space Station right now?</span>
+  </button>
+
+  <section id="story" class="story" aria-live="polite"></section>
+
+  <footer class="foot">
+    <p>
+      Live numbers from <a href="https://wheretheiss.at" rel="noreferrer">Where the ISS at?</a>
+      and <a href="https://api.nasa.gov" rel="noreferrer">NASA</a>.
+      Nothing is stored and nothing is sent anywhere else.
+    </p>
+  </footer>
+
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
