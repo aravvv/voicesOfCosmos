@@ -1,5 +1,5 @@
 // Ask the station where it is, and put the answer on the page.
-import { regionFor, regionPhrase } from './cosmos.js';
+import { regionFor, regionPhrase, musicFor, mappingLine } from './cosmos.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 
@@ -85,9 +85,11 @@ function actionsBlock(iss) {
     const button = event.target.closest('button.act');
     if (!button) return;
     note.hidden = false;
-    note.textContent = button.dataset.action === 'music'
-      ? 'The little studio is still being wired up. Music lands in the next step.'
-      : 'The diary page is still blank. It gets written in a later step.';
+    if (button.dataset.action === 'music') {
+      note.textContent = `This moment maps to ${mappingLine(musicFor(iss))}. The studio itself is next.`;
+    } else {
+      note.textContent = 'The diary page is still blank. It gets written in a later step.';
+    }
   });
 
   return wrap;

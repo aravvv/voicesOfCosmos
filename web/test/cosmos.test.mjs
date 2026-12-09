@@ -30,3 +30,52 @@ test('oceans keep the definite article and land does not', () => {
 test('the boxes are coarse, and that is documented', () => {
   assert.equal(regionFor(0, 0).name, 'Africa');
 });
+
+// --- the music mapping -------------------------------------------------
+
+import { musicFor, noteName, mappingLine } from '../cosmos.js';
+
+const snapshot = {
+  latitude: 49.85,
+  longitude: -126.37,
+  altitude: 418.02,
+  velocity: 27609.49,
+  visibility: 'daylight',
+};
+
+test('altitude sets the octave and therefore the root', () => {
+  const music = musicFor(snapshot, 0);
+  assert.equal(music.baseOctave.toFixed(2), '4.20');
+  assert.equal(music.rootShift, 2);
+  assert.equal(noteName(music.notes[0]), 'D4');
+});
+
+test('speed sets the tempo and the density', () => {
+  const slow = musicFor({ ...snapshot, velocity: 27400 }, 0);
+  const fast = musicFor({ ...snapshot, velocity: 27800 }, 0);
+  assert.equal(slow.tempo, 56);
+  assert.equal(fast.tempo, 68);
+  assert.ok(fast.noteDensity > slow.noteDensity);
+});
+
+test('eclipse is darker than daylight', () => {
+  const day = musicFor(snapshot, 0);
+  const night = musicFor({ ...snapshot, visibility: 'eclipsed' }, 0);
+  assert.ok(night.brightness < day.brightness);
+});
+
+test('space weather thickens the harmony', () => {
+  assert.ok(musicFor(snapshot, 12).complexity > musicFor(snapshot, 0).complexity);
+});
+
+test('the region picks the scale', () => {
+  assert.equal(musicFor(snapshot, 0).scaleType, 'cosmic'); // North America
+  assert.equal(musicFor({ ...snapshot, latitude: 12.97, longitude: 77.59 }, 0).scaleType, 'ethereal'); // Asia
+});
+
+test('the mapping line reads like a sentence', () => {
+  const line = mappingLine(musicFor(snapshot, 0));
+  assert.match(line, /octave 4\.2/);
+  assert.match(line, /62 bpm/);
+  assert.match(line, /cosmic scale in D4/);
+});
