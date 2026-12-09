@@ -79,3 +79,27 @@ test('the mapping line reads like a sentence', () => {
   assert.match(line, /62 bpm/);
   assert.match(line, /cosmic scale in D4/);
 });
+
+// --- the diary ---------------------------------------------------------
+
+import { diaryFor } from '../cosmos.js';
+
+test('the diary uses the real position and place', () => {
+  const diary = diaryFor(snapshot, { solarEvents: 1 });
+  assert.match(diary.title, /North America/);
+  assert.match(diary.entry, /49\.85 degrees north/);
+  assert.match(diary.entry, /126\.37 degrees west/);
+  assert.match(diary.entry, /418 kilometres up/);
+  assert.match(diary.entry, /1 notice/);
+});
+
+test('the diary is the same every time for the same snapshot', () => {
+  assert.deepEqual(diaryFor(snapshot), diaryFor(snapshot));
+});
+
+test('a quiet Sun and an unknown Sun read differently', () => {
+  const quiet = diaryFor(snapshot, { solarEvents: 0 }).entry;
+  const unknown = diaryFor(snapshot).entry;
+  assert.match(quiet, /quiet for the last few days/);
+  assert.ok(!/space weather/i.test(unknown));
+});

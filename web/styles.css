@@ -325,3 +325,57 @@ body::before {
 }
 
 .link-btn:disabled { color: var(--ink-soft); cursor: progress; }
+
+/* --- the diary --- */
+
+.diary {
+  width: 100
+/* --- the diary --- */
+
+.diary {
+  width: 100%;
+  padding: 1.5rem 1.6rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 207, 138, 0.07), rgba(255, 255, 255, 0.015));
+  animation: rise 0.5s var(--ease) both;
+}
+
+.diary-kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.diary-title {
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.diary-body {
+  margin: 0 0 1rem;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  color: #f7f2e9;
+}
+
+.diary-note {
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 520px) {
+  .diary { padding: 1.2rem 1.1rem 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diary { animation: none; }
+}

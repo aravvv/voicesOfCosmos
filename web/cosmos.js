@@ -128,3 +128,87 @@ export function mappingLine(music) {
   const light = music.brightness > 0.7 ? 'bright' : music.brightness < 0.5 ? 'dark' : 'soft';
   return `octave ${octave} · ${music.tempo} bpm · ${music.scaleType} scale in ${noteName(music.notes[0])} · ${light}`;
 }
+
+// --- the diary ---------------------------------------------------------
+// The same shape as the template path in src/journal_generator.py: pick a
+// line from a small set, fill it with the real readings, never invent one.
+
+function hash(text) {
+  let value = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    value ^= text.charCodeAt(index);
+    value = Math.imul(value, 16777619);
+  }
+  return value >>> 0;
+}
+
+function pick(options, seedText) {
+  return options[hash(seedText) % options.length];
+}
+
+const OPENERS = {
+  daylight: [
+    (region) => `We came over ${region} on the daylight side and I stopped working to watch it slide past the window.`,
+    (region) => `The light changed first, then the ground below: ${region}, open and quiet under the station.`,
+    (region) => `Somewhere over ${region} the station crossed into day and the cabin went gold for a minute.`,
+  ],
+  eclipsed: [
+    (region) => `We are in eclipse again, crossing ${region} in the dark, with nothing below but the occasional town.`,
+    (region) => `Night pass over ${region}. The cabin lights are down and the window is the only bright thing in here.`,
+    (region) => `Eclipse over ${region}, and the station is running on the quiet side of its orbit.`,
+  ],
+  unknown: [
+    (region) => `We crossed ${region} while I was between tasks, and the ground below was the only thing worth looking at.`,
+    (region) => `Somewhere over ${region} the orbit turned and I lost track of which side of the planet we were on.`,
+    (region) => `We came over ${region} on this pass and I watched the coastline go by without writing anything down.`,
+  ],
+};
+
+const CLOSERS = [
+  'Nothing about this is routine yet. I still catch myself watching the curve of the horizon instead of the checklist.',
+  'I wrote the same thing in here last week and I will probably write it again: from up here the planet looks like one place.',
+  'Then the next task came up and the moment closed behind me, the way it always does on a good day.',
+];
+
+const TITLES = [
+  (region) => `Over ${region}`,
+  (region) => `${region}, In Passing`,
+  (region) => `The View Across ${region}`,
+  (region) => `One Orbit Over ${region}`,
+];
+
+/**
+ * Write the diary entry for a snapshot.
+ * solarEvents is null when the space weather has not been asked for yet.
+ */
+export function diaryFor(iss, { solarEvents = null } = {}) {
+  const region = regionFor(iss.latitude, iss.longitude);
+  const place = regionPhrase(region);
+  const light = iss.visibility === 'daylight' ? 'daylight' : iss.visibility === 'eclipsed' ? 'eclipsed' : 'unknown';
+  const seed = `${region.name}|${iss.latitude.toFixed(1)}|${iss.longitude.toFixed(1)}|${light}`;
+
+  const opener = pick(OPENERS[light], `${seed}|opener`)(place);
+
+  const latitudeWord = iss.latitude >= 0 ? 'north' : 'south';
+  const longitudeWord = iss.longitude >= 0 ? 'east' : 'west';
+  const position =
+    `Position on the last check: ${Math.abs(iss.latitude).toFixed(2)} degrees ${latitudeWord}, ` +
+    `${Math.abs(iss.longitude).toFixed(2)} degrees ${longitudeWord}, ` +
+    `${Math.round(iss.altitude)} kilometres up, moving at ${Math.round(iss.velocity)} kilometres an hour.`;
+
+  let weather = '';
+  if (solarEvents === 0) {
+    weather = 'The Sun has been quiet for the last few days: no space weather notices at all.';
+  } else if (typeof solarEvents === 'number' && solarEvents > 0) {
+    weather = `Space weather has been busy: ${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'} in the last few days, and we read every one.`;
+  }
+
+  const closing = pick(CLOSERS, `${seed}|closing`);
+  const title = pick(TITLES, `${seed}|title`)(place);
+
+  return {
+    title,
+    entry: [opener, position, weather, closing].filter(Boolean).join(' '),
+    region,
+  };
+}

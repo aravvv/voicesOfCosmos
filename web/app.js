@@ -1,5 +1,5 @@
 // Ask the station where it is, and put the answer on the page.
-import { regionFor, regionPhrase, musicFor, mappingLine } from './cosmos.js';
+import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor } from './cosmos.js';
 import { play, renderWav } from './audio.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
@@ -139,7 +139,14 @@ function actionsBlock(iss) {
       return;
     }
 
-    note.textContent = 'The diary page is still blank. It gets written in a later step.';
+    const diary = diaryFor(iss);
+    const page = el('article', 'diary');
+    page.append(el('p', 'diary-kicker', 'From the station diary'));
+    page.append(el('h2', 'diary-title', diary.title));
+    page.append(el('p', 'diary-body', diary.entry));
+    page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
+    story.append(page);
+    note.hidden = true;
   });
 
   return wrap;
