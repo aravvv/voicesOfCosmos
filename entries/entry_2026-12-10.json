@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "date": "2026-12-10",
+    "date_utc": "2026-12-09",
+    "generated_at": "2026-12-09T20:30:07+00:00",
+    "local_time": "2026-12-10T02:00:07+05:30",
+    "fetched_at": "2026-12-09T20:29:32+00:00",
+    "missing_sources": []
+  },
+  "iss": {
+    "latitude": 48.1374,
+    "longitude": -173.8241,
+    "altitude_km": 418.8,
+    "velocity_kmh": 27604.9,
+    "footprint_km": 4501.3,
+    "visibility": "daylight",
+    "timestamp": 1796848178,
+    "region": "Pacific Ocean",
+    "source": "https://api.wheretheiss.at/v1/satellites/25544"
+  },
+  "crew": {
+    "count": 12,
+    "iss_count": 9,
+    "people": [
+      {
+        "name": "Oleg Kononenko",
+        "craft": "ISS"
+      },
+      {
+        "name": "Nikolai Chub",
+        "craft": "ISS"
+      },
+      {
+        "name": "Tracy Caldwell Dyson",
+        "craft": "ISS"
+      },
+      {
+        "name": "Matthew Dominick",
+        "craft": "ISS"
+      },
+      {
+        "name": "Michael Barratt",
+        "craft": "ISS"
+      },
+      {
+        "name": "Jeanette Epps",
+        "craft": "ISS"
+      },
+      {
+        "name": "Alexander Grebenkin",
+        "craft": "ISS"
+      },
+      {
+        "name": "Butch Wilmore",
+        "craft": "ISS"
+      },
+      {
+        "name": "Sunita Williams",
+        "craft": "ISS"
+      },
+      {
+        "name": "Li Guangsu",
+        "craft": "Tiangong"
+      },
+      {
+        "name": "Li Cong",
+        "craft": "Tiangong"
+      },
+      {
+        "name": "Ye Guangfu",
+        "craft": "Tiangong"
+      }
+    ],
+    "source": "http://api.open-notify.org/astros.json"
+  },
+  "solar_activity": {
+    "window_days": 2,
+    "count": 1,
+    "events": [
+      {
+        "type": "RBE",
+        "issued": "2026-12-07T21:02Z",
+        "summary": "## Community Coordinated Modeling Center Database Of Notifications, Knowledge, Information ( CCMC DONKI )"
+      }
+    ],
+    "source": "https://api.nasa.gov/DONKI/notifications"
+  },
+  "journal": {
+    "title": "Over Pacific Ocean",
+    "entry": "The light changed first, then the ground below: Pacific Ocean, open and quiet under the station. Position on the last check: 48.14 degrees north, 173.82 degrees west, 419 kilometres up, moving at 27605 kilometres an hour. There are 12 people off the planet right now, counting the other station. Space weather has been busy: 1 notice in the last few days, and we read every one. Then the next task came up and the moment closed behind me, the way it always does on a good day.",
+    "generator": "template",
+    "generated_at": "2026-12-09T20:30:07+00:00"
+  },
+  "music": {
+    "filename": "space_music_2026-12-10.mid",
+    "filepath": "entries/audio/space_music_2026-12-10.mid",
+    "musical_params": {
+      "scale_type": "peaceful",
+      "base_octave": 4.25,
+      "note_density": 0.556,
+      "volume": 61,
+      "harmony_complexity": 0.27,
+      "brightness": 0.85,
+      "region": "Pacific Ocean",
+      "tempo": 62,
+      "altitude_km": 418.8,
+      "velocity_kmh": 27604.9,
+      "visibility": "daylight",
+      "solar_events": 1,
+      "telemetry_complete": true
+    },
+    "description": "A serene ambient piece for the quiet passage over Pacific Ocean and a bright, major tilt.",
+    "generated_at": "2026-12-09T20:30:07+00:00"
+  }
+}

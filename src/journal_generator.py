@@ -1,149 +1,222 @@
-"""
-Journal generator module for creating astronaut diary entries using LLM
-"""
-import os
-from typing import Dict, Any
-from datetime import datetime
-import openai
-from dotenv import load_dotenv
+"""Write the astronaut diary entry that goes with a snapshot.
 
-load_dotenv()
+If OPENAI_API_KEY is set the entry is written by a model (OPENAI_MODEL, default
+gpt-4o-mini). Without a key the generator writes the entry itself from a set of
+templates filled with the real numbers, so the project runs end to end with no
+account and no cost. Either way the entry only mentions values that were
+actually fetched.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+try:  # optional dependency: the pipeline works without it
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:  # pragma: no cover
+    pass
+
+
+def _time_bucket(now: datetime) -> str:
+    hour = now.hour
+    if 5 <= hour < 12:
+        return "morning watch"
+    if 12 <= hour < 17:
+        return "afternoon orbit"
+    if 17 <= hour < 21:
+        return "evening pass"
+    return "night shift"
+
+
+def _pick(options: List[str], seed_text: str) -> str:
+    digest = hashlib.sha256(seed_text.encode("utf-8")).hexdigest()
+    return options[int(digest[:8], 16) % len(options)]
+
 
 class AstronautJournalGenerator:
-    def __init__(self):
-        self.client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
-        
-    def generate_journal_entry(self, space_data: Dict[str, Any]) -> Dict[str, str]:
-        """Generate a poetic astronaut journal entry from space data"""
-        
-        # Extract key information
-        iss_location = space_data.get('iss_location', {})
-        telemetry = space_data.get('telemetry', {})
-        astronauts = space_data.get('astronauts', {})
-        
-        # Create context for the LLM
-        context = self._build_context_prompt(iss_location, telemetry, astronauts)
-        
-        try:
-            # Generate journal entry
-            journal_response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": """You are an astronaut aboard the International Space Station writing in your personal diary. 
-                        Write in first person, be poetic and contemplative, focusing on the wonder of space, Earth's beauty, 
-                        and the human experience in microgravity. Keep entries between 100-200 words. 
-                        Be specific about locations and technical details but make them feel personal and emotional."""
-                    },
-                    {
-                        "role": "user",
-                        "content": context
-                    }
-                ],
-                max_tokens=300,
-                temperature=0.8
-            )
-            
-            journal_text = journal_response.choices[0].message.content.strip()
-            
-            # Generate title
-            title_response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": """Create a poetic, evocative title for an astronaut's journal entry. 
-                        The title should be 3-8 words and capture the essence of the experience. 
-                        Examples: "Whispers Over the Pacific", "Dancing with Aurora", "Silence Above the Sahara"."""
-                    },
-                    {
-                        "role": "user",
-                        "content": f"Create a title for this journal entry: {journal_text[:200]}..."
-                    }
-                ],
-                max_tokens=50,
-                temperature=0.9
-            )
-            
-            title = title_response.choices[0].message.content.strip().replace('"', '')
-            
-            return {
-                'title': title,
-                'journal_entry': journal_text,
-                'generated_at': datetime.now().isoformat()
-            }
-            
-        except Exception as e:
-            print(f"Error generating journal entry: {e}")
-            return self._get_fallback_journal_entry(iss_location, telemetry)
-    
-    def _build_context_prompt(self, iss_location: Dict, telemetry: Dict, astronauts: Dict) -> str:
-        """Build context prompt for LLM"""
-        region = iss_location.get('region', 'Unknown region')
-        lat = iss_location.get('latitude', 0)
-        lon = iss_location.get('longitude', 0)
-        altitude = telemetry.get('altitude_km', 408)
-        velocity = telemetry.get('velocity_kmh', 27600)
-        temperature = telemetry.get('temperature_celsius', 0)
-        cosmic_rays = telemetry.get('cosmic_ray_intensity', 1.0)
-        crew_count = astronauts.get('count', 7)
-        
-        time_of_day = self._get_time_context()
-        
-        prompt = f"""Current situation aboard the ISS:
-        
-Location: Flying over {region} at coordinates {lat:.2f}°, {lon:.2f}°
-Altitude: {altitude} km above Earth
-Velocity: {velocity:,} km/h
-External temperature: {temperature}°C
-Cosmic ray intensity: {cosmic_rays}
-Crew members aboard: {crew_count}
-Time context: {time_of_day}
+    """Turns a snapshot into a diary entry and a title."""
 
-Write a personal diary entry reflecting on this moment in space, the view of Earth below, 
-the technical aspects of the mission, and the emotional experience of being in orbit."""
-        
-        return prompt
-    
-    def _get_time_context(self) -> str:
-        """Get contextual time information"""
-        hour = datetime.now().hour
-        if 5 <= hour < 12:
-            return "Morning watch - Earth awakening below"
-        elif 12 <= hour < 17:
-            return "Afternoon orbit - Sun illuminating continents"
-        elif 17 <= hour < 21:
-            return "Evening pass - City lights beginning to twinkle"
-        else:
-            return "Night shift - Darkness revealing Earth's glow"
-    
-    def _get_fallback_journal_entry(self, iss_location: Dict, telemetry: Dict) -> Dict[str, str]:
-        """Fallback journal entry if API fails"""
-        region = iss_location.get('region', 'the vast ocean')
-        altitude = telemetry.get('altitude_km', 408)
-        
+    def __init__(self, model: str | None = None, api_key: str | None = None) -> None:
+        self.model = model or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+
+    def generate_journal_entry(self, space_data: Dict[str, Any]) -> Dict[str, str]:
+        if self.api_key:
+            try:
+                return self._generate_with_model(space_data)
+            except Exception as exc:  # network, quota, bad key: fall back
+                print(f"Model call failed ({exc}); writing the entry from the data instead.")
+        return self.generate_from_template(space_data)
+
+    # -- model path ---------------------------------------------------------
+
+    def _generate_with_model(self, space_data: Dict[str, Any]) -> Dict[str, str]:
+        from openai import OpenAI
+
+        client = OpenAI(api_key=self.api_key)
+        response = client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an astronaut on the International Space Station writing a personal diary entry. "
+                        "First person, calm and specific, 120 to 180 words. Use only the numbers and names in the "
+                        "prompt, never invent a figure, a crewmate or an event. No headings, no emoji."
+                    ),
+                },
+                {"role": "user", "content": self._context(space_data)},
+            ],
+            temperature=0.8,
+            max_tokens=400,
+        )
+        text = (response.choices[0].message.content or "").strip()
+
+        title_response = client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Give a 3 to 7 word title for this astronaut diary entry. Reply with the title only.",
+                },
+                {"role": "user", "content": text[:600]},
+            ],
+            temperature=0.9,
+            max_tokens=30,
+        )
+        title = (title_response.choices[0].message.content or "").strip().strip('"')
+
         return {
-            'title': f"Reflections Above {region.title()}",
-            'journal_entry': f"""Another orbit complete, another moment of wonder. 
-            
-            Today finds us {altitude} kilometers above {region}, moving through the cosmos at impossible speeds yet feeling perfectly still. The silence up here is profound - broken only by the gentle hum of life support systems that keep us tethered to existence.
-            
-            Looking down at Earth, I'm struck by how fragile and beautiful our home appears. No borders visible from this height, just the flowing blues and greens of a living world. The solar panels catch the light just right, and for a moment, everything feels perfectly aligned.
-            
-            These moments remind me why we're here - not just as explorers, but as witnesses to the extraordinary.""",
-            'generated_at': datetime.now().isoformat()
+            "title": title,
+            "entry": text,
+            "generator": f"openai:{self.model}",
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
 
+    def _context(self, space_data: Dict[str, Any]) -> str:
+        iss = space_data.get("iss", {})
+        crew = space_data.get("crew", {})
+        solar = space_data.get("solar_activity", {})
+        names = ", ".join(person["name"] for person in crew.get("people", []) if person.get("name"))
+
+        lines = [
+            f"Position: {iss.get('latitude'):.2f} N/S, {iss.get('longitude'):.2f} E/W, over {iss.get('region')}",
+            f"Altitude: {iss.get('altitude_km')} km, velocity: {iss.get('velocity_kmh')} km/h",
+            f"Light: {'daylight' if iss.get('visibility') == 'daylight' else 'in eclipse'}",
+            f"Crew aboard: {crew.get('count')}" + (f" ({names})" if names else ""),
+            f"Space weather notices in the last {solar.get('window_days', 2)} days: {solar.get('count')}",
+            f"Time on the ground: {_time_bucket(datetime.now())}",
+        ]
+        return "Snapshot of the station right now:\n" + "\n".join(lines)
+
+    # -- no-key path --------------------------------------------------------
+
+    def generate_from_template(self, space_data: Dict[str, Any]) -> Dict[str, str]:
+        iss = space_data.get("iss", {})
+        crew = space_data.get("crew", {})
+        solar = space_data.get("solar_activity", {})
+
+        region = iss.get("region") or "the open ocean"
+        lat = iss.get("latitude") or 0.0
+        lon = iss.get("longitude") or 0.0
+        altitude = iss.get("altitude_km")
+        velocity = iss.get("velocity_kmh")
+        visibility = iss.get("visibility")
+        crew_count = crew.get("count")
+        solar_count = solar.get("count")
+        seed = f"{region}-{round(lat, 1)}-{round(lon, 1)}-{visibility}"
+
+        if visibility == "daylight":
+            openers = [
+                f"We came over {region} on the daylight side and I stopped working to watch it slide past the window.",
+                f"The light changed first, then the ground below: {region}, open and quiet under the station.",
+                f"Somewhere over {region} the station crossed into day and the cabin went gold for a minute.",
+            ]
+        elif visibility == "eclipsed":
+            openers = [
+                f"We are in eclipse again, crossing {region} in the dark, with nothing below but the occasional town.",
+                f"Night pass over {region}. The cabin lights are down and the window is the only bright thing in here.",
+                f"Eclipse over {region}, and the station is running on the quiet side of its orbit.",
+            ]
+        else:
+            openers = [
+                f"We crossed {region} while I was between tasks, and the ground below was the only thing worth looking at.",
+                f"Somewhere over {region} the orbit turned and I lost track of which side of the planet we were on.",
+                f"We came over {region} on this pass and I watched the coastline go by without writing anything down.",
+            ]
+
+        opener = _pick(openers, seed + "-opener")
+
+        position = (
+            f"Position on the last check: {abs(lat):.2f} degrees {'north' if lat >= 0 else 'south'}, "
+            f"{abs(lon):.2f} degrees {'east' if lon >= 0 else 'west'}"
+            + (f", {altitude:.0f} kilometres up" if altitude else "")
+            + (f", moving at {velocity:.0f} kilometres an hour" if velocity else "")
+            + "."
+        )
+
+        crew_line = (
+            f"There are {crew_count} people off the planet right now, counting the other station."
+            if crew_count
+            else "I have not seen the crew list today, but the station feels full."
+        )
+
+        if solar_count == 0:
+            solar_line = "The Sun has been quiet for the last few days: no space weather notices at all."
+        elif solar_count:
+            plural = "notice" if solar_count == 1 else "notices"
+            solar_line = f"Space weather has been busy: {solar_count} {plural} in the last few days, and we read every one."
+        else:
+            solar_line = "We have not had the space weather summary yet today."
+
+        closing = _pick(
+            [
+                "Nothing about this is routine yet. I still catch myself watching the curve of the horizon instead of the checklist.",
+                "I wrote the same thing in here last week and I will probably write it again: from up here the planet looks like one place.",
+                "Then the next task came up and the moment closed behind me, the way it always does on a good day.",
+            ],
+            seed + "-closing",
+        )
+
+        title = _pick(
+            [
+                f"Over {region}",
+                f"{region}, In Passing",
+                f"The View Across {region}",
+                f"One Orbit Over {region}",
+            ],
+            seed + "-title",
+        )
+
+        entry = " ".join([opener, position, crew_line, solar_line, closing])
+
+        return {
+            "title": title,
+            "entry": entry,
+            "generator": "template",
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+
+
 if __name__ == "__main__":
-    # Test with mock data
-    mock_data = {
-        'iss_location': {'region': 'Pacific Ocean', 'latitude': 25.5, 'longitude': -150.2},
-        'telemetry': {'altitude_km': 415.2, 'velocity_kmh': 27580, 'temperature_celsius': -89},
-        'astronauts': {'count': 7}
+    demo = {
+        "iss": {
+            "latitude": 42.09,
+            "longitude": 170.87,
+            "altitude_km": 418.3,
+            "velocity_kmh": 27602.1,
+            "visibility": "daylight",
+            "region": "Pacific Ocean",
+        },
+        "crew": {"count": 7, "people": []},
+        "solar_activity": {"count": 0, "events": []},
     }
-    
-    generator = AstronautJournalGenerator()
-    entry = generator.generate_journal_entry(mock_data)
-    print(f"Title: {entry['title']}")
-    print(f"Entry: {entry['journal_entry']}")
+    entry = AstronautJournalGenerator(api_key=None).generate_from_template(demo)
+    print(entry["title"])
+    print()
+    print(entry["entry"])
