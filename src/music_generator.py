@@ -157,7 +157,7 @@ class SpaceMusicGenerator:
         for note in chord_notes:
             track.append(mido.Message("note_on", channel=0, note=note, velocity=volume, time=0))
 
-        hold_time = int(self._total_ticks(params) * 0.8)
+        hold_time = int(self._total_ticks(params) * 0.95)
         for index, note in enumerate(chord_notes):
             track.append(mido.Message("note_off", channel=0, note=note, velocity=0, time=hold_time if index == 0 else 0))
 
@@ -168,7 +168,7 @@ class SpaceMusicGenerator:
         note_count = max(1, int(params["note_density"] * 12))
         total_ticks = self._total_ticks(params)
         step = int(total_ticks / note_count)
-        note_duration = max(1, int(step / 2))
+        note_duration = max(1, int(step * 0.9))
 
         for _ in range(note_count):
             note = scale_notes[int(rng.integers(0, len(scale_notes)))]

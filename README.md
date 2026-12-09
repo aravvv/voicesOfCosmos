@@ -32,6 +32,13 @@ python -m src.voices_of_space --once
 
 Output goes to `entries/entry_YYYY-MM-DD.json` and `entries/audio/space_music_YYYY-MM-DD.mid`.
 
+To listen to it, render the MIDI to audio. The renderer is a small additive synth, so nothing needs to be installed beyond the requirements:
+
+```bash
+python -m src.audio_renderer entries/audio/space_music_YYYY-MM-DD.mid out.wav
+ffmpeg -i out.wav -b:a 192k out.mp3     # optional, smaller file
+```
+
 Without an `OPENAI_API_KEY` the diary entry is written from templates filled with the real readings, so the pipeline runs with no account and no cost. With a key, `OPENAI_MODEL` (default `gpt-4o-mini`) writes it instead.
 
 ## Tests
@@ -68,6 +75,7 @@ src/
   data_ingestion.py     live ISS, crew and space weather snapshot
   journal_generator.py  diary entry, from a model or from templates
   music_generator.py    snapshot to MIDI
+  audio_renderer.py     MIDI to WAV, no external synth needed
   voices_of_space.py    CLI that ties them together
 tests/
   test_pipeline.py

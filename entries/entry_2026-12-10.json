@@ -2,20 +2,20 @@
   "metadata": {
     "date": "2026-12-10",
     "date_utc": "2026-12-09",
-    "generated_at": "2026-12-09T20:30:07+00:00",
-    "local_time": "2026-12-10T02:00:07+05:30",
-    "fetched_at": "2026-12-09T20:29:32+00:00",
+    "generated_at": "2026-12-09T20:37:53+00:00",
+    "local_time": "2026-12-10T02:07:53+05:30",
+    "fetched_at": "2026-12-09T20:37:41+00:00",
     "missing_sources": []
   },
   "iss": {
-    "latitude": 48.1374,
-    "longitude": -173.8241,
-    "altitude_km": 418.8,
-    "velocity_kmh": 27604.9,
-    "footprint_km": 4501.3,
+    "latitude": 49.8514,
+    "longitude": -126.3684,
+    "altitude_km": 418.02,
+    "velocity_kmh": 27609.49,
+    "footprint_km": 4497.4,
     "visibility": "daylight",
-    "timestamp": 1796848178,
-    "region": "Pacific Ocean",
+    "timestamp": 1796848673,
+    "region": "North America",
     "source": "https://api.wheretheiss.at/v1/satellites/25544"
   },
   "crew": {
@@ -86,30 +86,30 @@
     "source": "https://api.nasa.gov/DONKI/notifications"
   },
   "journal": {
-    "title": "Over Pacific Ocean",
-    "entry": "The light changed first, then the ground below: Pacific Ocean, open and quiet under the station. Position on the last check: 48.14 degrees north, 173.82 degrees west, 419 kilometres up, moving at 27605 kilometres an hour. There are 12 people off the planet right now, counting the other station. Space weather has been busy: 1 notice in the last few days, and we read every one. Then the next task came up and the moment closed behind me, the way it always does on a good day.",
+    "title": "One Orbit Over North America",
+    "entry": "Somewhere over North America the station crossed into day and the cabin went gold for a minute. Position on the last check: 49.85 degrees north, 126.37 degrees west, 418 kilometres up, moving at 27609 kilometres an hour. There are 12 people off the planet right now, counting the other station. Space weather has been busy: 1 notice in the last few days, and we read every one. I wrote the same thing in here last week and I will probably write it again: from up here the planet looks like one place.",
     "generator": "template",
-    "generated_at": "2026-12-09T20:30:07+00:00"
+    "generated_at": "2026-12-09T20:37:53+00:00"
   },
   "music": {
     "filename": "space_music_2026-12-10.mid",
     "filepath": "entries/audio/space_music_2026-12-10.mid",
     "musical_params": {
-      "scale_type": "peaceful",
-      "base_octave": 4.25,
-      "note_density": 0.556,
+      "scale_type": "cosmic",
+      "base_octave": 4.2,
+      "note_density": 0.562,
       "volume": 61,
       "harmony_complexity": 0.27,
       "brightness": 0.85,
-      "region": "Pacific Ocean",
+      "region": "North America",
       "tempo": 62,
-      "altitude_km": 418.8,
-      "velocity_kmh": 27604.9,
+      "altitude_km": 418.02,
+      "velocity_kmh": 27609.49,
       "visibility": "daylight",
       "solar_events": 1,
       "telemetry_complete": true
     },
-    "description": "A serene ambient piece for the quiet passage over Pacific Ocean and a bright, major tilt.",
-    "generated_at": "2026-12-09T20:30:07+00:00"
+    "description": "Wide seventh chords for the lights of North America sliding past and a bright, major tilt.",
+    "generated_at": "2026-12-09T20:37:53+00:00"
   }
 }

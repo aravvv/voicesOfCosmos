@@ -72,6 +72,16 @@ def test_music_file_is_written_and_keeps_to_its_length(tmp_path):
     assert 2.0 <= length <= 6.0, length
 
 
+def test_audio_renderer_writes_a_wav(tmp_path):
+    from src.audio_renderer import render_midi_to_wav
+
+    midi = SpaceMusicGenerator(duration_seconds=3).generate_space_music(SNAPSHOT, out_dir=str(tmp_path))
+    wav = tmp_path / "out.wav"
+    seconds = render_midi_to_wav(midi["filepath"], str(wav))
+    assert wav.exists() and wav.stat().st_size > 44
+    assert 2.0 <= seconds <= 6.0
+
+
 def test_template_journal_uses_real_values():
     entry = AstronautJournalGenerator(api_key=None).generate_journal_entry(SNAPSHOT)
     assert entry["generator"] == "template"

@@ -205,3 +205,7 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# rendered audio, regenerate with src/audio_renderer.py
+entries/audio/*.wav
+entries/audio/*.mp3
