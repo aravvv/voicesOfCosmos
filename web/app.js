@@ -1,5 +1,6 @@
 // Ask the station where it is, and put the answer on the page.
 import { regionFor, regionPhrase, musicFor, mappingLine } from './cosmos.js';
+import { play } from './audio.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 
@@ -81,15 +82,38 @@ function actionsBlock(iss) {
   note.hidden = true;
 
   wrap.append(music, diary, note);
+
+  let player = null;
+  const setMusicLabel = (playing) => {
+    music.querySelector('.act-label').textContent = playing ? 'Stop the music' : 'Make music from this spot';
+    music.classList.toggle('playing', playing);
+  };
+
   wrap.addEventListener('click', (event) => {
     const button = event.target.closest('button.act');
     if (!button) return;
     note.hidden = false;
+
     if (button.dataset.action === 'music') {
-      note.textContent = `This moment maps to ${mappingLine(musicFor(iss))}. The studio itself is next.`;
-    } else {
-      note.textContent = 'The diary page is still blank. It gets written in a later step.';
+      if (player) {
+        player.stop();
+        player = null;
+        setMusicLabel(false);
+        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(iss))}.`;
+        return;
+      }
+      const music = musicFor(iss);
+      player = play(music);
+      setMusicLabel(true);
+      note.textContent = `Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers.`;
+      player.done.then(() => {
+        player = null;
+        setMusicLabel(false);
+      });
+      return;
     }
+
+    note.textContent = 'The diary page is still blank. It gets written in a later step.';
   });
 
   return wrap;

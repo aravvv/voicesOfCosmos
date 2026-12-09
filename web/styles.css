@@ -301,3 +301,12 @@ body::before {
 @media (max-width: 520px) {
   .actions { grid-template-columns: 1fr; }
 }
+
+.act.playing {
+  border-color: rgba(255, 207, 138, 0.55);
+  background: rgba(255, 207, 138, 0.1);
+}
+
+.act.playing .act-icon {
+  animation: breathe 1.4s ease-in-out infinite;
+}
