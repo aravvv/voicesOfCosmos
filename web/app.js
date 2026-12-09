@@ -169,6 +169,7 @@ function actionsBlock(iss, solarEvents) {
     }
 
     const diary = diaryFor(iss, { solarEvents });
+    story.querySelectorAll('.diary').forEach((old) => old.remove());
     const page = el('article', 'diary');
     page.append(el('p', 'diary-kicker', 'From the station diary'));
     page.append(el('h2', 'diary-title', diary.title));

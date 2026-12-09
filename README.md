@@ -1,6 +1,31 @@
 # Voices of Cosmos
 
+**Live page: https://aravvv.github.io/voicesOfCosmos/**
+
 One snapshot of the International Space Station in, one diary entry and one short piece of ambient music out.
+
+## The page
+
+The live page asks one question, "Where is the International Space Station right now?", and answers it with the station's real position. From there you can make music out of that moment, save it as a WAV, or read the diary entry it wrote.
+
+It is a static site in `web/`, hosted free on GitHub Pages. There is no server, no build step and no key in the page:
+
+| File | What it does |
+| --- | --- |
+| `web/index.html` | the page itself |
+| `web/styles.css` | the layout and the look |
+| `web/app.js` | asks the station and NASA, draws the cards, wires the buttons |
+| `web/cosmos.js` | the logic with no DOM in it: region, music mapping, diary |
+| `web/audio.js` | the synth: plays in the browser, or renders a WAV offline |
+| `web/test/cosmos.test.mjs` | tests for `cosmos.js`, run with node |
+
+The page talks to two public APIs straight from the browser, both of which allow it: [Where the ISS at?](https://wheretheiss.at) for the station, and NASA's DONKI feed for space weather (on NASA's shared demo key). Nothing is stored and nothing is sent anywhere else.
+
+Run the page's tests with:
+
+```bash
+node --test web/test/*.test.mjs
+```
 
 Every day the station gives us a position, an altitude, a velocity, whether it is in daylight or eclipse, who is aboard and what the Sun has been doing. The project turns that moment into something you can listen to and read.
 
@@ -71,6 +96,7 @@ Note choices are seeded from the snapshot, so the same pass over the same place 
 ## Layout
 
 ```
+web/                    the live page (GitHub Pages serves this folder)
 src/
   data_ingestion.py     live ISS, crew and space weather snapshot
   journal_generator.py  diary entry, from a model or from templates

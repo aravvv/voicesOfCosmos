@@ -1,10 +1,9 @@
-name: Deploy to GitHub Pages
+name: Deploy the web page to GitHub Pages
 
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,12 +23,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v4
-      - name: Upload artifact
+        with:
+          enablement: true
+      - name: Upload the web folder
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './portfolio'
-      - name: Deploy to GitHub Pages
+          path: './web'
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
