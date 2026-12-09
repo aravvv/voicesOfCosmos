@@ -208,4 +208,3 @@ __marimo__/
 
 # rendered audio, regenerate with src/audio_renderer.py
 entries/audio/*.wav
-entries/audio/*.mp3
