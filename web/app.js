@@ -3,6 +3,10 @@ import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor } from './cosm
 import { play, renderWav } from './audio.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
+const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
+// NASA's shared demo key: not a secret, rate limited, and the page copes
+// with it being busy.
+const NASA_KEY = 'DEMO_KEY';
 
 const ask = document.querySelector('#ask');
 const askLabel = ask.querySelector('.ask-label');
@@ -25,7 +29,24 @@ function longitude(value) {
   return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? 'E' : 'W'}`;
 }
 
-function locationCard(iss) {
+async function fetchSolarEvents() {
+  const end = new Date();
+  const start = new Date(end.getTime() - 2 * 24 * 60 * 60 * 1000);
+  const day = (date) => date.toISOString().slice(0, 10);
+  const url = `${SOLAR_URL}?startDate=${day(start)}&endDate=${day(end)}&type=all&api_key=${NASA_KEY}`;
+
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`NASA answered ${response.status}`);
+    const notices = await response.json();
+    return Array.isArray(notices) ? notices.length : 0;
+  } catch (error) {
+    console.warn('No space weather this time', error);
+    return null;
+  }
+}
+
+function locationCard(iss, solarEvents) {
   const region = regionFor(iss.latitude, iss.longitude);
 
   const card = el('article', 'card');
@@ -42,6 +63,14 @@ function locationCard(iss) {
   fact('Height', `${iss.altitude.toFixed(1)} km`);
   fact('Speed', `${whole.format(iss.velocity)} km/h`);
   fact('Light', iss.visibility === 'daylight' ? 'in daylight' : 'in the dark');
+  fact(
+    'Sun',
+    solarEvents === null
+      ? 'no word yet'
+      : solarEvents === 0
+        ? 'quiet'
+        : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`
+  );
   card.append(facts);
 
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
@@ -64,7 +93,7 @@ async function fetchIss() {
   }
 }
 
-function actionsBlock(iss) {
+function actionsBlock(iss, solarEvents) {
   const wrap = el('div', 'actions');
   wrap.append(el('p', 'actions-kicker', 'Two things it can do with this moment'));
 
@@ -99,10 +128,10 @@ function actionsBlock(iss) {
         player.stop();
         player = null;
         setMusicLabel(false);
-        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(iss))}.`;
+        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(iss, solarEvents ?? 0))}.`;
         return;
       }
-      const music = musicFor(iss);
+      const music = musicFor(iss, solarEvents ?? 0);
       player = play(music);
       setMusicLabel(true);
 
@@ -139,7 +168,7 @@ function actionsBlock(iss) {
       return;
     }
 
-    const diary = diaryFor(iss);
+    const diary = diaryFor(iss, { solarEvents });
     const page = el('article', 'diary');
     page.append(el('p', 'diary-kicker', 'From the station diary'));
     page.append(el('h2', 'diary-title', diary.title));
@@ -169,8 +198,8 @@ async function askStation() {
   showLoading();
 
   try {
-    const iss = await fetchIss();
-    story.replaceChildren(locationCard(iss), actionsBlock(iss));
+    const [iss, solarEvents] = await Promise.all([fetchIss(), fetchSolarEvents()]);
+    story.replaceChildren(locationCard(iss, solarEvents), actionsBlock(iss, solarEvents));
     askLabel.textContent = 'Ask again';
   } catch (error) {
     showError();
