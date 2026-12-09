@@ -1,16 +1,92 @@
-// The page starts here. Each step of the flow is added as it is built.
+// Ask the station where it is, and put the answer on the page.
+const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
+
 const ask = document.querySelector('#ask');
+const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
 
-function say(text) {
-  story.innerHTML = '';
-  const line = document.createElement('p');
-  line.className = 'say';
-  line.textContent = text;
-  story.append(line);
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-ask.addEventListener('click', () => {
+function latitude(value) {
+  return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? 'N' : 'S'}`;
+}
+
+function longitude(value) {
+  return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? 'E' : 'W'}`;
+}
+
+function locationCard(iss) {
+  const card = el('article', 'card');
+  card.append(el('p', 'kicker', 'Right now'));
+
+  const big = el('p', 'big', `${latitude(iss.latitude)}, ${longitude(iss.longitude)}`);
+  card.append(big);
+
+  const facts = el('dl', 'facts');
+  const fact = (label, value) => {
+    const row = el('div', 'fact');
+    row.append(el('dt', null, label), el('dd', null, value));
+    facts.append(row);
+  };
+  fact('Height', `${iss.altitude.toFixed(1)} km`);
+  fact('Speed', `${whole.format(iss.velocity)} km/h`);
+  fact('Light', iss.visibility === 'daylight' ? 'in daylight' : 'in the dark');
+  card.append(facts);
+
+  card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
+  return card;
+}
+
+async function fetchIss() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(ISS_URL, { signal: controller.signal, cache: 'no-store' });
+    if (!response.ok) throw new Error(`the station answered ${response.status}`);
+    const data = await response.json();
+    if (typeof data.latitude !== 'number' || typeof data.longitude !== 'number') {
+      throw new Error('the answer had no position in it');
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function showLoading() {
+  const line = el('p', 'say say-loading', 'Asking the station where it is...');
+  story.replaceChildren(line);
+}
+
+function showError() {
+  story.replaceChildren(
+    el('p', 'say say-error', 'The station is not answering right now. Its signal comes and goes. Try again in a moment.')
+  );
+}
+
+async function askStation() {
   ask.disabled = true;
-  say('Asking the station where it is...');
-});
+  askLabel.textContent = 'Asking the station...';
+  showLoading();
+
+  try {
+    const iss = await fetchIss();
+    story.replaceChildren(locationCard(iss));
+    askLabel.textContent = 'Ask again';
+  } catch (error) {
+    showError();
+    askLabel.textContent = 'Where is the International Space Station right now?';
+    console.error(error);
+  } finally {
+    ask.disabled = false;
+  }
+}
+
+ask.addEventListener('click', askStation);
