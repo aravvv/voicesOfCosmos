@@ -63,6 +63,36 @@ async function fetchIss() {
   }
 }
 
+function actionsBlock(iss) {
+  const wrap = el('div', 'actions');
+  wrap.append(el('p', 'actions-kicker', 'Two things it can do with this moment'));
+
+  const music = el('button', 'act');
+  music.type = 'button';
+  music.dataset.action = 'music';
+  music.append(el('span', 'act-icon', '♪'), el('span', 'act-label', 'Make music from this spot'));
+
+  const diary = el('button', 'act');
+  diary.type = 'button';
+  diary.dataset.action = 'diary';
+  diary.append(el('span', 'act-icon', '✎'), el('span', 'act-label', 'Read what it wrote in its diary'));
+
+  const note = el('p', 'act-note');
+  note.hidden = true;
+
+  wrap.append(music, diary, note);
+  wrap.addEventListener('click', (event) => {
+    const button = event.target.closest('button.act');
+    if (!button) return;
+    note.hidden = false;
+    note.textContent = button.dataset.action === 'music'
+      ? 'The little studio is still being wired up. Music lands in the next step.'
+      : 'The diary page is still blank. It gets written in a later step.';
+  });
+
+  return wrap;
+}
+
 function showLoading() {
   const line = el('p', 'say say-loading', 'Asking the station where it is...');
   story.replaceChildren(line);
@@ -81,7 +111,7 @@ async function askStation() {
 
   try {
     const iss = await fetchIss();
-    story.replaceChildren(locationCard(iss));
+    story.replaceChildren(locationCard(iss), actionsBlock(iss));
     askLabel.textContent = 'Ask again';
   } catch (error) {
     showError();

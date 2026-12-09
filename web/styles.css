@@ -247,3 +247,57 @@ body::before {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
+
+/* --- what the page can do with the moment --- */
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.actions-kicker {
+  grid-column: 1 / -1;
+  margin: 0.4rem 0 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.act {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.act:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 207, 138, 0.35); }
+.act:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+.act-icon {
+  color: var(--glow);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.act-note {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 520px) {
+  .actions { grid-template-columns: 1fr; }
+}
