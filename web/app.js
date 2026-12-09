@@ -176,7 +176,7 @@ function actionsBlock(iss, solarEvents) {
     page.append(el('p', 'diary-body', diary.entry));
     page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
     story.append(page);
-    note.hidden = true;
+    if (!player) note.hidden = true;
   });
 
   return wrap;
