@@ -1,6 +1,6 @@
 // Ask the station where it is, and put the answer on the page.
 import { regionFor, regionPhrase, musicFor, mappingLine } from './cosmos.js';
-import { play } from './audio.js';
+import { play, renderWav } from './audio.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 
@@ -105,7 +105,33 @@ function actionsBlock(iss) {
       const music = musicFor(iss);
       player = play(music);
       setMusicLabel(true);
-      note.textContent = `Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers.`;
+
+      note.replaceChildren(
+        document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `)
+      );
+      const save = el('button', 'link-btn', 'Save it as a .wav');
+      save.type = 'button';
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        save.textContent = 'Rendering...';
+        try {
+          const blob = await renderWav(music);
+          const url = URL.createObjectURL(blob);
+          const link = el('a');
+          link.href = url;
+          link.download = `space-music-${new Date().toISOString().slice(0, 10)}.wav`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          save.textContent = 'Saved';
+        } catch (error) {
+          save.textContent = 'Could not save it';
+          console.error(error);
+        } finally {
+          save.disabled = false;
+        }
+      });
+      note.append(save);
+
       player.done.then(() => {
         player = null;
         setMusicLabel(false);

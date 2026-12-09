@@ -1,8 +1,9 @@
 // A small synth in the browser, the same shape as src/audio_renderer.py:
 // one soft pad, a sparse melody, and sparkles when the Sun is busy.
 //
-// Everything is scheduled from the numbers the page already fetched, so the
-// piece plays without any server and without downloading an audio file.
+// The same scheduling code drives two things: a live AudioContext for
+// listening, and an OfflineAudioContext for saving a WAV file. Nothing is
+// downloaded and nothing is uploaded either way.
 
 const midiToHz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -22,16 +23,13 @@ function seedFrom(music) {
 }
 
 /**
- * Play the piece built from `music` (the object musicFor returns).
- * Returns { stop, done } where done resolves when the piece ends or is stopped.
+ * Schedule the whole piece into any audio context.
+ * Returns the master gain node so the caller can fade or stop it.
  */
-export function play(music, { seconds = 30 } = {}) {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const context = new AudioCtx();
-
+function buildPiece(context, destination, music, seconds, start) {
   const master = context.createGain();
-  master.gain.setValueAtTime(0.0001, context.currentTime);
-  master.connect(context.destination);
+  master.gain.setValueAtTime(0.0001, start);
+  master.connect(destination);
 
   // two short echoes, standing in for a room
   const delay = context.createDelay(1);
@@ -44,9 +42,8 @@ export function play(music, { seconds = 30 } = {}) {
   delay.connect(feedback);
   feedback.connect(delay);
   delay.connect(wet);
-  wet.connect(context.destination);
+  wet.connect(destination);
 
-  const start = context.currentTime + 0.06;
   const level = 0.22 + (music.volume / 127) * 0.5;
   const random = seeded(seedFrom(music));
 
@@ -71,18 +68,8 @@ export function play(music, { seconds = 30 } = {}) {
   const chord = [music.notes[0], music.notes[2], music.notes[4]];
   if (music.brightness > 0.7) chord.push(music.notes[6]);
   for (const note of chord) {
-    voice(note, start, seconds * 0.95, {
-      peak: 0.05 * level,
-      attack: 1.2,
-      release: 1.5,
-      detune: 6,
-    });
-    voice(note, start, seconds * 0.95, {
-      peak: 0.04 * level,
-      attack: 1.4,
-      release: 1.8,
-      detune: -6,
-    });
+    voice(note, start, seconds * 0.95, { peak: 0.05 * level, attack: 1.2, release: 1.5, detune: 6 });
+    voice(note, start, seconds * 0.95, { peak: 0.04 * level, attack: 1.4, release: 1.8, detune: -6 });
   }
 
   // melody: as many notes as the speed allows, drawn from the same scale
@@ -113,6 +100,19 @@ export function play(music, { seconds = 30 } = {}) {
   master.gain.setValueAtTime(level, start + seconds);
   master.gain.exponentialRampToValueAtTime(0.0001, start + seconds + 1.4);
 
+  return master;
+}
+
+/**
+ * Play the piece built from `music` (the object musicFor returns).
+ * Returns { stop, done } where done resolves when the piece ends or is stopped.
+ */
+export function play(music, { seconds = 30 } = {}) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const context = new AudioCtx();
+  const start = context.currentTime + 0.06;
+  const master = buildPiece(context, context.destination, music, seconds, start);
+
   let finished = false;
   let resolveDone;
   const done = new Promise((resolve) => {
@@ -139,4 +139,54 @@ export function play(music, { seconds = 30 } = {}) {
       resolveDone();
     },
   };
+}
+
+/** Render the same piece offline and return it as a WAV Blob. */
+export async function renderWav(music, { seconds = 30, sampleRate = 44100 } = {}) {
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const length = Math.ceil((seconds + 1.6) * sampleRate);
+  const context = new OfflineCtx(2, length, sampleRate);
+  buildPiece(context, context.destination, music, seconds, 0);
+  const buffer = await context.startRendering();
+  return encodeWav(buffer);
+}
+
+/** 16 bit stereo WAV from an AudioBuffer. */
+function encodeWav(buffer) {
+  const channels = buffer.numberOfChannels;
+  const frames = buffer.length;
+  const bytes = 44 + frames * channels * 2;
+  const view = new DataView(new ArrayBuffer(bytes));
+
+  const ascii = (offset, text) => {
+    for (let index = 0; index < text.length; index += 1) view.setUint8(offset + index, text.charCodeAt(index));
+  };
+
+  ascii(0, 'RIFF');
+  view.setUint32(4, bytes - 8, true);
+  ascii(8, 'WAVE');
+  ascii(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true);
+  view.setUint32(24, buffer.sampleRate, true);
+  view.setUint32(28, buffer.sampleRate * channels * 2, true);
+  view.setUint16(32, channels * 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, 'data');
+  view.setUint32(40, frames * channels * 2, true);
+
+  const data = [];
+  for (let channel = 0; channel < channels; channel += 1) data.push(buffer.getChannelData(channel));
+
+  let offset = 44;
+  for (let frame = 0; frame < frames; frame += 1) {
+    for (let channel = 0; channel < channels; channel += 1) {
+      const sample = Math.max(-1, Math.min(1, data[channel][frame]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([view], { type: 'audio/wav' });
 }

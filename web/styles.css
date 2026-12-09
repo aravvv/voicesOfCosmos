@@ -310,3 +310,18 @@ body::before {
 .act.playing .act-icon {
   animation: breathe 1.4s ease-in-out infinite;
 }
+
+.link-btn {
+  margin-left: 0.15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--glow);
+  font: inherit;
+  font-size: 0.86rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-btn:disabled { color: var(--ink-soft); cursor: progress; }
