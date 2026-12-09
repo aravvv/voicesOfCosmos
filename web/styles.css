@@ -240,3 +240,10 @@ body::before {
   .card { animation: none; }
   .say-loading::after { animation: none; }
 }
+
+.sub {
+  margin: -0.7rem 0 1.1rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}

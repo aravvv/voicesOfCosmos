@@ -1,4 +1,6 @@
 // Ask the station where it is, and put the answer on the page.
+import { regionFor, regionPhrase } from './cosmos.js';
+
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 
 const ask = document.querySelector('#ask');
@@ -23,11 +25,12 @@ function longitude(value) {
 }
 
 function locationCard(iss) {
+  const region = regionFor(iss.latitude, iss.longitude);
+
   const card = el('article', 'card');
   card.append(el('p', 'kicker', 'Right now'));
-
-  const big = el('p', 'big', `${latitude(iss.latitude)}, ${longitude(iss.longitude)}`);
-  card.append(big);
+  card.append(el('p', 'big', `Over ${regionPhrase(region)}`));
+  card.append(el('p', 'sub', `${latitude(iss.latitude)}, ${longitude(iss.longitude)}`));
 
   const facts = el('dl', 'facts');
   const fact = (label, value) => {
