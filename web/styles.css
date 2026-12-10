@@ -186,6 +186,33 @@ body::before {
   color: var(--glow);
 }
 
+/* --- the map --- */
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0a1024;
+}
+
+.map-sea { fill: #070c1c; }
+.map-grid { stroke: rgba(244, 239, 230, 0.07); stroke-width: 0.4; }
+.map-land { fill: rgba(196, 188, 214, 0.26); stroke: rgba(244, 239, 230, 0.34); stroke-width: 0.35; }
+.map-halo { fill: rgba(255, 207, 138, 0.22); transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
+.map-dot { fill: var(--glow); }
+
+@keyframes halo {
+  0%, 100% { transform: scale(0.55); opacity: 0.85; }
+  50% { transform: scale(1.25); opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-halo { animation: none; }
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
@@ -242,7 +269,7 @@ body::before {
 }
 
 .sub {
-  margin: -0.7rem 0 1.1rem;
+  margin: 0 0 1.1rem;
   font-size: 0.95rem;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;

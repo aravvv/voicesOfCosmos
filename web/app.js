@@ -1,6 +1,7 @@
 // Ask the station where it is, and put the answer on the page.
 import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor } from './cosmos.js';
 import { play, renderWav } from './audio.js';
+import { mapFor } from './map.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -52,6 +53,7 @@ function locationCard(iss, solarEvents) {
   const card = el('article', 'card');
   card.append(el('p', 'kicker', 'Right now'));
   card.append(el('p', 'big', `Over ${regionPhrase(region)}`));
+  card.append(mapFor(iss.latitude, iss.longitude));
   card.append(el('p', 'sub', `${latitude(iss.latitude)}, ${longitude(iss.longitude)}`));
 
   const facts = el('dl', 'facts');
