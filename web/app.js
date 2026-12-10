@@ -9,6 +9,7 @@ import {
   mappingRows,
   solarLabel,
   sunLine,
+  lightNote,
   stationFacts,
   NASA_FACTS_URL,
   greatCircleKm,
@@ -124,6 +125,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const stamp = el('p', 'stamp');
   const age = el('span', 'stamp-age');
   const sunline = el('p', 'sun-line');
+  const sunSplit = el('p', 'sun-split');
 
   const facts = el('dl', 'facts');
   const fact = (label) => {
@@ -143,7 +145,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const feedNote = el('p', 'feed-note', sunLabel.note);
   feedNote.hidden = !sunLabel.note;
 
-  card.append(big, map, sub, stamp, sunline, facts, feedNote);
+  card.append(big, map, sub, stamp, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
@@ -177,6 +179,10 @@ function positionCard(iss, solar, { saved = false } = {}) {
     stamp.append(' · ', age);
     startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
+    // The ground sentence and the station's own light are two different facts;
+    // when they seem to contradict, one line says how both can be true.
+    sunSplit.textContent = next.timestamp ? lightNote(next, next.timestamp) : '';
+    sunSplit.hidden = !sunSplit.textContent;
   };
 
   update(iss);

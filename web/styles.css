@@ -965,3 +965,10 @@ body::before {
   gap: 0.4rem 1.1rem;
   margin: 0.55rem 0 0;
 }
+
+.sun-split {
+  margin: -0.3rem 0 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(255, 214, 138, 0.85);
+}

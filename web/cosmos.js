@@ -69,12 +69,42 @@ export function sunElevation(latitude, longitude, timestamp) {
 }
 
 /** A sentence about the Sun over the station, in plain words. */
+/**
+ * What the light is doing at the point on the ground the station is over.
+ *
+ * This used to end "...the station is in the Earth's shadow", which is a
+ * different fact: at 420 km the station is still in sunlight long after the
+ * ground below has gone dark. The ground sentence now says only what the ground
+ * is doing, and the station's own light comes from its reading.
+ */
 export function sunLine(latitude, longitude, timestamp) {
   const elevation = sunElevation(latitude, longitude, timestamp);
   const rounded = Math.round(elevation);
-  if (elevation > 2) return `The Sun is ${rounded}° above the horizon there.`;
-  if (elevation < -2) return `The Sun is ${Math.abs(rounded)}° below the horizon there: the station is in the Earth's shadow.`;
-  return 'The station is crossing the edge of sunrise or sunset right now.';
+  if (elevation > 2) return `The ground below is in daylight: the Sun is ${rounded}° above the horizon there.`;
+  if (elevation < -2) return `The ground below is in night: the Sun is ${Math.abs(rounded)}° below the horizon there.`;
+  return 'The ground below is at the edge of sunrise or sunset right now.';
+}
+
+/**
+ * When the ground and the station disagree about the light, say which is which
+ * rather than letting two lines on the card contradict each other.
+ */
+export function lightNote(iss, timestamp) {
+  const when = timestamp ?? iss.timestamp;
+  if (!when) return '';
+  const elevation = sunElevation(iss.latitude, iss.longitude, when);
+  const groundDay = elevation > 0;
+  const stationDay = iss.visibility === 'daylight';
+  const stationNight = iss.visibility === 'eclipsed';
+  const altitude = Number.isFinite(iss.altitude) ? Math.round(iss.altitude) : 420;
+
+  if (stationDay && !groundDay) {
+    return `Both can be true: ${altitude} km up the station is still in sunlight while the ground below has already gone dark.`;
+  }
+  if (stationNight && groundDay) {
+    return `The reading says the station is in the Earth's shadow, but the Sun is above the horizon at the ground below. The two disagree, and the LIGHT row is what the reading says.`;
+  }
+  return '';
 }
 
 // --- keeping a moment in a link -----------------------------------------
