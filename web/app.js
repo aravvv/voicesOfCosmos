@@ -14,7 +14,8 @@ import {
   encodeMoment,
   decodeMoment,
 } from './cosmos.js';
-import { play, renderWav, renderBuffer, envelope } from './audio.js';
+import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
+import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
 
@@ -156,7 +157,7 @@ async function fetchIss() {
 
 function actionsBlock(state) {
   const wrap = el('div', 'actions');
-  wrap.append(el('p', 'actions-kicker', 'Two things it can do with this moment'));
+  wrap.append(el('p', 'actions-kicker', 'Three things it can do with this moment'));
 
   const music = el('button', 'act');
   music.type = 'button';
@@ -167,6 +168,11 @@ function actionsBlock(state) {
   diary.type = 'button';
   diary.dataset.action = 'diary';
   diary.append(el('span', 'act-icon', '✎'), el('span', 'act-label', 'Read what it wrote in its diary'));
+
+  const orbit = el('button', 'act');
+  orbit.type = 'button';
+  orbit.dataset.action = 'orbit';
+  orbit.append(el('span', 'act-icon', '↻'), el('span', 'act-label', 'Hear a whole orbit'));
 
   const note = el('p', 'act-note');
   note.hidden = true;
@@ -184,9 +190,14 @@ function actionsBlock(state) {
     el('p', 'how-note', 'The same reading always makes the same piece: the note choices are seeded from the position.')
   );
 
-  wrap.append(music, diary, note, how);
+  wrap.append(music, diary, orbit, note, how);
 
   let player = null;
+  let orbitPlayer = null;
+  const setOrbitLabel = (playing) => {
+    orbit.querySelector('.act-label').textContent = playing ? 'Stop the orbit' : 'Hear a whole orbit';
+    orbit.classList.toggle('playing', playing);
+  };
   const setMusicLabel = (playing) => {
     music.querySelector('.act-label').textContent = playing ? 'Stop the music' : 'Make music from this spot';
     music.classList.toggle('playing', playing);
@@ -196,6 +207,18 @@ function actionsBlock(state) {
     const button = event.target.closest('button.act');
     if (!button) return;
     note.hidden = false;
+
+    // Only one thing at a time: starting one stops the other.
+    if (button.dataset.action !== 'orbit' && orbitPlayer) {
+      orbitPlayer.stop();
+      orbitPlayer = null;
+      setOrbitLabel(false);
+    }
+    if (button.dataset.action !== 'music' && player) {
+      player.stop();
+      player = null;
+      setMusicLabel(false);
+    }
 
     const solarCount = state.solar?.count ?? 0;
 
@@ -287,6 +310,84 @@ function actionsBlock(state) {
         clearInterval(ticker);
         player = null;
         setMusicLabel(false);
+      });
+      return;
+    }
+
+    if (button.dataset.action === 'orbit') {
+      const { lap, chapters } = orbitChapters(state.iss);
+      const pieces = chapters.map((chapter) =>
+        musicFor(
+          {
+            ...state.iss,
+            latitude: chapter.latitude,
+            longitude: chapter.longitude,
+            visibility: chapter.daylight > 0.5 ? 'daylight' : 'eclipsed',
+          },
+          solarCount
+        )
+      );
+
+      const secondsPerChapter = 6;
+      const started = playOrbit(pieces, { secondsPerChapter });
+      orbitPlayer = started;
+      setOrbitLabel(true);
+
+      const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
+      const places = [...new Set(chapters.map((chapter) => chapter.region))];
+      const progress = el('span', 'progress', '0:00');
+      note.replaceChildren(
+        document.createTextNode(
+          `One lap takes about ${Math.round(lap)} minutes. Here it is in ${
+            pieces.length * secondsPerChapter
+          } seconds: the key changes as it crosses ${places.join(', ')}, and ${Math.round(
+            lit * 100
+          )}% of the lap is in daylight. Worked out from this reading, not from an orbit forecast. `
+        ),
+        progress
+      );
+
+      const meter = el('span', 'meter');
+      const fill = el('span', 'meter-fill');
+      meter.append(fill);
+      note.append(meter);
+
+      const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
+      const readLevel = () => {
+        if (!started.analyser) return;
+        started.analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
+        if (orbitPlayer === started) requestAnimationFrame(readLevel);
+      };
+      requestAnimationFrame(readLevel);
+
+      let played = 0;
+      const total = started.total || pieces.length * secondsPerChapter;
+      const ticker = setInterval(() => {
+        played = Math.min(played + 1, total);
+        progress.textContent = `${Math.floor(played / 60)}:${String(played % 60).padStart(2, '0')}`;
+      }, 1000);
+
+      started.ok.then((running) => {
+        if (running) return;
+        clearInterval(ticker);
+        orbitPlayer = null;
+        setOrbitLabel(false);
+        const retry = el('button', 'track-btn', 'Tap to play');
+        retry.type = 'button';
+        retry.addEventListener('click', () => orbit.click());
+        note.replaceChildren(
+          document.createTextNode('This browser wants another tap before it will make a sound. '),
+          retry
+        );
+      });
+
+      started.done.then(() => {
+        clearInterval(ticker);
+        orbitPlayer = null;
+        setOrbitLabel(false);
       });
       return;
     }

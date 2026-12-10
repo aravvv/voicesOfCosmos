@@ -284,3 +284,81 @@ function encodeWav(buffer) {
 
   return new Blob([view], { type: 'audio/wav' });
 }
+
+/**
+ * Play one whole lap, chapter by chapter.
+ *
+ * Each chapter is a full piece in its own right - the chord of the part of the
+ * world the station is over, and the melody its speed allows - and they are
+ * scheduled back to back on one bus, so the music changes key as the station
+ * crosses from ocean to land and brightens as it comes back into daylight.
+ * Ninety-two minutes of orbit, compressed into a minute of listening.
+ */
+export function playOrbit(chapters, { secondsPerChapter = 6 } = {}) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx || !chapters.length) {
+    return { done: Promise.resolve(), stop() {}, ok: Promise.resolve(false), analyser: null, total: 0 };
+  }
+
+  const context = new AudioCtx();
+  const start = context.currentTime + 0.1;
+  const bus = context.createGain();
+  bus.connect(context.destination);
+
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 1024;
+  bus.connect(analyser);
+
+  const masters = chapters.map((music, index) =>
+    buildPiece(context, bus, music, secondsPerChapter, start + index * secondsPerChapter)
+  );
+
+  const total = chapters.length * secondsPerChapter;
+  let ok = Promise.resolve(true);
+  if (context.state !== 'running') {
+    ok = context
+      .resume()
+      .then(() => context.state === 'running')
+      .catch(() => false);
+    const unlock = () => {
+      if (context.state !== 'running') context.resume().catch(() => {});
+      document.removeEventListener('pointerdown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock, { once: true });
+  }
+
+  let finished = false;
+  let resolveDone;
+  const done = new Promise((resolve) => {
+    resolveDone = resolve;
+  });
+
+  const endTimer = setTimeout(() => {
+    if (finished) return;
+    finished = true;
+    context.close();
+    resolveDone();
+  }, (total + 2.4) * 1000);
+
+  return {
+    done,
+    ok,
+    analyser,
+    total,
+    get state() {
+      return context.state;
+    },
+    stop() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(endTimer);
+      const at = context.currentTime;
+      for (const master of masters) {
+        master.gain.cancelScheduledValues(at);
+        master.gain.setTargetAtTime(0.0001, at, 0.08);
+      }
+      setTimeout(() => context.close(), 400);
+      resolveDone();
+    },
+  };
+}

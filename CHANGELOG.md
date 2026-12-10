@@ -5,6 +5,7 @@ someone who visited the day before.
 
 ## 2026-12-10 (evening, second round from Arav)
 
+- New action: "Hear a whole orbit" - one 92-minute lap compressed to 48 seconds, eight chapters, each in the key of the part of the world the station is crossing, brighter in daylight than in eclipse.
 - The diary is set in Kalam instead of Caveat: same paper, sturdier strokes, and it holds up at phone size. Caveat read thin and small there.
 - The piece is loud now: measured at about -27 LUFS before, about -17 LUFS after, peak 0.65 with room to spare. A level meter runs while it plays, and a browser that refuses the first tap gets a Tap to play button instead of silence.
 - (afternoon, from Arav's feedback)
