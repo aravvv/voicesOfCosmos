@@ -29,7 +29,13 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/fonts/kalam.woff2` | the handwriting the diary is set in (SIL Open Font License, licence in `web/fonts/OFL-kalam.txt`) |
 | `web/og.jpg` | the picture a chat app shows when someone pastes the link: a postcard of a real reading |
 | `web/audio.js` | the synth: plays in the browser, or renders a WAV offline |
+| `web/orbit.js` | one whole lap worked out from the reading: ground track, daylight, chapters for the music |
+| `web/passes.js` | the next visible pass: SGP4 on the last published element set, plus the shadow test |
+| `web/passcard.js` | the "When can I see it?" block: city, location, and the honest basis notes |
+| `web/keepsake.js` | the diary that accumulates: one page a day, kept in the browser only |
+| `web/vendor/satellite.js` | SGP4 propagation, vendored so the page needs no CDN at run time (MIT, licence beside it) |
 | `web/test/cosmos.test.mjs` | tests for `cosmos.js`, run with node |
+| `web/test/orbit.test.mjs`, `web/test/passes.test.mjs`, `web/test/keepsake.test.mjs` | tests for the orbit, the pass finder and the kept diary |
 
 The map shades the half of the planet that is in the dark, worked out in the page from the time of the reading: the Sun's declination and the equation of time give the point where the Sun is overhead, and the shadow is everything more than a quarter turn from it. The same arithmetic says how high the Sun is over the station, in a line under the map.
 
