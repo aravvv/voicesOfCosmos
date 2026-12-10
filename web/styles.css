@@ -812,3 +812,10 @@ body::before {
     scroll-behavior: auto !important;
   }
 }
+
+/* Readings keep their width while they travel, so the row does not shiver. */
+.fact dd,
+.sub,
+.stamp {
+  font-variant-numeric: tabular-nums;
+}

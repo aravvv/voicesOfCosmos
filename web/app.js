@@ -20,6 +20,7 @@ import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
 import { mountPasses } from './passcard.js';
+import { countTo, pulse } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
@@ -127,12 +128,31 @@ function positionCard(iss, solar, { saved = false } = {}) {
   card.append(big, map, sub, stamp, sunline, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
+  // The two numbers that move between readings travel from the old value to the
+  // new one, so a change is something you can see rather than a jump. Everything
+  // else changes at once: a coordinate is read, not watched.
+  let shown = null;
+
   const update = (next) => {
+    const altitude = Number(next.altitude);
+    const velocity = Number(next.velocity);
+
     big.textContent = `Over ${regionPhrase(regionFor(next.latitude, next.longitude))}`;
     updateMap(map, next.latitude, next.longitude, next.timestamp);
     sub.textContent = `${latitude(next.latitude)}, ${longitude(next.longitude)}`;
-    height.textContent = `${next.altitude.toFixed(1)} km`;
-    speed.textContent = `${whole.format(next.velocity)} km/h`;
+
+    if (shown && Number.isFinite(shown.altitude) && Number.isFinite(shown.velocity)) {
+      countTo(height, shown.altitude, altitude, { ms: 650, format: (value) => `${value.toFixed(1)} km` });
+      countTo(speed, shown.velocity, velocity, {
+        ms: 650,
+        format: (value) => `${whole.format(Math.round(value))} km/h`,
+      });
+    } else {
+      height.textContent = `${altitude.toFixed(1)} km`;
+      speed.textContent = `${whole.format(velocity)} km/h`;
+    }
+    shown = { altitude, velocity };
+
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
