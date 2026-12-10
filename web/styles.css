@@ -525,8 +525,8 @@ body::before {
 /* --- the diary --- */
 
 @font-face {
-  font-family: 'Caveat';
-  src: url('fonts/caveat.woff2') format('woff2');
+  font-family: 'Kalam';
+  src: url('fonts/kalam.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -554,8 +554,8 @@ body::before {
 
 .diary-title {
   margin: 0 0 0.5rem;
-  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
-  font-size: clamp(1.75rem, 5.4vw, 2.2rem);
+  font-family: 'Kalam', 'Segoe Script', 'Bradley Hand', cursive;
+  font-size: clamp(1.5rem, 4.6vw, 1.75rem);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
@@ -564,17 +564,17 @@ body::before {
 
 .diary-body {
   margin: 0 0 1rem;
-  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
-  font-size: clamp(1.3rem, 4.4vw, 1.5rem);
-  line-height: 2.05rem;
+  font-family: 'Kalam', 'Segoe Script', 'Bradley Hand', cursive;
+  font-size: clamp(1.15rem, 3.9vw, 1.22rem);
+  line-height: 1.75rem;
   color: #232a38;
   /* the ruled lines, one under every line of writing */
   background-image: repeating-linear-gradient(
     180deg,
     transparent 0,
-    transparent calc(2.05rem - 1px),
-    rgba(86, 104, 150, 0.22) calc(2.05rem - 1px),
-    rgba(86, 104, 150, 0.22) 2.05rem
+    transparent calc(1.75rem - 1px),
+    rgba(86, 104, 150, 0.22) calc(1.75rem - 1px),
+    rgba(86, 104, 150, 0.22) 1.75rem
   );
 }
 
