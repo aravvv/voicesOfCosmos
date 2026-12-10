@@ -5,6 +5,9 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The page is live at first paint: it asks the station as soon as it opens, and refreshes every forty-five seconds with the numbers rolling to the new value. The ask button is gone once the reading is on screen; it comes back as "Try again" only if the station does not answer.
+- The sun line no longer claims the station is in shadow when only the ground is dark: it says what the ground is doing, keeps the station's own light from its reading, and when the two look like a contradiction it says which is which.
+
 - The whole-orbit player can be paused and resumed: the button says Pause the orbit, then Resume the orbit, the clock and the playhead stop where the sound stopped, and the note says "paused at 0:12 of 0:48". Stopping is its own control now. The thirty-second piece behaves the same way.
 
 ## 2026-12-10 (evening, third round from Arav - the page learns to move)

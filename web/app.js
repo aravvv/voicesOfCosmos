@@ -31,6 +31,12 @@ const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
 const NASA_KEY = 'DEMO_KEY';
 
 const ask = document.querySelector('#ask');
+
+// Watching the station for a minute polls faster than the refresh below, so the
+// two do not run at the same time.
+let watching = false;
+let refreshTimer = 0;
+const REFRESH_MS = 45000;
 const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
 
@@ -721,6 +727,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
   const finish = (reason) => {
     clearInterval(timer);
     timer = null;
+    watching = false;
     stopGliding();
     button.textContent = 'Watch it move for a minute';
     button.classList.remove('on');
@@ -765,6 +772,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
     }
     startedAt = Date.now();
     travelled = 0;
+    watching = true;
     last = state.iss;
     motion = { latitude: 0, longitude: 0, at: Date.now(), from: state.iss };
     status.hidden = false;
@@ -831,6 +839,31 @@ function savedBanner(state) {
   return wrap;
 }
 
+/**
+ * Keep the card live without asking: a new reading every forty-five seconds,
+ * numbers rolling from the old value to the new one. A saved moment is never
+ * refreshed - it is a moment, not a feed.
+ */
+function startRefresh(state, update) {
+  clearInterval(refreshTimer);
+  const refresh = async () => {
+    if (watching || document.hidden) return;
+    try {
+      const next = await fetchIss();
+      state.iss = next;
+      update(next);
+    } catch (error) {
+      // A missed refresh is not worth an error on the card: the age beside the
+      // timestamp keeps counting, so the card cannot pretend to be fresh.
+      console.warn('Missed a refresh', error);
+    }
+  };
+  refreshTimer = setInterval(refresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+}
+
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
   document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
@@ -841,7 +874,15 @@ function showMoment(state, { saved = false } = {}) {
   } else {
     story.replaceChildren(card, actionsBlock(state), factsPane(state));
   }
-  askLabel.textContent = 'Ask again';
+  if (saved) {
+    clearInterval(refreshTimer);
+    askLabel.textContent = 'Ask for right now';
+    ask.hidden = false;
+  } else {
+    // The answer is already on the screen, so there is nothing to ask for.
+    ask.hidden = true;
+    startRefresh(state, update);
+  }
 }
 
 function showLoading() {
@@ -867,7 +908,8 @@ async function askStation() {
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   } catch (error) {
     showError();
-    askLabel.textContent = 'Where is the International Space Station right now?';
+    ask.hidden = false;
+    askLabel.textContent = 'Try again';
     console.error(error);
   } finally {
     ask.disabled = false;
@@ -888,7 +930,10 @@ function momentFromHash() {
 }
 
 const savedMoment = momentFromHash();
-if (savedMoment) {
+if (!savedMoment) {
+  // Live at first paint: the station is asked for before anyone clicks.
+  askStation();
+} else if (savedMoment) {
   const solar =
     savedMoment.solarEvents === null
       ? { status: 'unknown', count: null }
