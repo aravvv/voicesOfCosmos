@@ -205,10 +205,12 @@ export function musicFor(iss, solarEvents = 0) {
   const baseOctave = between(altitude, 400, 430, 3, 5);
   const noteDensity = between(velocity, 27400, 27800, 0.3, 0.8);
 
+  // Light, and only light. There used to be a small nudge for high latitudes
+  // here, kept because the poles "felt different"; it had no reason behind it
+  // that survived being written down, so it is gone.
   let brightness = 0.6;
   if (iss.visibility === 'daylight') brightness = 0.85;
   else if (iss.visibility === 'eclipsed') brightness = 0.35;
-  if (Math.abs(iss.latitude) > 60) brightness = Math.min(1, brightness + 0.05);
 
   const complexity = between(solarEvents, 0, 10, 0.2, 0.9);
   const volume = Math.round(between(complexity, 0.2, 0.9, 58, 88));

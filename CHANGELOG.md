@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- Every rule that turns the reading into the piece is on the page now, under Listen: nine rules, each one showing the reading it uses, that reading's value right now, the mapping, what came out of it, and why it exists. Each is labelled either "from the reading" or "a choice", because the numbers are measured and the music is not. One rule was removed while writing this: a small brightness lift for high latitudes that had no reason behind it.
+
 - The wait for the station is a card holding its shape instead of a bare line: the map, the placeholders where the numbers will land, and a sentence saying what it is waiting for and that nothing is guessed. If the station does not answer, the card says which feed failed and offers to ask again, instead of showing nothing.
 
 - "Watch it live" is back as its own thing to press, next to the map that already moves on its own. A minute of it closes in on the map, asks the station every three seconds, counts the seconds and the kilometres, and leaves the line it drew. "Back to the whole world" puts the map back.

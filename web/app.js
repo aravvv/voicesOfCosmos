@@ -6,7 +6,7 @@ import {
   mappingLine,
   soundReason,
   diaryFor,
-  mappingRows,
+
   solarLabel,
   sunLine,
   lightNote,
@@ -19,6 +19,7 @@ import {
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
 import { orbitView } from './orbitview.js';
+import { musicRules } from './rules.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
@@ -340,16 +341,41 @@ function actionsBlock(state) {
     save.type = 'button';
     controls.append(toggle, stop, save);
 
-    const how = el('details', 'how');
-    how.append(el('summary', 'how-summary', 'How these numbers became music'));
-    const rows = el('dl', 'how-rows');
-    for (const row of mappingRows(state.iss, state.solar?.count ?? 0)) {
-      const one = el('div', 'how-row');
-      one.append(el('dt', null, `${row.reading}: ${row.value}`), el('dd', null, row.decision));
-      rows.append(one);
+    // The whole rulebook, not a summary: every rule, its input now, the
+    // mapping, the result, and whether it is arithmetic on a measurement or a
+    // choice I made.
+    const rules = musicRules(state.iss, state.solar?.count ?? null);
+    const how = el('details', 'rules');
+    how.append(el('summary', 'how-summary', `Every rule that turns this reading into this piece (${rules.length})`));
+    how.append(
+      el(
+        'p',
+        'rules-lede',
+        'Each rule below shows the reading it uses, what that reading is right now, and what I turned it into. The label on each one says whether it is arithmetic on a number the station measured, or a musical choice of mine. Where a rule is a choice, the reason is mine too.'
+      )
+    );
+    for (const rule of rules) {
+      const one = el('div', 'rule');
+      const head = el('p', 'rule-head');
+      head.append(
+        el('span', 'rule-name', rule.rule),
+        el('span', `rule-basis ${rule.basis}`, rule.basis === 'reading' ? 'from the reading' : 'a choice')
+      );
+      one.append(head);
+      const list = el('dl', 'rule-rows');
+      for (const [label, text] of [
+        ['Reading', `${rule.input}: ${rule.value}`],
+        ['Mapping', rule.mapping],
+        ['Now', rule.now],
+        ['Why', rule.why],
+      ]) {
+        const row = el('div', 'rule-row');
+        row.append(el('dt', null, label), el('dd', null, text));
+        list.append(row);
+      }
+      one.append(list);
+      how.append(one);
     }
-    how.append(rows);
-    how.append(el('p', 'how-note', 'The same reading always makes the same piece: the note choices are seeded from the position.'));
 
     view.append(line, meter, controls, how);
 
@@ -895,7 +921,6 @@ function startRefresh(state, update) {
     if (!document.hidden) refresh();
   });
 }
-
 
 /**
  * The diary, on the front page: one handwritten line from today's page, on
