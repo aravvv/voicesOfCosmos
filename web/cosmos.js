@@ -367,7 +367,9 @@ export function diaryFor(iss, { solarEvents = null } = {}) {
   }
 
   const closing = pick(CLOSERS, `${seed}|closing`);
-  const title = pick(TITLES, `${seed}|title`)(place);
+  const rawTitle = pick(TITLES, `${seed}|title`)(place);
+  // "the Pacific Ocean, In Passing" reads as a typo; a title starts a line.
+  const title = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
 
   return {
     title,

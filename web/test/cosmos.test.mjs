@@ -276,3 +276,8 @@ test('every fact says where it came from', () => {
   }
   assert.ok(NASA_FACTS_URL.startsWith('https://www.nasa.gov/'));
 });
+
+test('a diary title starts with a capital, even over an ocean', () => {
+  const diary = diaryFor({ latitude: 8.37, longitude: 150.06, altitude: 414, velocity: 27600, visibility: 'daylight' }, { solarEvents: 1 });
+  assert.match(diary.title, /^[A-Z]/);
+});
