@@ -399,6 +399,8 @@ function savedBanner(state) {
 }
 
 function showMoment(state, { saved = false } = {}) {
+  const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
+  document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
   const { card, update } = positionCard(state.iss, state.solar, { saved });
   card.append(cardTools(state, update, { saved }));
   if (saved) {
