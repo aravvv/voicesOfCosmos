@@ -37,8 +37,14 @@ function duration(seconds) {
   return minutes ? `${minutes} min ${rest} s` : `${rest} s`;
 }
 
-function daysAway(pass, now = Date.now()) {
-  const days = Math.round((pass.start.getTime() - now) / 86400000);
+/**
+ * How far off a pass is, counted in calendar days rather than in hours. At nine
+ * in the evening a pass at five the next morning is tomorrow, not "later today",
+ * and rounding hours would call it the same day.
+ */
+export function daysAway(pass, now = new Date()) {
+  const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((dayOf(pass.start) - dayOf(now)) / 86400000);
   if (days <= 0) return 'later today';
   if (days === 1) return 'tomorrow';
   return `${days} days away`;
