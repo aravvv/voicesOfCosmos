@@ -14,7 +14,7 @@ import {
 } from './cosmos.js';
 import { play, renderWav, renderBuffer, envelope } from './audio.js';
 import { postcardBlob } from './postcard.js';
-import { mapFor, updateMap } from './map.js';
+import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -133,7 +133,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   };
 
   update(iss);
-  return { card, update };
+  return { card, update, map };
 }
 
 async function fetchIss() {
@@ -281,12 +281,13 @@ function actionsBlock(state) {
 
 const TRACK_SECONDS = 60;
 const TRACK_EVERY = 3000;
+let startedAt = 0;
 
 /**
  * A button that re-asks the station every few seconds for a minute, so you can
  * watch the dot cross the map instead of taking one still photo of it.
  */
-function cardTools(state, update, { saved = false } = {}) {
+function cardTools(state, update, map, { saved = false } = {}) {
   const wrap = el('div', 'track');
   const button = el('button', 'track-btn', 'Watch it move for a minute');
   button.type = 'button';
@@ -297,6 +298,23 @@ function cardTools(state, update, { saved = false } = {}) {
   const status = el('p', 'track-status');
   status.hidden = true;
   wrap.append(button, share, picture, status);
+
+  share.addEventListener('click', async () => {
+    const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
+    status.hidden = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      share.textContent = 'Link copied';
+      status.textContent = 'Anyone who opens it sees this same moment, and hears the same piece.';
+    } catch (error) {
+      // No clipboard permission: show the link so it can be copied by hand.
+      console.warn('Could not copy the link', error);
+      status.textContent = link;
+    }
+    setTimeout(() => {
+      share.textContent = 'Copy a link to this moment';
+    }, 4000);
+  });
 
   picture.addEventListener('click', async () => {
     picture.disabled = true;
@@ -332,41 +350,44 @@ function cardTools(state, update, { saved = false } = {}) {
     }
   });
 
-  share.addEventListener('click', async () => {
-    const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
-    status.hidden = false;
-    try {
-      await navigator.clipboard.writeText(link);
-      share.textContent = 'Link copied';
-      status.textContent = 'Anyone who opens it sees this same moment, and hears the same piece.';
-    } catch (error) {
-      // No clipboard permission: show the link so it can be copied by hand.
-      console.warn('Could not copy the link', error);
-      status.textContent = link;
-    }
-    setTimeout(() => {
-      share.textContent = 'Copy a link to this moment';
-    }, 4000);
-  });
-
   if (saved) {
     button.hidden = true;
     return wrap;
   }
 
   let timer = null;
-  let startedAt = 0;
+  let frame = null;
   let travelled = 0;
   let last = state.iss;
+  let motion = { latitude: 0, longitude: 0, at: 0, from: state.iss };
+
+  // The station moves at a steady 7.7 km a second, so between readings the dot
+  // is carried forward along its own track instead of jumping every few
+  // seconds. Watching then looks like watching.
+  const glide = () => {
+    const seconds = Math.min((Date.now() - motion.at) / 1000, TRACK_EVERY / 1000 + 1);
+    moveMarker(
+      map,
+      motion.from.latitude + motion.latitude * seconds,
+      motion.from.longitude + motion.longitude * seconds
+    );
+    frame = requestAnimationFrame(glide);
+  };
+
+  const stopGliding = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = null;
+    moveMarker(map, last.latitude, last.longitude);
+  };
 
   const finish = (reason) => {
     clearInterval(timer);
     timer = null;
+    stopGliding();
     button.textContent = 'Watch it move for a minute';
     button.classList.remove('on');
     if (reason === 'done') {
-      const km = whole.format(Math.round(travelled));
-      status.textContent = `One minute, ${km} km. It is still going.`;
+      status.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it left is on the map.`;
     }
   };
 
@@ -379,10 +400,18 @@ function cardTools(state, update, { saved = false } = {}) {
     status.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
     try {
       const next = await fetchIss();
+      const seconds = Math.max(1, (next.timestamp ?? 0) - (last.timestamp ?? 0));
+      motion = {
+        latitude: (next.latitude - last.latitude) / seconds,
+        longitude: (next.longitude - last.longitude) / seconds,
+        at: Date.now(),
+        from: next,
+      };
       travelled += greatCircleKm(last, next);
       last = next;
       state.iss = next;
       update(next);
+      addTrailPoint(map, next.latitude, next.longitude);
     } catch (error) {
       // A missed reading is not a failure worth stopping for; the next one may land.
       console.warn('Missed a reading while following', error);
@@ -399,10 +428,17 @@ function cardTools(state, update, { saved = false } = {}) {
     startedAt = Date.now();
     travelled = 0;
     last = state.iss;
+    motion = { latitude: 0, longitude: 0, at: Date.now(), from: state.iss };
     status.hidden = false;
     status.textContent = `${TRACK_SECONDS}s left · 0 km so far`;
     button.textContent = 'Stop following';
     button.classList.add('on');
+    // Close in, so a minute of orbit is a journey across the map and not a
+    // twitch of one pixel.
+    zoomMap(map, state.iss.latitude, state.iss.longitude, 90);
+    clearTrail(map);
+    addTrailPoint(map, state.iss.latitude, state.iss.longitude);
+    frame = requestAnimationFrame(glide);
     timer = setInterval(tick, TRACK_EVERY);
   });
 
@@ -425,8 +461,8 @@ function savedBanner(state) {
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
   document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
-  const { card, update } = positionCard(state.iss, state.solar, { saved });
-  card.append(cardTools(state, update, { saved }));
+  const { card, update, map } = positionCard(state.iss, state.solar, { saved });
+  card.append(cardTools(state, update, map, { saved }));
   if (saved) {
     story.replaceChildren(savedBanner(state), card, actionsBlock(state));
   } else {

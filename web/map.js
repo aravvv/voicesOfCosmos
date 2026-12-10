@@ -88,5 +88,44 @@ export function updateMap(svg, latitude, longitude, timestamp = Date.now() / 100
   svg.setAttribute('aria-label', label(latitude, longitude));
 }
 
-/** Older name, kept so the page keeps working while the map grows. */
-export const moveMarker = updateMap;
+/** Move only the marker: cheap enough to run every frame while watching. */
+export function moveMarker(svg, latitude, longitude) {
+  const { x, y } = project(latitude, longitude);
+  const marker = svg.querySelector('.map-marker');
+  if (marker) marker.setAttribute('transform', `translate(${x} ${y})`);
+  svg.setAttribute('aria-label', label(latitude, longitude));
+}
+
+/** Close in on a place, so a minute of orbit is a journey and not a nudge. */
+export function zoomMap(svg, latitude, longitude, span = 90) {
+  const { x, y } = project(latitude, longitude);
+  const width = Math.min(360, Math.max(30, span));
+  const height = width / 2;
+  const left = Math.min(Math.max(x - width / 2, 0), 360 - width);
+  const top = Math.min(Math.max(y - height / 2, 0), 180 - height);
+  svg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
+  svg.classList.add('zoomed');
+}
+
+/** Back out to the whole world. */
+export function resetZoom(svg) {
+  svg.setAttribute('viewBox', '0 0 360 180');
+  svg.classList.remove('zoomed');
+}
+
+/** Leave a dot behind, so a minute of watching leaves a line. */
+export function addTrailPoint(svg, latitude, longitude) {
+  let trail = svg.querySelector('.map-trail');
+  if (!trail) {
+    trail = svgEl('g', { class: 'map-trail' });
+    svg.insertBefore(trail, svg.querySelector('.map-marker'));
+  }
+  const { x, y } = project(latitude, longitude);
+  trail.append(svgEl('circle', { class: 'map-trail-dot', cx: x, cy: y, r: 0.9 }));
+}
+
+/** Forget the trail. */
+export function clearTrail(svg) {
+  const trail = svg.querySelector('.map-trail');
+  if (trail) trail.replaceChildren();
+}

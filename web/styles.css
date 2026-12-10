@@ -203,6 +203,14 @@ body::before {
 .map-land { fill: rgba(196, 188, 214, 0.26); stroke: rgba(244, 239, 230, 0.34); stroke-width: 0.35; }
 .map-night { fill: rgba(3, 6, 16, 0.62); }
 .map-sun { fill: rgba(255, 246, 220, 0.95); }
+.map-trail-dot { fill: rgba(255, 207, 138, 0.8); }
+.map.zoomed .map-land { stroke-width: 0.12; }
+.map.zoomed .map-halo { r: 3.4; }
+.map.zoomed .map-dot { r: 1.2; }
+.map.zoomed .map-sun { r: 0.9; }
+.map.zoomed .map-sun-halo { r: 2.6; }
+.map-trail-dot { r: 0.7; }
+.map.zoomed .map-grid { stroke: rgba(244, 239, 230, 0.05); }
 .map-sun-halo { fill: rgba(255, 207, 138, 0.2); }
 .map-halo { fill: rgba(255, 207, 138, 0.22); transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
 .map-dot { fill: var(--glow); }
