@@ -997,15 +997,66 @@ function showMoment(state, { saved = false } = {}) {
   }
 }
 
+/**
+ * The card holds its shape while the answer is on its way, so nothing jumps
+ * when the numbers land. Every placeholder is a place a real number will go.
+ */
 function showLoading() {
-  const line = el('p', 'say say-loading', 'Asking the station where it is...');
-  story.replaceChildren(line);
+  const card = el('article', 'card card-waiting');
+  card.setAttribute('aria-busy', 'true');
+  card.append(el('p', 'kicker', 'Right now'));
+  card.append(el('p', 'big big-waiting', 'Asking the station'));
+  const map = el('div', 'waiting-map');
+  map.setAttribute('aria-hidden', 'true');
+  card.append(map);
+  card.append(el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.'));
+  card.append(el('p', 'waiting-line waiting-line-wide'));
+  card.append(el('p', 'waiting-line waiting-line-narrow'));
+  card.append(el('p', 'waiting-line waiting-line-wide'));
+  card.append(el('p', 'waiting-line waiting-line-wide'));
+
+  const facts = el('dl', 'facts');
+  for (const label of ['Height', 'Speed', 'Light']) {
+    const row = el('div', 'fact');
+    const value = el('dd');
+    value.append(el('span', 'waiting-line'));
+    row.append(el('dt', null, label), value);
+    facts.append(row);
+  }
+  card.append(facts);
+  card.append(el('p', 'waiting-line waiting-line-wide'));
+  card.append(
+    el(
+      'p',
+      'waiting-note',
+      'Waiting on the station for its position, and on NASA for the space weather. Nothing here is guessed: the shape waits, and the numbers come from them.'
+    )
+  );
+  story.replaceChildren(card);
 }
 
+/**
+ * If the station does not answer, say which feed failed and leave a way back,
+ * rather than showing an empty card.
+ */
 function showError() {
-  story.replaceChildren(
-    el('p', 'say say-error', 'The station is not answering right now. Its signal comes and goes. Try again in a moment.')
+  const card = el('article', 'card card-error');
+  card.append(el('p', 'kicker', 'Right now'));
+  card.append(el('p', 'big', 'The station is not answering'));
+  card.append(
+    el(
+      'p',
+      'say say-error',
+      'Its position feed (Where the ISS at?) did not answer. That is the one thing this page cannot work out for itself, so nothing is shown rather than something made up.'
+    )
   );
+  const retry = el('button', 'track-btn', 'Ask the station again');
+  retry.type = 'button';
+  retry.addEventListener('click', () => askStation());
+  const row = el('p', 'note-actions');
+  row.append(retry);
+  card.append(row);
+  story.replaceChildren(card);
 }
 
 async function askStation() {

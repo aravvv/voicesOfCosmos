@@ -832,6 +832,47 @@ body::before {
   color: rgba(146, 166, 200, 0.7);
 }
 
+/* While the station is being asked, the card keeps the shape the answer will
+   fill, so nothing jumps when it lands. */
+.card-waiting .big-waiting {
+  color: rgba(244, 239, 230, 0.55);
+}
+
+.waiting-map {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+.waiting-line {
+  display: block;
+  width: 7.5rem;
+  height: 0.72rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+.waiting-line-wide { width: 62%; }
+
+.waiting-line-narrow { width: 34%; }
+
+.waiting-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: rgba(150, 168, 200, 0.78);
+}
+
+.card-error .say-error { color: #ffd9a8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-map,
+  .waiting-line { animation: none; }
+}
+
 /* The whole-orbit picture: the lap, the dot moved by the sound, and a mark
    wherever the music changes. */
 .orbit-view {

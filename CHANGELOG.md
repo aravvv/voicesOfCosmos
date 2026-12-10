@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The wait for the station is a card holding its shape instead of a bare line: the map, the placeholders where the numbers will land, and a sentence saying what it is waiting for and that nothing is guessed. If the station does not answer, the card says which feed failed and offers to ask again, instead of showing nothing.
+
 - "Watch it live" is back as its own thing to press, next to the map that already moves on its own. A minute of it closes in on the map, asks the station every three seconds, counts the seconds and the kilometres, and leaves the line it drew. "Back to the whole world" puts the map back.
 
 - The second dot on the map was the sun, and nothing said so. It is a pale star now, never a dot: the station is the only warm round thing on the map. Tap it, or hover, and it says "the sun, overhead here", and one line under the map names both.
