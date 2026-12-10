@@ -6,6 +6,7 @@ import {
   mappingLine,
   diaryFor,
   mappingRows,
+  solarLabel,
   greatCircleKm,
   encodeMoment,
   decodeMoment,
@@ -49,6 +50,11 @@ function longitude(value) {
   return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? 'E' : 'W'}`;
 }
 
+/**
+ * Ask NASA what the Sun has been doing.
+ * Returns what happened, not just a number: a feed that is out of requests and
+ * a feed that is broken are different things, and the page says which it was.
+ */
 async function fetchSolarEvents() {
   const end = new Date();
   const start = new Date(end.getTime() - 2 * 24 * 60 * 60 * 1000);
@@ -57,12 +63,25 @@ async function fetchSolarEvents() {
 
   try {
     const response = await fetch(url, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`NASA answered ${response.status}`);
+    if (response.status === 429) return { status: 'limited', count: null };
+    if (!response.ok) {
+      // Over its hourly limit, the demo key comes back as an error body rather than a 429.
+      let message = '';
+      try {
+        const body = await response.json();
+        message = String(body?.error?.message || body?.error || '');
+      } catch (error) {
+        message = '';
+      }
+      if (/limit|quota|DEMO_KEY|hour/i.test(message)) return { status: 'limited', count: null };
+      console.warn('NASA answered', response.status, message);
+      return { status: 'error', count: null };
+    }
     const notices = await response.json();
-    return Array.isArray(notices) ? notices.length : 0;
+    return { status: 'ok', count: Array.isArray(notices) ? notices.length : 0 };
   } catch (error) {
     console.warn('No space weather this time', error);
-    return null;
+    return { status: 'error', count: null };
   }
 }
 
@@ -70,7 +89,7 @@ async function fetchSolarEvents() {
  * The card that answers the question. It keeps its own parts, so a new reading
  * can be dropped into the same card instead of rebuilding it.
  */
-function positionCard(iss, solarEvents, { saved = false } = {}) {
+function positionCard(iss, solar, { saved = false } = {}) {
   const card = el('article', 'card');
   card.append(el('p', 'kicker', saved ? 'As it was' : 'Right now'));
 
@@ -92,14 +111,12 @@ function positionCard(iss, solarEvents, { saved = false } = {}) {
   const light = fact('Light');
   const sun = fact('Sun');
 
-  sun.textContent =
-    solarEvents === null
-      ? 'no word yet'
-      : solarEvents === 0
-        ? 'quiet'
-        : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`;
+  const sunLabel = solarLabel(solar);
+  sun.textContent = sunLabel.value;
+  const feedNote = el('p', 'feed-note', sunLabel.note);
+  feedNote.hidden = !sunLabel.note;
 
-  card.append(big, map, sub, stamp, facts);
+  card.append(big, map, sub, stamp, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   const update = (next) => {
@@ -152,7 +169,7 @@ function actionsBlock(state) {
   const how = el('details', 'how');
   how.append(el('summary', 'how-summary', 'How these numbers became music'));
   const rows = el('dl', 'how-rows');
-  for (const row of mappingRows(state.iss, state.solarEvents ?? 0)) {
+  for (const row of mappingRows(state.iss, state.solar?.count ?? 0)) {
     const line = el('div', 'how-row');
     line.append(el('dt', null, `${row.reading}: ${row.value}`), el('dd', null, row.decision));
     rows.append(line);
@@ -175,15 +192,17 @@ function actionsBlock(state) {
     if (!button) return;
     note.hidden = false;
 
+    const solarCount = state.solar?.count ?? 0;
+
     if (button.dataset.action === 'music') {
       if (player) {
         player.stop();
         player = null;
         setMusicLabel(false);
-        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(state.iss, state.solarEvents ?? 0))}.`;
+        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(state.iss, solarCount))}.`;
         return;
       }
-      const music = musicFor(state.iss, state.solarEvents ?? 0);
+      const music = musicFor(state.iss, solarCount);
       player = play(music);
       setMusicLabel(true);
 
@@ -220,7 +239,7 @@ function actionsBlock(state) {
       return;
     }
 
-    const diary = diaryFor(state.iss, { solarEvents: state.solarEvents });
+    const diary = diaryFor(state.iss, { solarEvents: state.solar?.count ?? null });
     story.querySelectorAll('.diary').forEach((old) => old.remove());
     const page = el('article', 'diary');
     page.append(el('p', 'diary-kicker', 'From the station diary'));
@@ -263,12 +282,12 @@ function cardTools(state, update, { saved = false } = {}) {
     try {
       let peaks = null;
       try {
-        peaks = envelope(await renderBuffer(musicFor(state.iss, state.solarEvents ?? 0), { sampleRate: 22050 }));
+        peaks = envelope(await renderBuffer(musicFor(state.iss, state.solar?.count ?? 0), { sampleRate: 22050 }));
       } catch (error) {
         // A postcard without the waveform is still a postcard.
         console.warn('Could not draw the sound this time', error);
       }
-      const blob = await postcardBlob({ iss: state.iss, solarEvents: state.solarEvents, envelope: peaks });
+      const blob = await postcardBlob({ iss: state.iss, solarEvents: state.solar?.count ?? null, envelope: peaks });
       const url = URL.createObjectURL(blob);
       const link = el('a');
       link.href = url;
@@ -290,7 +309,7 @@ function cardTools(state, update, { saved = false } = {}) {
   });
 
   share.addEventListener('click', async () => {
-    const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solarEvents)}`;
+    const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
     status.hidden = false;
     try {
       await navigator.clipboard.writeText(link);
@@ -380,7 +399,7 @@ function savedBanner(state) {
 }
 
 function showMoment(state, { saved = false } = {}) {
-  const { card, update } = positionCard(state.iss, state.solarEvents, { saved });
+  const { card, update } = positionCard(state.iss, state.solar, { saved });
   card.append(cardTools(state, update, { saved }));
   if (saved) {
     story.replaceChildren(savedBanner(state), card, actionsBlock(state));
@@ -407,8 +426,8 @@ async function askStation() {
   showLoading();
 
   try {
-    const [iss, solarEvents] = await Promise.all([fetchIss(), fetchSolarEvents()]);
-    showMoment({ iss, solarEvents });
+    const [iss, solar] = await Promise.all([fetchIss(), fetchSolarEvents()]);
+    showMoment({ iss, solar });
     // The live reading replaces any moment the link was carrying.
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   } catch (error) {
@@ -435,5 +454,9 @@ function momentFromHash() {
 
 const savedMoment = momentFromHash();
 if (savedMoment) {
-  showMoment(savedMoment, { saved: true });
+  const solar =
+    savedMoment.solarEvents === null
+      ? { status: 'unknown', count: null }
+      : { status: 'ok', count: savedMoment.solarEvents };
+  showMoment({ iss: savedMoment.iss, solar }, { saved: true });
 }

@@ -195,3 +195,24 @@ test('the rows say the numbers the mapping actually used', () => {
 test('a Sun that was never asked says so', () => {
   assert.equal(mappingRows(snapshot, null)[3].value, 'not asked');
 });
+
+// --- what the page says when the Sun goes unasked ----------------------
+
+import { solarLabel } from '../cosmos.js';
+
+test('a working feed reports the notices it found', () => {
+  assert.deepEqual(solarLabel({ status: 'ok', count: 0 }), { value: 'quiet', note: '' });
+  assert.equal(solarLabel({ status: 'ok', count: 1 }).value, '1 notice');
+  assert.equal(solarLabel({ status: 'ok', count: 4 }).value, '4 notices');
+});
+
+test('a feed that is out of requests says so, and does not pretend', () => {
+  const limited = solarLabel({ status: 'limited', count: null });
+  assert.equal(limited.value, 'feed out of requests');
+  assert.match(limited.note, /demo key/);
+});
+
+test('a broken feed is a different thing from a quiet Sun', () => {
+  assert.equal(solarLabel({ status: 'error', count: null }).value, 'feed not answering');
+  assert.equal(solarLabel(null).value, 'no word yet');
+});

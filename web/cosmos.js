@@ -173,6 +173,34 @@ export function mappingLine(music) {
 }
 
 /**
+ * What to say about the Sun, given what the space weather feed did.
+ * A feed that is down or out of requests is said plainly; nothing is filled in.
+ */
+export function solarLabel(solar) {
+  if (!solar || solar.status === 'unknown') return { value: 'no word yet', note: '' };
+
+  if (solar.status === 'limited') {
+    return {
+      value: 'feed out of requests',
+      note: "NASA's shared demo key allows about 30 requests an hour from one address, and this one has used its share. The music has no solar texture until the feed comes back, and nothing is made up to fill the gap.",
+    };
+  }
+
+  if (solar.status === 'error') {
+    return {
+      value: 'feed not answering',
+      note: 'The space weather feed did not answer this time. The reading above is still real; the Sun just went unasked.',
+    };
+  }
+
+  const count = solar.count ?? 0;
+  return {
+    value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'}`,
+    note: '',
+  };
+}
+
+/**
  * The music mapping, said out loud: each reading, the number behind it, and
  * what it decided. This is what the page promises when it says every number
  * comes from a real reading.

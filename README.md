@@ -98,6 +98,7 @@ Note choices are seeded from the snapshot, so the same pass over the same place 
 
 - The coastlines are real, but the *names* are still coarse boxes. A point on land takes the name of the box that holds it, so a town near a border can take the neighbouring continent's name, and a small sea is named as the ocean it belongs to. Land outside every box reads as just "land".
 - Open Notify's crew list is community maintained and can lag the real station, so the names are indicative and the count is the part worth trusting. Entries use the count only.
+- NASA's demo key is shared by everyone using it, so the space weather feed is sometimes out of requests. The card then says "feed out of requests" and explains why, rather than showing a quiet Sun it did not measure.
 - Where the ISS at? is sometimes slow; when it does not answer within the timeout the position comes from Open Notify, which has no altitude or velocity. The entry then says `iss_telemetry` was missing.
 - `portfolio/` is an older personal site that the Pages workflow deploys. It is unrelated to the generator and is not deployed right now.
 

@@ -6,6 +6,7 @@ someone who visited the day before.
 ## 2026-12-10
 
 - The answer now comes with a map: the station's dot on real coastlines, so "over Asia" has a picture next to it.
+- When NASA's shared demo key is out of requests, the card says "feed out of requests" and why, instead of showing "no word yet" for both a quiet Sun and a broken feed.
 - "How these numbers became music" opens a five row table of the actual readings and what each one decided, so the music is not a black box.
 - "Save it as a picture" draws a postcard of the moment (map, numbers, one diary line, the shape of the piece) and downloads it as a PNG. No account, nothing uploaded.
 - Every reading now says when it was taken, and "Copy a link to this moment" puts the whole reading in a link. Whoever opens it sees the same place and hears the same piece, with no account and nothing stored on a server.

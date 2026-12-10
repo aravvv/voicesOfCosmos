@@ -285,6 +285,16 @@ body::before {
   .saved { animation: none; }
 }
 
+.feed-note {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 2px solid rgba(255, 158, 94, 0.5);
+  background: rgba(255, 158, 94, 0.06);
+  border-radius: 0 10px 10px 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
