@@ -379,11 +379,79 @@ body::before {
 
 /* --- what the page can do with the moment --- */
 
+/* One card with three tabs, so the page asks one question at a time and the
+   live reading above it never moves out from under the reader. */
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
+  display: block;
   width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tab {
+  position: relative;
+  flex: 1 1 0;
+  padding: 0.62rem 0.5rem;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.tab:hover { color: var(--ink); }
+.tab:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.tab.on { color: var(--ink); background: rgba(255, 255, 255, 0.07); }
+.tab.playing { color: #ffe6b8; }
+
+/* A tab that is still making sound says so, even when another tab is open. */
+.tab.playing::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--glow);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.panel { padding: 1rem 1.1rem 1.2rem; }
+
+.player,
+.reader {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.player-line {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin: 0.15rem 0 0;
 }
 
 .actions-kicker {
@@ -425,10 +493,6 @@ body::before {
   margin: 0.2rem 0 0;
   color: var(--ink-soft);
   font-size: 0.86rem;
-}
-
-@media (max-width: 520px) {
-  .actions { grid-template-columns: 1fr; }
 }
 
 .act.playing {

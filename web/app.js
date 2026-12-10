@@ -214,366 +214,310 @@ async function fetchIss() {
 }
 
 function actionsBlock(state) {
-  const wrap = el('div', 'actions');
-  wrap.append(el('p', 'actions-kicker', 'Three things it can do with this moment'));
-
-  const music = el('button', 'act');
-  music.type = 'button';
-  music.dataset.action = 'music';
-  music.append(el('span', 'act-icon', '♪'), el('span', 'act-label', 'Make music from this spot'));
-
-  const diary = el('button', 'act');
-  diary.type = 'button';
-  diary.dataset.action = 'diary';
-  diary.append(el('span', 'act-icon', '✎'), el('span', 'act-label', 'Read what it wrote in its diary'));
-
-  const orbit = el('button', 'act');
-  orbit.type = 'button';
-  orbit.dataset.action = 'orbit';
-  orbit.append(el('span', 'act-icon', '↻'), el('span', 'act-label', 'Hear a whole orbit'));
-
-  const note = el('p', 'act-note');
-  note.hidden = true;
-
-  const how = el('details', 'how');
-  how.append(el('summary', 'how-summary', 'How these numbers became music'));
-  const rows = el('dl', 'how-rows');
-  for (const row of mappingRows(state.iss, state.solar?.count ?? 0)) {
-    const line = el('div', 'how-row');
-    line.append(el('dt', null, `${row.reading}: ${row.value}`), el('dd', null, row.decision));
-    rows.append(line);
-  }
-  how.append(rows);
-  how.append(
-    el('p', 'how-note', 'The same reading always makes the same piece: the note choices are seeded from the position.')
-  );
-
-  wrap.append(music, diary, orbit, note, how);
-
-  let player = null;
-  let orbitPlayer = null;
+  const wrap = el('section', 'actions');
+  const tabbar = el('div', 'tabs');
+  tabbar.setAttribute('role', 'tablist');
+  tabbar.setAttribute('aria-label', 'Things this moment can do');
+  const panel = el('div', 'panel');
+  panel.setAttribute('role', 'tabpanel');
+  wrap.append(tabbar, panel);
 
   const clock = (seconds) => {
     const whole = Math.max(0, Math.floor(seconds));
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
 
-  // The button says what the next tap will do: play, pause, or carry on from
-  // where it stopped. A paused piece has to look paused, not merely stop.
-  const setActionState = (button, state, labels) => {
-    button.querySelector('.act-label').textContent = labels[state];
-    button.classList.toggle('playing', state === 'playing');
-    button.classList.toggle('paused', state === 'paused');
-    button.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
+  // Three tabs on one card, instead of three cards: one choice at a time, and
+  // the reading stays where it is above them.
+  const names = { read: 'Read', listen: 'Listen', orbit: 'Orbit' };
+  const tabs = {};
+  for (const key of Object.keys(names)) {
+    const button = el('button', 'tab', names[key]);
+    button.type = 'button';
+    button.dataset.tab = key;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', 'false');
+    tabs[key] = button;
+    tabbar.append(button);
+  }
+
+  let musicPlayer = null;
+  let orbitPlayer = null;
+
+  const markTab = (key, playing) => tabs[key].classList.toggle('playing', playing);
+
+  // --- Listen ------------------------------------------------------------
+  const buildListen = () => {
+    const piece = musicFor(state.iss, state.solar?.count ?? 0);
+    const started = play(piece);
+    const view = el('div', 'player');
+
+    const progress = el('span', 'progress', '0:00');
+    const status = el('span', 'act-state', '· playing');
+    const why = el('span', 'act-why', soundReason(piece, { solarEvents: state.solar?.count ?? null }));
+    const line = el('p', 'player-line');
+    line.append(document.createTextNode(`${mappingLine(piece)}. `), why, document.createTextNode(' '), progress, status);
+
+    const meter = el('span', 'meter');
+    const fill = el('span', 'meter-fill');
+    meter.append(fill);
+
+    const controls = el('div', 'player-controls');
+    const toggle = el('button', 'track-btn', 'Pause');
+    toggle.type = 'button';
+    const stop = el('button', 'link-btn', 'Stop');
+    stop.type = 'button';
+    const save = el('button', 'link-btn', 'Save it as a .wav');
+    save.type = 'button';
+    controls.append(toggle, stop, save);
+
+    const how = el('details', 'how');
+    how.append(el('summary', 'how-summary', 'How these numbers became music'));
+    const rows = el('dl', 'how-rows');
+    for (const row of mappingRows(state.iss, state.solar?.count ?? 0)) {
+      const one = el('div', 'how-row');
+      one.append(el('dt', null, `${row.reading}: ${row.value}`), el('dd', null, row.decision));
+      rows.append(one);
+    }
+    how.append(rows);
+    how.append(el('p', 'how-note', 'The same reading always makes the same piece: the note choices are seeded from the position.'));
+
+    view.append(line, meter, controls, how);
+
+    toggle.addEventListener('click', () => {
+      if (started.paused) {
+        started.resume();
+        toggle.textContent = 'Pause';
+        status.textContent = '· playing';
+        markTab('listen', true);
+      } else {
+        started.pause();
+        toggle.textContent = 'Resume';
+        status.textContent = '· paused';
+        markTab('listen', false);
+      }
+    });
+
+    stop.addEventListener('click', () => {
+      started.stop();
+      musicPlayer = null;
+      markTab('listen', false);
+      view.replaceChildren(el('p', 'player-line', 'Stopped. Choose Listen again to hear this moment.'));
+    });
+
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      save.textContent = 'Rendering...';
+      try {
+        const blob = await renderWav(piece);
+        const url = URL.createObjectURL(blob);
+        const link = el('a');
+        link.href = url;
+        link.download = `space-music-${new Date().toISOString().slice(0, 10)}.wav`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        save.textContent = 'Saved';
+      } catch (error) {
+        save.textContent = 'Could not save it';
+        console.error(error);
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    const follow = () => {
+      if (!musicPlayer || musicPlayer.started !== started) return;
+      progress.textContent = clock(started.elapsed());
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+
+    const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
+    const readLevel = () => {
+      if (!started.analyser) return;
+      if (started.paused) {
+        fill.style.width = '0%';
+      } else {
+        started.analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
+      }
+      if (musicPlayer && musicPlayer.started === started) requestAnimationFrame(readLevel);
+    };
+    requestAnimationFrame(readLevel);
+
+    // A browser can refuse to start audio. Say so and let the next tap try.
+    started.ok.then((running) => {
+      if (running) return;
+      musicPlayer = null;
+      markTab('listen', false);
+      const retry = el('button', 'track-btn', 'Tap to play');
+      retry.type = 'button';
+      retry.addEventListener('click', () => {
+        musicPlayer = null;
+        select('listen');
+      });
+      view.replaceChildren(
+        el('p', 'player-line', 'This browser wants another tap before it will make a sound. '),
+        retry
+      );
+    });
+
+    started.done.then(() => {
+      if (!musicPlayer || musicPlayer.started !== started) return;
+      musicPlayer = null;
+      markTab('listen', false);
+    });
+
+    musicPlayer = { started, view };
+    return view;
   };
-  const setMusicState = (state) =>
-    setActionState(music, state, {
-      idle: 'Make music from this spot',
-      playing: 'Pause the music',
-      paused: 'Resume the music',
-    });
-  const setOrbitState = (state) =>
-    setActionState(orbit, state, {
-      idle: 'Hear a whole orbit',
-      playing: 'Pause the orbit',
-      paused: 'Resume the orbit',
+
+  // --- Orbit -------------------------------------------------------------
+  const buildOrbit = () => {
+    const { lap, chapters } = orbitChapters(state.iss);
+    const pieces = chapters.map((chapter) =>
+      musicFor(
+        {
+          ...state.iss,
+          latitude: chapter.latitude,
+          longitude: chapter.longitude,
+          visibility: chapter.daylight > 0.5 ? 'daylight' : 'eclipsed',
+        },
+        state.solar?.count ?? 0
+      )
+    );
+
+    const secondsPerChapter = 6;
+    const started = playOrbit(pieces, { secondsPerChapter });
+    const view = el('div', 'player');
+
+    const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
+    const places = [...new Set(chapters.map((chapter) => chapter.region))];
+    const progress = el('span', 'progress', '0:00');
+    const status = el('span', 'act-state', '· playing');
+    const line = el('p', 'player-line');
+    line.append(
+      document.createTextNode(
+        `One lap takes about ${Math.round(lap)} minutes. Here it is in ${
+          pieces.length * secondsPerChapter
+        } seconds: the key changes as it crosses ${places.join(', ')}, and ${Math.round(
+          lit * 100
+        )}% of the lap is in daylight. Worked out from this reading, not from an orbit forecast. `
+      ),
+      progress,
+      status
+    );
+
+    const strip = el('span', 'lap');
+    for (const chapter of chapters) {
+      const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
+      band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
+      band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
+      strip.append(band);
+    }
+    const head = el('span', 'lap-head');
+    strip.append(head);
+    const key = el('p', 'lap-key', "One band per chapter of the lap; pale bands are in the Earth's shadow.");
+
+    const meter = el('span', 'meter');
+    const fill = el('span', 'meter-fill');
+    meter.append(fill);
+
+    const controls = el('div', 'player-controls');
+    const toggle = el('button', 'track-btn', 'Pause');
+    toggle.type = 'button';
+    const stop = el('button', 'link-btn', 'Stop');
+    stop.type = 'button';
+    controls.append(toggle, stop);
+
+    view.append(line, strip, key, meter, controls);
+
+    const total = started.total || pieces.length * secondsPerChapter;
+    const follow = () => {
+      if (!orbitPlayer || orbitPlayer.started !== started) return;
+      const elapsed = started.elapsed();
+      progress.textContent = clock(elapsed);
+      head.style.left = `${(elapsed / total) * 100}%`;
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+
+    const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
+    const readLevel = () => {
+      if (!started.analyser) return;
+      if (started.paused) {
+        fill.style.width = '0%';
+      } else {
+        started.analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
+      }
+      if (orbitPlayer && orbitPlayer.started === started) requestAnimationFrame(readLevel);
+    };
+    requestAnimationFrame(readLevel);
+
+    toggle.addEventListener('click', () => {
+      if (started.paused) {
+        started.resume();
+        toggle.textContent = 'Pause';
+        status.textContent = '· playing';
+        markTab('orbit', true);
+      } else {
+        started.pause();
+        toggle.textContent = 'Resume';
+        status.textContent = `· paused · ${clock(total)} long`;
+        markTab('orbit', false);
+      }
     });
 
-  wrap.addEventListener('click', (event) => {
-    const button = event.target.closest('button.act');
-    if (!button) return;
-    note.hidden = false;
-
-    // Only one thing at a time: starting one stops the other.
-    if (button.dataset.action !== 'orbit' && orbitPlayer) {
-      orbitPlayer.stop();
+    stop.addEventListener('click', () => {
+      started.stop();
       orbitPlayer = null;
-      setOrbitState('idle');
-    }
-    if (button.dataset.action !== 'music' && player) {
-      player.stop();
-      player = null;
-      setMusicState('idle');
-    }
+      markTab('orbit', false);
+      view.replaceChildren(el('p', 'player-line', 'Stopped. Choose Orbit again to hear another lap.'));
+    });
 
-    const solarCount = state.solar?.count ?? 0;
-
-    if (button.dataset.action === 'music') {
-      // A tap while it is playing pauses it; a tap while it is paused carries on
-      // from the same place, because the audio clock is suspended rather than
-      // thrown away. Ending it is a separate, explicit thing to ask for.
-      if (player) {
-        if (player.paused) {
-          player.resume();
-          setMusicState('playing');
-          if (player.status) player.status.textContent = '· playing';
-        } else {
-          player.pause();
-          setMusicState('paused');
-          if (player.status) player.status.textContent = `· paused at ${clock(player.elapsed())}`;
-        }
-        return;
-      }
-
-      const music = musicFor(state.iss, solarCount);
-      const started = play(music);
-      player = started;
-      setMusicState('playing');
-
-      const progress = el('span', 'progress', '0:00');
-      const status = el('span', 'act-state', '· playing');
-      const why = el('span', 'act-why', soundReason(music, { solarEvents: state.solar?.count ?? null }));
-      started.status = status;
-      note.replaceChildren(
-        document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `),
-        why,
-        document.createTextNode(' '),
-        progress,
-        status
-      );
-
-      // The clock on the page is the audio clock, so it stops when the sound
-      // stops instead of running on without it.
-      const follow = () => {
-        if (player !== started) return;
-        progress.textContent = clock(started.elapsed());
-        requestAnimationFrame(follow);
-      };
-      requestAnimationFrame(follow);
-
-      // A meter, so a silent graph is obvious instead of mysterious.
-      const meter = el('span', 'meter');
-      const fill = el('span', 'meter-fill');
-      meter.append(fill);
-      note.append(meter);
-
-      const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
-      const readLevel = () => {
-        if (!started.analyser) return;
-        // A paused piece has no level: the analyser keeps its last buffer, and
-        // showing that would look like sound still coming out.
-        if (started.paused) {
-          fill.style.width = '0%';
-        } else {
-          started.analyser.getFloatTimeDomainData(samples);
-          let sum = 0;
-          for (const sample of samples) sum += sample * sample;
-          const rms = Math.sqrt(sum / samples.length);
-          const shown = Math.min(1, rms * 6);
-          fill.style.width = `${Math.round(shown * 100)}%`;
-        }
-        if (player === started) requestAnimationFrame(readLevel);
-      };
-      requestAnimationFrame(readLevel);
-
-      const save = el('button', 'link-btn', 'Save it as a .wav');
-      save.type = 'button';
-      save.addEventListener('click', async () => {
-        save.disabled = true;
-        save.textContent = 'Rendering...';
-        try {
-          const blob = await renderWav(music);
-          const url = URL.createObjectURL(blob);
-          const link = el('a');
-          link.href = url;
-          link.download = `space-music-${new Date().toISOString().slice(0, 10)}.wav`;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          save.textContent = 'Saved';
-        } catch (error) {
-          save.textContent = 'Could not save it';
-          console.error(error);
-        } finally {
-          save.disabled = false;
-        }
-      });
-
-      const stop = el('button', 'link-btn', 'Stop');
-      stop.type = 'button';
-      stop.addEventListener('click', () => {
-        started.stop();
-        player = null;
-        setMusicState('idle');
-        note.replaceChildren(document.createTextNode(`Stopped. This moment maps to ${mappingLine(music)}.`));
-      });
-
-      const actions = el('p', 'note-actions');
-      actions.append(save, stop);
-      note.append(actions);
-
-      // A browser can refuse to start audio. If it did, say so and let the
-      // next tap try again, rather than leaving a silent page that looks like
-      // it is playing.
-      started.ok.then((running) => {
-        if (running) return;
-        player = null;
-        setMusicState('idle');
-        const retry = el('button', 'track-btn', 'Tap to play');
-        retry.type = 'button';
-        // A fresh context inside a fresh tap: the one thing a WebView will accept.
-        retry.addEventListener('click', () => music.click());
-        note.replaceChildren(
-          document.createTextNode('This browser wants another tap before it will make a sound. '),
-          retry
-        );
-      });
-
-      started.done.then(() => {
-        if (player !== started) return;
-        player = null;
-        setMusicState('idle');
-      });
-      return;
-    }
-
-    if (button.dataset.action === 'orbit') {
-      if (orbitPlayer) {
-        if (orbitPlayer.paused) {
-          orbitPlayer.resume();
-          setOrbitState('playing');
-          if (orbitPlayer.status) orbitPlayer.status.textContent = '· playing';
-        } else {
-          orbitPlayer.pause();
-          setOrbitState('paused');
-          if (orbitPlayer.status) {
-            orbitPlayer.status.textContent = `· paused at ${clock(orbitPlayer.elapsed())} of ${clock(orbitPlayer.total)}`;
-          }
-        }
-        return;
-      }
-
-      const { lap, chapters } = orbitChapters(state.iss);
-      const pieces = chapters.map((chapter) =>
-        musicFor(
-          {
-            ...state.iss,
-            latitude: chapter.latitude,
-            longitude: chapter.longitude,
-            visibility: chapter.daylight > 0.5 ? 'daylight' : 'eclipsed',
-          },
-          solarCount
-        )
-      );
-
-      const secondsPerChapter = 6;
-      const started = playOrbit(pieces, { secondsPerChapter });
-      orbitPlayer = started;
-      setOrbitState('playing');
-
-      const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
-      const places = [...new Set(chapters.map((chapter) => chapter.region))];
-      const progress = el('span', 'progress', '0:00');
-      const status = el('span', 'act-state', '· playing');
-      started.status = status;
-      note.replaceChildren(
-        document.createTextNode(
-          `One lap takes about ${Math.round(lap)} minutes. Here it is in ${
-            pieces.length * secondsPerChapter
-          } seconds: the key changes as it crosses ${places.join(', ')}, and ${Math.round(
-            lit * 100
-          )}% of the lap is in daylight. Worked out from this reading, not from an orbit forecast. `
-        ),
-        progress,
-        status
-      );
-
-      // The lap, drawn: one band per chapter, pale where the station is in the
-      // Earth's shadow, and a playhead that crosses it as the music plays. The
-      // strip is the same 48 seconds the ears are hearing.
-      const strip = el('span', 'lap');
-      for (const chapter of chapters) {
-        const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
-        band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
-        band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
-        strip.append(band);
-      }
-      const head = el('span', 'lap-head');
-      strip.append(head);
-      note.append(strip);
-      note.append(
-        el('span', 'lap-key', 'One band per chapter of the lap; pale bands are in the Earth\'s shadow.')
-      );
-
-      // Two bars could be confused for one another, so the second one says what
-      // it is: the lap above is where in the orbit the ears are, this is how loud.
-      note.append(el('span', 'lap-key', 'Level while it plays:'));
-      const meter = el('span', 'meter');
-      const fill = el('span', 'meter-fill');
-      meter.append(fill);
-      note.append(meter);
-
-      const total = started.total || pieces.length * secondsPerChapter;
-      const follow = () => {
-        if (orbitPlayer !== started) return;
-        const elapsed = started.elapsed();
-        progress.textContent = clock(elapsed);
-        head.style.left = `${(elapsed / total) * 100}%`;
-        requestAnimationFrame(follow);
-      };
-      requestAnimationFrame(follow);
-
-      const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
-      const readLevel = () => {
-        if (!started.analyser) return;
-        if (started.paused) {
-          fill.style.width = '0%';
-        } else {
-          started.analyser.getFloatTimeDomainData(samples);
-          let sum = 0;
-          for (const sample of samples) sum += sample * sample;
-          fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
-        }
-        if (orbitPlayer === started) requestAnimationFrame(readLevel);
-      };
-      requestAnimationFrame(readLevel);
-
-      const stop = el('button', 'link-btn', 'Stop the orbit');
-      stop.type = 'button';
-      stop.addEventListener('click', () => {
-        started.stop();
+    started.ok.then((running) => {
+      if (running) return;
+      orbitPlayer = null;
+      markTab('orbit', false);
+      const retry = el('button', 'track-btn', 'Tap to play');
+      retry.type = 'button';
+      retry.addEventListener('click', () => {
         orbitPlayer = null;
-        setOrbitState('idle');
-        note.replaceChildren(document.createTextNode('Stopped. Ask again to hear another lap.'));
+        select('orbit');
       });
-      const actions = el('p', 'note-actions');
-      actions.append(stop);
-      note.append(actions);
+      view.replaceChildren(
+        el('p', 'player-line', 'This browser wants another tap before it will make a sound. '),
+        retry
+      );
+    });
 
-      started.ok.then((running) => {
-        if (running) return;
-        orbitPlayer = null;
-        setOrbitState('idle');
-        const retry = el('button', 'track-btn', 'Tap to play');
-        retry.type = 'button';
-        retry.addEventListener('click', () => orbit.click());
-        note.replaceChildren(
-          document.createTextNode('This browser wants another tap before it will make a sound. '),
-          retry
-        );
-      });
+    started.done.then(() => {
+      if (!orbitPlayer || orbitPlayer.started !== started) return;
+      orbitPlayer = null;
+      markTab('orbit', false);
+    });
 
-      started.done.then(() => {
-        if (orbitPlayer !== started) return;
-        orbitPlayer = null;
-        setOrbitState('idle');
-      });
-      return;
-    }
+    orbitPlayer = { started, view };
+    return view;
+  };
 
+  // --- Read --------------------------------------------------------------
+  const buildRead = () => {
     const diary = diaryFor(state.iss, { solarEvents: state.solar?.count ?? null });
-    story.querySelectorAll('.diary').forEach((old) => old.remove());
     const page = el('article', 'diary');
     page.append(el('p', 'diary-date', diaryDate(state.iss)));
     page.append(el('h2', 'diary-title', diary.title));
     page.append(el('p', 'diary-body', diary.entry));
     page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
-    story.append(page);
 
-    // The diary accumulates: one page a day, kept in this browser.
-    const today = dayKey();
     const kept = keepEntry(
       {
-        day: today,
+        day: dayKey(),
         date: diaryDate(state.iss),
         title: diary.title,
         entry: diary.entry,
@@ -597,8 +541,7 @@ function actionsBlock(state) {
 
     if (count > 0) {
       const all = el('details', 'diary-all');
-      const summary = el('summary', 'how-summary', `Your diary so far (${count})`);
-      all.append(summary);
+      all.append(el('summary', 'how-summary', `Your diary so far (${count})`));
       const shelf = el('div', 'diary-shelf');
       for (const entry of kept.entries) {
         const leaf = el('article', 'kept-page');
@@ -617,9 +560,46 @@ function actionsBlock(state) {
       page.append(all);
     }
 
-    if (!player) note.hidden = true;
+    const view = el('div', 'reader');
+    view.append(page);
+    return view;
+  };
+
+  function select(key) {
+    for (const [name, button] of Object.entries(tabs)) {
+      const on = name === key;
+      button.setAttribute('aria-selected', String(on));
+      button.classList.toggle('on', on);
+    }
+    if (key === 'listen') {
+      if (orbitPlayer) {
+        orbitPlayer.started.stop();
+        orbitPlayer = null;
+        markTab('orbit', false);
+      }
+      if (!musicPlayer) panel.replaceChildren(buildListen());
+      else panel.replaceChildren(musicPlayer.view);
+      return;
+    }
+    if (key === 'orbit') {
+      if (musicPlayer) {
+        musicPlayer.started.stop();
+        musicPlayer = null;
+        markTab('listen', false);
+      }
+      if (!orbitPlayer) panel.replaceChildren(buildOrbit());
+      else panel.replaceChildren(orbitPlayer.view);
+      return;
+    }
+    panel.replaceChildren(buildRead());
+  }
+
+  tabbar.addEventListener('click', (event) => {
+    const button = event.target.closest('.tab');
+    if (button) select(button.dataset.tab);
   });
 
+  select('read');
   return wrap;
 }
 
