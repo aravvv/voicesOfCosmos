@@ -208,7 +208,25 @@ export function play(music, { seconds = 30 } = {}) {
     done,
     ok,
     analyser,
+    total: seconds,
     get state() {
+      return context.state;
+    },
+    // Suspending the context freezes the audio clock, so every scheduled note
+    // waits where it is and the piece carries on from the same place. That is
+    // why a pause here does not restart the music.
+    get paused() {
+      return context.state === 'suspended';
+    },
+    elapsed() {
+      return Math.max(0, Math.min(seconds, context.currentTime - start));
+    },
+    pause() {
+      if (context.state === 'running') context.suspend().catch(() => {});
+      return context.state;
+    },
+    resume() {
+      if (context.state === 'suspended') context.resume().catch(() => {});
       return context.state;
     },
     stop() {
@@ -362,6 +380,20 @@ export function playOrbit(chapters, { secondsPerChapter = 6 } = {}) {
     analyser,
     total,
     get state() {
+      return context.state;
+    },
+    get paused() {
+      return context.state === 'suspended';
+    },
+    elapsed() {
+      return Math.max(0, Math.min(total, context.currentTime - start));
+    },
+    pause() {
+      if (context.state === 'running') context.suspend().catch(() => {});
+      return context.state;
+    },
+    resume() {
+      if (context.state === 'suspended') context.resume().catch(() => {});
       return context.state;
     },
     stop() {
