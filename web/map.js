@@ -146,7 +146,9 @@ export function resetZoom(svg) {
   svg.classList.remove('zoomed');
 }
 
-/** Leave a dot behind, so a minute of watching leaves a line. */
+const TRAIL_LIMIT = 60;
+
+/** Leave a dot behind, so the map keeps a short record of where it has been. */
 export function addTrailPoint(svg, latitude, longitude) {
   let trail = svg.querySelector('.map-trail');
   if (!trail) {
@@ -155,6 +157,7 @@ export function addTrailPoint(svg, latitude, longitude) {
   }
   const { x, y } = project(latitude, longitude);
   trail.append(svgEl('circle', { class: 'map-trail-dot', cx: x, cy: y, r: 0.9 }));
+  while (trail.childElementCount > TRAIL_LIMIT) trail.firstElementChild.remove();
 }
 
 /** Forget the trail. */

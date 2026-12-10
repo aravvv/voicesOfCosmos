@@ -12,17 +12,16 @@ import {
   lightNote,
   stationFacts,
   NASA_FACTS_URL,
-  greatCircleKm,
   encodeMoment,
   decodeMoment,
 } from './cosmos.js';
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
-import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail, markReading } from './map.js';
+import { mapFor, updateMap, moveMarker, addTrailPoint, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
 import { mountSpine } from './spine.js';
-import { countTo, pulse } from './motion.js';
+import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
@@ -35,7 +34,6 @@ const ask = document.querySelector('#ask');
 
 // Watching the station for a minute polls faster than the refresh below, so the
 // two do not run at the same time.
-let watching = false;
 let refreshTimer = 0;
 const REFRESH_MS = 45000;
 const askLabel = ask.querySelector('.ask-label');
@@ -194,7 +192,62 @@ function positionCard(iss, solar, { saved = false } = {}) {
   };
 
   update(iss);
+  glideCard(map, iss);
   return { card, update, map };
+}
+
+/**
+ * Carry the dot forward between readings, so the map is alive the whole time
+ * the page is open instead of only when someone asks it to be. Reduced motion
+ * turns the gliding off and leaves the dot where the last reading put it.
+ */
+let glidingPace = null;
+
+function glideCard(map, first) {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+  if (reduced) return;
+  let from = first;
+  let lat = 0;
+  let lon = 0;
+  let at = Date.now();
+  let trailAt = Date.now();
+  let seen = first;
+
+  // A new reading sets the pace for the glide: how far it moved, and how long
+  // the gap between the two readings actually was.
+  const pace = (next) => {
+    if (!seen) {
+      seen = next;
+      from = next;
+      at = Date.now();
+      return;
+    }
+    const seconds = Math.max(1, (next.timestamp ?? 0) - (seen.timestamp ?? 0));
+    let change = next.longitude - seen.longitude;
+    // Over the antimeridian the number wraps; the station did not turn around.
+    if (change > 180) change -= 360;
+    if (change < -180) change += 360;
+    lat = (next.latitude - seen.latitude) / seconds;
+    lon = change / seconds;
+    from = next;
+    seen = next;
+    at = Date.now();
+  };
+  if (glidingPace) window.removeEventListener('voices:reading', glidingPace);
+  glidingPace = (event) => pace(event.detail);
+  window.addEventListener('voices:reading', glidingPace, { passive: true });
+
+  const step = () => {
+    const seconds = Math.min((Date.now() - at) / 1000, GLIDE_MAX);
+    const here = { latitude: from.latitude + lat * seconds, longitude: from.longitude + lon * seconds };
+    moveMarker(map, here.latitude, here.longitude);
+    if (Date.now() - trailAt > TRAIL_EVERY) {
+      trailAt = Date.now();
+      addTrailPoint(map, here.latitude, here.longitude);
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 async function fetchIss() {
@@ -603,27 +656,23 @@ function actionsBlock(state) {
   return wrap;
 }
 
-// --- following the station for a minute ---------------------------------
+// --- the map keeps moving -----------------------------------------------
 
-const TRACK_SECONDS = 60;
-const TRACK_EVERY = 3000;
-let startedAt = 0;
+// The station does not stop between answers, so the dot does not either: it is
+// carried forward along its own track from the last reading. The trail is a
+// quiet record of where it has been since this page opened.
+const GLIDE_MAX = 90;       // seconds of carrying forward before the dot waits
+const TRAIL_EVERY = 8000;   // one trail dot every eight seconds
 
-/**
- * A button that re-asks the station every few seconds for a minute, so you can
- * watch the dot cross the map instead of taking one still photo of it.
- */
 function cardTools(state, update, map, { saved = false } = {}) {
   const wrap = el('div', 'track');
-  const button = el('button', 'track-btn', 'Watch it move for a minute');
-  button.type = 'button';
   const share = el('button', 'track-btn', 'Copy a link to this moment');
   share.type = 'button';
   const picture = el('button', 'track-btn', 'Save it as a picture');
   picture.type = 'button';
   const status = el('p', 'track-status');
   status.hidden = true;
-  wrap.append(button, share, picture, status);
+  wrap.append(share, picture, status);
 
   share.addEventListener('click', async () => {
     const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
@@ -674,100 +723,6 @@ function cardTools(state, update, map, { saved = false } = {}) {
         picture.textContent = 'Save it as a picture';
       }, 5000);
     }
-  });
-
-  if (saved) {
-    button.hidden = true;
-    return wrap;
-  }
-
-  let timer = null;
-  let frame = null;
-  let travelled = 0;
-  let last = state.iss;
-  let motion = { latitude: 0, longitude: 0, at: 0, from: state.iss };
-
-  // The station moves at a steady 7.7 km a second, so between readings the dot
-  // is carried forward along its own track instead of jumping every few
-  // seconds. Watching then looks like watching.
-  const glide = () => {
-    const seconds = Math.min((Date.now() - motion.at) / 1000, TRACK_EVERY / 1000 + 1);
-    moveMarker(
-      map,
-      motion.from.latitude + motion.latitude * seconds,
-      motion.from.longitude + motion.longitude * seconds
-    );
-    frame = requestAnimationFrame(glide);
-  };
-
-  const stopGliding = () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = null;
-    moveMarker(map, last.latitude, last.longitude);
-  };
-
-  const finish = (reason) => {
-    clearInterval(timer);
-    timer = null;
-    watching = false;
-    stopGliding();
-    button.textContent = 'Watch it move for a minute';
-    button.classList.remove('on');
-    if (reason === 'done') {
-      status.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it left is on the map.`;
-    }
-  };
-
-  const tick = async () => {
-    const left = Math.round(TRACK_SECONDS - (Date.now() - startedAt) / 1000);
-    if (left <= 0) {
-      finish('done');
-      return;
-    }
-    status.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
-    try {
-      const next = await fetchIss();
-      const seconds = Math.max(1, (next.timestamp ?? 0) - (last.timestamp ?? 0));
-      motion = {
-        latitude: (next.latitude - last.latitude) / seconds,
-        longitude: (next.longitude - last.longitude) / seconds,
-        at: Date.now(),
-        from: next,
-      };
-      travelled += greatCircleKm(last, next);
-      last = next;
-      state.iss = next;
-      update(next);
-      addTrailPoint(map, next.latitude, next.longitude);
-    } catch (error) {
-      // A missed reading is not a failure worth stopping for; the next one may land.
-      console.warn('Missed a reading while following', error);
-    }
-  };
-
-  button.addEventListener('click', () => {
-    if (timer) {
-      finish('stopped');
-      status.hidden = false;
-      status.textContent = `Stopped after ${whole.format(Math.round(travelled))} km.`;
-      return;
-    }
-    startedAt = Date.now();
-    travelled = 0;
-    watching = true;
-    last = state.iss;
-    motion = { latitude: 0, longitude: 0, at: Date.now(), from: state.iss };
-    status.hidden = false;
-    status.textContent = `${TRACK_SECONDS}s left · 0 km so far`;
-    button.textContent = 'Stop following';
-    button.classList.add('on');
-    // Close in, so a minute of orbit is a journey across the map and not a
-    // twitch of one pixel.
-    zoomMap(map, state.iss.latitude, state.iss.longitude, 90);
-    clearTrail(map);
-    addTrailPoint(map, state.iss.latitude, state.iss.longitude);
-    frame = requestAnimationFrame(glide);
-    timer = setInterval(tick, TRACK_EVERY);
   });
 
   return wrap;
@@ -829,17 +784,21 @@ function savedBanner(state) {
 function startRefresh(state, update) {
   clearInterval(refreshTimer);
   const refresh = async () => {
-    if (watching || document.hidden) return;
+    if (document.hidden) return;
     try {
       const next = await fetchIss();
       state.iss = next;
       update(next);
+      window.dispatchEvent(new CustomEvent('voices:reading', { detail: next }));
     } catch (error) {
       // A missed refresh is not worth an error on the card: the age beside the
       // timestamp keeps counting, so the card cannot pretend to be fresh.
       console.warn('Missed a refresh', error);
     }
   };
+  // The first follow-up lands a few seconds after the page opens, so the dot
+  // starts moving straight away instead of waiting three quarters of a minute.
+  setTimeout(refresh, 5000);
   refreshTimer = setInterval(refresh, REFRESH_MS);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
