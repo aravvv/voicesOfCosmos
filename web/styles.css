@@ -939,3 +939,20 @@ body::before {
   vertical-align: middle;
   background: rgba(150, 190, 255, 0.6);
 }
+
+/* A paused piece has to look paused: the button changes word and the note says
+   where the sound stopped. */
+.act.paused {
+  border-color: rgba(255, 214, 138, 0.55);
+  color: #ffe6b8;
+}
+
+.act.paused .act-icon {
+  opacity: 0.85;
+}
+
+.act-state {
+  margin-left: 0.35rem;
+  color: rgba(255, 214, 138, 0.9);
+  font-variant-numeric: tabular-nums;
+}

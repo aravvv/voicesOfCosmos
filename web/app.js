@@ -238,14 +238,32 @@ function actionsBlock(state) {
 
   let player = null;
   let orbitPlayer = null;
-  const setOrbitLabel = (playing) => {
-    orbit.querySelector('.act-label').textContent = playing ? 'Stop the orbit' : 'Hear a whole orbit';
-    orbit.classList.toggle('playing', playing);
+
+  const clock = (seconds) => {
+    const whole = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
-  const setMusicLabel = (playing) => {
-    music.querySelector('.act-label').textContent = playing ? 'Stop the music' : 'Make music from this spot';
-    music.classList.toggle('playing', playing);
+
+  // The button says what the next tap will do: play, pause, or carry on from
+  // where it stopped. A paused piece has to look paused, not merely stop.
+  const setActionState = (button, state, labels) => {
+    button.querySelector('.act-label').textContent = labels[state];
+    button.classList.toggle('playing', state === 'playing');
+    button.classList.toggle('paused', state === 'paused');
+    button.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
   };
+  const setMusicState = (state) =>
+    setActionState(music, state, {
+      idle: 'Make music from this spot',
+      playing: 'Pause the music',
+      paused: 'Resume the music',
+    });
+  const setOrbitState = (state) =>
+    setActionState(orbit, state, {
+      idle: 'Hear a whole orbit',
+      playing: 'Pause the orbit',
+      paused: 'Resume the orbit',
+    });
 
   wrap.addEventListener('click', (event) => {
     const button = event.target.closest('button.act');
@@ -256,62 +274,60 @@ function actionsBlock(state) {
     if (button.dataset.action !== 'orbit' && orbitPlayer) {
       orbitPlayer.stop();
       orbitPlayer = null;
-      setOrbitLabel(false);
+      setOrbitState('idle');
     }
     if (button.dataset.action !== 'music' && player) {
       player.stop();
       player = null;
-      setMusicLabel(false);
+      setMusicState('idle');
     }
 
     const solarCount = state.solar?.count ?? 0;
 
     if (button.dataset.action === 'music') {
+      // A tap while it is playing pauses it; a tap while it is paused carries on
+      // from the same place, because the audio clock is suspended rather than
+      // thrown away. Ending it is a separate, explicit thing to ask for.
       if (player) {
-        player.stop();
-        player = null;
-        setMusicLabel(false);
-        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(state.iss, solarCount))}.`;
+        if (player.paused) {
+          player.resume();
+          setMusicState('playing');
+          if (player.status) player.status.textContent = '· playing';
+        } else {
+          player.pause();
+          setMusicState('paused');
+          if (player.status) player.status.textContent = `· paused at ${clock(player.elapsed())}`;
+        }
         return;
       }
+
       const music = musicFor(state.iss, solarCount);
       const started = play(music);
       player = started;
-      setMusicLabel(true);
+      setMusicState('playing');
 
       const progress = el('span', 'progress', '0:00');
+      const status = el('span', 'act-state', '· playing');
       const why = el('span', 'act-why', soundReason(music, { solarEvents: state.solar?.count ?? null }));
+      started.status = status;
       note.replaceChildren(
         document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `),
         why,
         document.createTextNode(' '),
-        progress
+        progress,
+        status
       );
 
-      let played = 0;
-      const ticker = setInterval(() => {
-        played += 1;
-        progress.textContent = `0:${String(Math.min(played, 30)).padStart(2, '0')}`;
-      }, 1000);
+      // The clock on the page is the audio clock, so it stops when the sound
+      // stops instead of running on without it.
+      const follow = () => {
+        if (player !== started) return;
+        progress.textContent = clock(started.elapsed());
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
 
       // A meter, so a silent graph is obvious instead of mysterious.
-      // The lap, drawn: one band per chapter, pale where the station is in the
-      // Earth's shadow, and a playhead that crosses it as the music plays. The
-      // strip is the same 48 seconds the ears are hearing.
-      const strip = el('span', 'lap');
-      for (const chapter of chapters) {
-        const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
-        band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
-        band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
-        strip.append(band);
-      }
-      const head = el('span', 'lap-head');
-      strip.append(head);
-      note.append(strip);
-      note.append(
-        el('span', 'lap-key', 'One band per chapter of the lap; pale bands are in the Earth\'s shadow.')
-      );
-
       const meter = el('span', 'meter');
       const fill = el('span', 'meter-fill');
       meter.append(fill);
@@ -320,15 +336,22 @@ function actionsBlock(state) {
       const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
       const readLevel = () => {
         if (!started.analyser) return;
-        started.analyser.getFloatTimeDomainData(samples);
-        let sum = 0;
-        for (const sample of samples) sum += sample * sample;
-        const rms = Math.sqrt(sum / samples.length);
-        const shown = Math.min(1, rms * 6);
-        fill.style.width = `${Math.round(shown * 100)}%`;
+        // A paused piece has no level: the analyser keeps its last buffer, and
+        // showing that would look like sound still coming out.
+        if (started.paused) {
+          fill.style.width = '0%';
+        } else {
+          started.analyser.getFloatTimeDomainData(samples);
+          let sum = 0;
+          for (const sample of samples) sum += sample * sample;
+          const rms = Math.sqrt(sum / samples.length);
+          const shown = Math.min(1, rms * 6);
+          fill.style.width = `${Math.round(shown * 100)}%`;
+        }
         if (player === started) requestAnimationFrame(readLevel);
       };
       requestAnimationFrame(readLevel);
+
       const save = el('button', 'link-btn', 'Save it as a .wav');
       save.type = 'button';
       save.addEventListener('click', async () => {
@@ -350,16 +373,25 @@ function actionsBlock(state) {
           save.disabled = false;
         }
       });
-      note.append(save);
+
+      const stop = el('button', 'link-btn', 'Stop');
+      stop.type = 'button';
+      stop.addEventListener('click', () => {
+        started.stop();
+        player = null;
+        setMusicState('idle');
+        note.replaceChildren(document.createTextNode(`Stopped. This moment maps to ${mappingLine(music)}.`));
+      });
+
+      note.append(save, stop);
 
       // A browser can refuse to start audio. If it did, say so and let the
       // next tap try again, rather than leaving a silent page that looks like
       // it is playing.
       started.ok.then((running) => {
         if (running) return;
-        clearInterval(ticker);
         player = null;
-        setMusicLabel(false);
+        setMusicState('idle');
         const retry = el('button', 'track-btn', 'Tap to play');
         retry.type = 'button';
         // A fresh context inside a fresh tap: the one thing a WebView will accept.
@@ -371,14 +403,29 @@ function actionsBlock(state) {
       });
 
       started.done.then(() => {
-        clearInterval(ticker);
+        if (player !== started) return;
         player = null;
-        setMusicLabel(false);
+        setMusicState('idle');
       });
       return;
     }
 
     if (button.dataset.action === 'orbit') {
+      if (orbitPlayer) {
+        if (orbitPlayer.paused) {
+          orbitPlayer.resume();
+          setOrbitState('playing');
+          if (orbitPlayer.status) orbitPlayer.status.textContent = '· playing';
+        } else {
+          orbitPlayer.pause();
+          setOrbitState('paused');
+          if (orbitPlayer.status) {
+            orbitPlayer.status.textContent = `· paused at ${clock(orbitPlayer.elapsed())} of ${clock(orbitPlayer.total)}`;
+          }
+        }
+        return;
+      }
+
       const { lap, chapters } = orbitChapters(state.iss);
       const pieces = chapters.map((chapter) =>
         musicFor(
@@ -395,11 +442,13 @@ function actionsBlock(state) {
       const secondsPerChapter = 6;
       const started = playOrbit(pieces, { secondsPerChapter });
       orbitPlayer = started;
-      setOrbitLabel(true);
+      setOrbitState('playing');
 
       const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
       const places = [...new Set(chapters.map((chapter) => chapter.region))];
       const progress = el('span', 'progress', '0:00');
+      const status = el('span', 'act-state', '· playing');
+      started.status = status;
       note.replaceChildren(
         document.createTextNode(
           `One lap takes about ${Math.round(lap)} minutes. Here it is in ${
@@ -408,7 +457,8 @@ function actionsBlock(state) {
             lit * 100
           )}% of the lap is in daylight. Worked out from this reading, not from an orbit forecast. `
         ),
-        progress
+        progress,
+        status
       );
 
       // The lap, drawn: one band per chapter, pale where the station is in the
@@ -436,30 +486,45 @@ function actionsBlock(state) {
       meter.append(fill);
       note.append(meter);
 
+      const total = started.total || pieces.length * secondsPerChapter;
+      const follow = () => {
+        if (orbitPlayer !== started) return;
+        const elapsed = started.elapsed();
+        progress.textContent = clock(elapsed);
+        head.style.left = `${(elapsed / total) * 100}%`;
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
+
       const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
       const readLevel = () => {
         if (!started.analyser) return;
-        started.analyser.getFloatTimeDomainData(samples);
-        let sum = 0;
-        for (const sample of samples) sum += sample * sample;
-        fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
+        if (started.paused) {
+          fill.style.width = '0%';
+        } else {
+          started.analyser.getFloatTimeDomainData(samples);
+          let sum = 0;
+          for (const sample of samples) sum += sample * sample;
+          fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
+        }
         if (orbitPlayer === started) requestAnimationFrame(readLevel);
       };
       requestAnimationFrame(readLevel);
 
-      let played = 0;
-      const total = started.total || pieces.length * secondsPerChapter;
-      const ticker = setInterval(() => {
-        played = Math.min(played + 1, total);
-        progress.textContent = `${Math.floor(played / 60)}:${String(played % 60).padStart(2, '0')}`;
-        head.style.left = `${(played / total) * 100}%`;
-      }, 1000);
+      const stop = el('button', 'link-btn', 'Stop the orbit');
+      stop.type = 'button';
+      stop.addEventListener('click', () => {
+        started.stop();
+        orbitPlayer = null;
+        setOrbitState('idle');
+        note.replaceChildren(document.createTextNode('Stopped. Ask again to hear another lap.'));
+      });
+      note.append(stop);
 
       started.ok.then((running) => {
         if (running) return;
-        clearInterval(ticker);
         orbitPlayer = null;
-        setOrbitLabel(false);
+        setOrbitState('idle');
         const retry = el('button', 'track-btn', 'Tap to play');
         retry.type = 'button';
         retry.addEventListener('click', () => orbit.click());
@@ -470,9 +535,9 @@ function actionsBlock(state) {
       });
 
       started.done.then(() => {
-        clearInterval(ticker);
+        if (orbitPlayer !== started) return;
         orbitPlayer = null;
-        setOrbitLabel(false);
+        setOrbitState('idle');
       });
       return;
     }
