@@ -268,7 +268,7 @@ function actionsBlock(state) {
     const diary = diaryFor(state.iss, { solarEvents: state.solar?.count ?? null });
     story.querySelectorAll('.diary').forEach((old) => old.remove());
     const page = el('article', 'diary');
-    page.append(el('p', 'diary-kicker', 'From the station diary'));
+    page.append(el('p', 'diary-date', diaryDate(state.iss)));
     page.append(el('h2', 'diary-title', diary.title));
     page.append(el('p', 'diary-body', diary.entry));
     page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
@@ -445,6 +445,12 @@ function cardTools(state, update, map, { saved = false } = {}) {
   });
 
   return wrap;
+}
+
+function diaryDate(iss) {
+  const when = iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
+  const date = when.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return `${date} · over ${regionPhrase(regionFor(iss.latitude, iss.longitude))}`;
 }
 
 function factsPane(state) {

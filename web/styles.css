@@ -505,48 +505,70 @@ body::before {
 
 /* --- the diary --- */
 
+@font-face {
+  font-family: 'Caveat';
+  src: url('fonts/caveat.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* A page of paper, ruled, with the entry written on it. */
 .diary {
   width: 100%;
-  padding: 1.5rem 1.6rem 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 207, 138, 0.07), rgba(255, 255, 255, 0.015));
+  padding: 1.5rem 1.5rem 1.15rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f9f4ea 0%, #f2ebdc 100%);
+  color: #24242c;
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   animation: rise 0.5s var(--ease) both;
 }
 
-.diary-kicker {
-  margin: 0 0 0.5rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+.diary-date {
+  margin: 0 0 0.15rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: #8a7f70;
 }
 
 .diary-title {
-  margin: 0 0 0.8rem;
-  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  margin: 0 0 0.5rem;
+  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+  font-size: clamp(1.75rem, 5.4vw, 2.2rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #1d2430;
 }
 
 .diary-body {
   margin: 0 0 1rem;
-  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  font-size: 1.06rem;
-  line-height: 1.75;
-  color: #f7f2e9;
+  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+  font-size: clamp(1.3rem, 4.4vw, 1.5rem);
+  line-height: 2.05rem;
+  color: #232a38;
+  /* the ruled lines, one under every line of writing */
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(2.05rem - 1px),
+    rgba(86, 104, 150, 0.22) calc(2.05rem - 1px),
+    rgba(86, 104, 150, 0.22) 2.05rem
+  );
 }
 
 .diary-note {
   margin: 0;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  font-size: 0.82rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.09);
+  color: #8a7f70;
+  font-size: 0.72rem;
 }
 
 @media (max-width: 520px) {
-  .diary { padding: 1.2rem 1.1rem 1rem; }
+  .diary { padding: 1.25rem 1.15rem 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
