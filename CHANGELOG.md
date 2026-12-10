@@ -6,6 +6,7 @@ someone who visited the day before.
 ## 2026-12-10
 
 - The answer now comes with a map: the station's dot on real coastlines, so "over Asia" has a picture next to it.
+- The music holds up: the pad now sustains instead of sinking away, so the piece has a bed under it for the full thirty seconds. The waveform on the postcard shows the difference.
 - The link now has a preview picture: paste it in a chat and you get a postcard of a real reading. Opening a kept moment renames the tab after the place.
 - When NASA's shared demo key is out of requests, the card says "feed out of requests" and why, instead of showing "no word yet" for both a quiet Sun and a broken feed.
 - "How these numbers became music" opens a five row table of the actual readings and what each one decided, so the music is not a black box.

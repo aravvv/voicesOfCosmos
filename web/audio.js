@@ -47,7 +47,7 @@ function buildPiece(context, destination, music, seconds, start) {
   const level = 0.22 + (music.volume / 127) * 0.5;
   const random = seeded(seedFrom(music));
 
-  const voice = (midi, at, hold, { peak, attack, release, type = 'sine', detune = 0 }) => {
+  const voice = (midi, at, hold, { peak, attack, release, type = 'sine', detune = 0, sustain = 0 }) => {
     const osc = context.createOscillator();
     const gain = context.createGain();
     osc.type = type;
@@ -56,6 +56,14 @@ function buildPiece(context, destination, music, seconds, start) {
 
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack);
+    if (sustain > 0) {
+      // A held note settles at its sustain level and stays there until it is
+      // released. Without this the pad decays across the whole piece and the
+      // bed sinks out from under the melody.
+      const level = Math.max(0.0002, sustain);
+      gain.gain.exponentialRampToValueAtTime(level, at + attack + 0.8);
+      gain.gain.setValueAtTime(level, at + hold);
+    }
     gain.gain.exponentialRampToValueAtTime(0.0001, at + hold + release);
 
     osc.connect(gain);
@@ -68,8 +76,20 @@ function buildPiece(context, destination, music, seconds, start) {
   const chord = [music.notes[0], music.notes[2], music.notes[4]];
   if (music.brightness > 0.7) chord.push(music.notes[6]);
   for (const note of chord) {
-    voice(note, start, seconds * 0.95, { peak: 0.05 * level, attack: 1.2, release: 1.5, detune: 6 });
-    voice(note, start, seconds * 0.95, { peak: 0.04 * level, attack: 1.4, release: 1.8, detune: -6 });
+    voice(note, start, seconds * 0.95, {
+      peak: 0.05 * level,
+      sustain: 0.04 * level,
+      attack: 1.2,
+      release: 1.5,
+      detune: 6,
+    });
+    voice(note, start, seconds * 0.95, {
+      peak: 0.04 * level,
+      sustain: 0.032 * level,
+      attack: 1.4,
+      release: 1.8,
+      detune: -6,
+    });
   }
 
   // melody: as many notes as the speed allows, drawn from the same scale

@@ -95,6 +95,8 @@ The tests need no network: they use a fixed snapshot and check the region lookup
 | space weather notices | harmonic texture |
 | part of Earth below | scale (peaceful, ethereal, cosmic, mysterious) |
 
+The pad holds its level for the whole piece and only releases at the end. Before this it decayed from the first second, so the bed sank away and the last half was thin.
+
 Note choices are seeded from the snapshot, so the same pass over the same place always produces the same piece. The page shows this same table, with the actual numbers from the reading, under "How these numbers became music".
 
 ## Known rough edges
