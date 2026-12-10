@@ -9,7 +9,8 @@ import {
   encodeMoment,
   decodeMoment,
 } from './cosmos.js';
-import { play, renderWav } from './audio.js';
+import { play, renderWav, renderBuffer, envelope } from './audio.js';
+import { postcardBlob } from './postcard.js';
 import { mapFor, moveMarker } from './map.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
@@ -234,9 +235,45 @@ function cardTools(state, update, { saved = false } = {}) {
   button.type = 'button';
   const share = el('button', 'track-btn', 'Copy a link to this moment');
   share.type = 'button';
+  const picture = el('button', 'track-btn', 'Save it as a picture');
+  picture.type = 'button';
   const status = el('p', 'track-status');
   status.hidden = true;
-  wrap.append(button, share, status);
+  wrap.append(button, share, picture, status);
+
+  picture.addEventListener('click', async () => {
+    picture.disabled = true;
+    picture.textContent = 'Drawing...';
+    status.hidden = false;
+    status.textContent = 'Drawing the postcard: the map, one diary line, and the shape of the piece.';
+    try {
+      let peaks = null;
+      try {
+        peaks = envelope(await renderBuffer(musicFor(state.iss, state.solarEvents ?? 0), { sampleRate: 22050 }));
+      } catch (error) {
+        // A postcard without the waveform is still a postcard.
+        console.warn('Could not draw the sound this time', error);
+      }
+      const blob = await postcardBlob({ iss: state.iss, solarEvents: state.solarEvents, envelope: peaks });
+      const url = URL.createObjectURL(blob);
+      const link = el('a');
+      link.href = url;
+      link.download = `voices-of-cosmos-${new Date().toISOString().slice(0, 10)}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      picture.textContent = 'Saved as a picture';
+      status.textContent = 'A postcard of this moment, on your machine. Nothing was uploaded anywhere.';
+    } catch (error) {
+      picture.textContent = 'Could not draw it';
+      status.textContent = 'The picture would not draw this time. The link above still works.';
+      console.error(error);
+    } finally {
+      picture.disabled = false;
+      setTimeout(() => {
+        picture.textContent = 'Save it as a picture';
+      }, 5000);
+    }
+  });
 
   share.addEventListener('click', async () => {
     const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solarEvents)}`;

@@ -1,0 +1,242 @@
+// The postcard: one observed moment, drawn as a picture you can keep or send.
+//
+// Nothing is uploaded. The picture is drawn on a canvas in the browser and
+// downloaded as a PNG, so a postcard costs nobody an account.
+
+import { LAND } from './world.js';
+import { project } from './geo.js';
+import { regionFor, regionPhrase, diaryFor } from './cosmos.js';
+
+const WIDTH = 1200;
+const HEIGHT = 630;
+
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const SERIF = 'Georgia, "Times New Roman", serif';
+
+/** Deterministic stars, so the same moment always makes the same picture. */
+function seeded(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function wrap(context, text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (context.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function roundedRect(context, x, y, width, height, radius) {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.arcTo(x + width, y, x + width, y + height, radius);
+  context.arcTo(x + width, y + height, x, y + height, radius);
+  context.arcTo(x, y + height, x, y, radius);
+  context.arcTo(x, y, x + width, y, radius);
+  context.closePath();
+}
+
+/** Draw the coastlines and the station into a box, in the flat projection. */
+function drawMap(context, { x, y, width, height }, latitude, longitude) {
+  const scale = Math.min(width / 360, height / 180);
+  const seaWidth = 360 * scale;
+  const seaHeight = 180 * scale;
+  const left = x + (width - seaWidth) / 2;
+  const top = y + (height - seaHeight) / 2;
+
+  context.save();
+  roundedRect(context, x, y, width, height, 18);
+  context.clip();
+
+  context.fillStyle = '#070c1c';
+  context.fillRect(x, y, width, height);
+
+  context.strokeStyle = 'rgba(244, 239, 230, 0.08)';
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(left, top + seaHeight / 2);
+  context.lineTo(left + seaWidth, top + seaHeight / 2);
+  context.stroke();
+
+  context.fillStyle = 'rgba(196, 188, 214, 0.3)';
+  context.strokeStyle = 'rgba(244, 239, 230, 0.35)';
+  context.lineWidth = 0.8;
+  for (const ring of LAND) {
+    context.beginPath();
+    for (let index = 0; index < ring.length; index += 2) {
+      const px = left + (ring[index] / 10 + 180) * scale;
+      const py = top + (90 - ring[index + 1] / 10) * scale;
+      if (index === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    }
+    context.closePath();
+    context.fill();
+    context.stroke();
+  }
+
+  const { x: markerX, y: markerY } = project(latitude, longitude);
+  const px = left + markerX * scale;
+  const py = top + markerY * scale;
+  context.beginPath();
+  context.arc(px, py, 16, 0, Math.PI * 2);
+  context.fillStyle = 'rgba(255, 207, 138, 0.22)';
+  context.fill();
+  context.beginPath();
+  context.arc(px, py, 6, 0, Math.PI * 2);
+  context.fillStyle = '#ffcf8a';
+  context.fill();
+  context.restore();
+
+  context.strokeStyle = 'rgba(244, 239, 230, 0.16)';
+  context.lineWidth = 1.5;
+  roundedRect(context, x, y, width, height, 18);
+  context.stroke();
+}
+
+/**
+ * Draw the whole postcard.
+ * envelope is an array of 0..1 peaks for the piece, or null if it has none.
+ */
+export function drawPostcard(canvas, { iss, solarEvents, envelope, entry }) {
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const context = canvas.getContext('2d');
+  const region = regionFor(iss.latitude, iss.longitude);
+  const diary = entry || diaryFor(iss, { solarEvents });
+
+  // the sky
+  const sky = context.createLinearGradient(0, 0, WIDTH, HEIGHT);
+  sky.addColorStop(0, '#0b0d1a');
+  sky.addColorStop(0.55, '#14162b');
+  sky.addColorStop(1, '#241a33');
+  context.fillStyle = sky;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  const glow = context.createRadialGradient(200, -80, 20, 200, -80, 700);
+  glow.addColorStop(0, 'rgba(58, 74, 130, 0.55)');
+  glow.addColorStop(1, 'rgba(58, 74, 130, 0)');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  const random = seeded(Math.round(iss.latitude * 1000) ^ Math.round(iss.longitude * 1000));
+  for (let index = 0; index < 90; index += 1) {
+    const radius = 0.4 + random() * 1.1;
+    context.beginPath();
+    context.arc(random() * WIDTH, random() * HEIGHT, radius, 0, Math.PI * 2);
+    context.fillStyle = `rgba(255, 255, 255, ${0.12 + random() * 0.4})`;
+    context.fill();
+  }
+
+  const pad = 64;
+
+  // the wordmark
+  context.fillStyle = 'rgba(169, 163, 184, 0.95)';
+  context.font = `500 18px ${FONT}`;
+  context.fillText('✦  voices of cosmos', pad, pad + 6);
+
+  // the place, in the same words the page uses
+  context.fillStyle = '#ffcf8a';
+  context.font = `600 58px ${FONT}`;
+  const place = wrap(context, `Over ${regionPhrase(region)}`, 620);
+  place.forEach((line, index) => context.fillText(line, pad, 190 + index * 66));
+
+  const afterPlace = 190 + (place.length - 1) * 66;
+
+  context.fillStyle = 'rgba(169, 163, 184, 0.95)';
+  context.font = `400 20px ${FONT}`;
+  const when = iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
+  const stamp = `${Math.abs(iss.latitude).toFixed(2)}° ${iss.latitude >= 0 ? 'N' : 'S'}, ${Math.abs(
+    iss.longitude
+  ).toFixed(2)}° ${iss.longitude >= 0 ? 'E' : 'W'}  ·  read at ${when.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  })} on ${when.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  context.fillText(stamp, pad, afterPlace + 46);
+
+  // the numbers behind the picture, on one line
+  const facts = [
+    `${Math.round(iss.altitude ?? 0)} km up`,
+    `${Math.round(iss.velocity ?? 0).toLocaleString('en-US')} km/h`,
+    iss.visibility === 'daylight' ? 'in daylight' : 'in the dark',
+    solarEvents === null || solarEvents === undefined
+      ? 'no space weather yet'
+      : solarEvents === 0
+        ? 'a quiet Sun'
+        : `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'}`,
+  ].join('   ·   ');
+  context.fillStyle = 'rgba(244, 239, 230, 0.72)';
+  context.font = `400 18px ${FONT}`;
+  context.fillText(facts, pad, afterPlace + 88);
+
+  // one line from the diary, the part written for this place
+  context.fillStyle = '#f4efe6';
+  context.font = `400 26px ${SERIF}`;
+  const line = diary.entry.split(/(?<=\.)\s/)[0];
+  wrap(context, line, 620)
+    .slice(0, 3)
+    .forEach((text, index) => context.fillText(text, pad, afterPlace + 144 + index * 36));
+
+  // the map
+  drawMap(context, { x: 720, y: 120, width: 416, height: 208 }, iss.latitude, iss.longitude);
+
+  // the piece, as its own shape
+  if (envelope && envelope.length) {
+    const waveX = 720;
+    const waveY = 372;
+    const waveWidth = 416;
+    const waveHeight = 76;
+    const step = waveWidth / envelope.length;
+    context.strokeStyle = 'rgba(255, 207, 138, 0.75)';
+    context.lineWidth = 2;
+    context.beginPath();
+    envelope.forEach((peak, index) => {
+      const x = waveX + index * step;
+      const y = waveY + waveHeight / 2 - (peak * waveHeight) / 2;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.stroke();
+
+    context.fillStyle = 'rgba(169, 163, 184, 0.9)';
+    context.font = `400 15px ${FONT}`;
+    context.fillText('the piece this moment made', waveX, waveY + waveHeight + 26);
+  }
+
+  // the foot
+  context.strokeStyle = 'rgba(244, 239, 230, 0.12)';
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(pad, HEIGHT - 92);
+  context.lineTo(WIDTH - pad, HEIGHT - 92);
+  context.stroke();
+
+  context.fillStyle = 'rgba(169, 163, 184, 0.85)';
+  context.font = `400 16px ${FONT}`;
+  context.fillText('the station’s own numbers, made into music and a diary entry', pad, HEIGHT - 56);
+  context.textAlign = 'right';
+  context.fillStyle = 'rgba(244, 239, 230, 0.8)';
+  context.fillText('aravvv.github.io/voicesOfCosmos', WIDTH - pad, HEIGHT - 56);
+  context.textAlign = 'left';
+}
+
+/** The postcard as a PNG blob, ready to download. */
+export function postcardBlob(options) {
+  const canvas = document.createElement('canvas');
+  drawPostcard(canvas, options);
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+}

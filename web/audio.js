@@ -141,13 +141,40 @@ export function play(music, { seconds = 30 } = {}) {
   };
 }
 
-/** Render the same piece offline and return it as a WAV Blob. */
-export async function renderWav(music, { seconds = 30, sampleRate = 44100 } = {}) {
+/** Render the same piece offline, as audio samples. */
+export async function renderBuffer(music, { seconds = 30, sampleRate = 44100 } = {}) {
   const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const length = Math.ceil((seconds + 1.6) * sampleRate);
   const context = new OfflineCtx(2, length, sampleRate);
   buildPiece(context, context.destination, music, seconds, 0);
-  const buffer = await context.startRendering();
+  return context.startRendering();
+}
+
+/**
+ * The piece's shape, as one peak per slice, scaled to 0..1.
+ * Used to draw the sound, not to hear it.
+ */
+export function envelope(buffer, buckets = 72) {
+  const samples = buffer.getChannelData(0);
+  const size = Math.max(1, Math.floor(samples.length / buckets));
+  const peaks = [];
+  for (let bucket = 0; bucket < buckets; bucket += 1) {
+    let peak = 0;
+    const from = bucket * size;
+    const to = Math.min(from + size, samples.length);
+    for (let index = from; index < to; index += 16) {
+      const value = Math.abs(samples[index]);
+      if (value > peak) peak = value;
+    }
+    peaks.push(peak);
+  }
+  const loudest = Math.max(...peaks, 0.0001);
+  return peaks.map((peak) => peak / loudest);
+}
+
+/** Render the same piece offline and return it as a WAV Blob. */
+export async function renderWav(music, { seconds = 30, sampleRate = 44100 } = {}) {
+  const buffer = await renderBuffer(music, { seconds, sampleRate });
   return encodeWav(buffer);
 }
 
