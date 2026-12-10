@@ -3,6 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-11 (early)
+
+- The whole-orbit player can be paused and resumed: the button says Pause the orbit, then Resume the orbit, the clock and the playhead stop where the sound stopped, and the note says "paused at 0:12 of 0:48". Stopping is its own control now. The thirty-second piece behaves the same way.
+
 ## 2026-12-10 (evening, third round from Arav - the page learns to move)
 
 - The height and speed travel from the old reading to the new one instead of jumping, so watching the station shows the change.
