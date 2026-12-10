@@ -18,7 +18,7 @@ import {
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
-import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
+import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
 import { countTo, pulse } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -97,6 +97,23 @@ async function fetchSolarEvents() {
  * The card that answers the question. It keeps its own parts, so a new reading
  * can be dropped into the same card instead of rebuilding it.
  */
+let ageTimer = 0;
+
+/** How old the reading is, counting, so a stale card cannot look fresh. */
+function startAge(node, timestamp) {
+  clearInterval(ageTimer);
+  const started = timestamp ? timestamp * 1000 : Date.now();
+  const tick = () => {
+    const seconds = Math.max(0, Math.round((Date.now() - started) / 1000));
+    if (seconds < 5) node.textContent = 'just now';
+    else if (seconds < 90) node.textContent = `${seconds} s ago`;
+    else if (seconds < 5400) node.textContent = `${Math.round(seconds / 60)} min ago`;
+    else node.textContent = `${Math.round(seconds / 3600)} h ago`;
+  };
+  tick();
+  ageTimer = setInterval(tick, 1000);
+}
+
 function positionCard(iss, solar, { saved = false } = {}) {
   const card = el('article', 'card');
   card.append(el('p', 'kicker', saved ? 'As it was' : 'Right now'));
@@ -105,6 +122,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const map = mapFor(iss.latitude, iss.longitude, iss.timestamp);
   const sub = el('p', 'sub');
   const stamp = el('p', 'stamp');
+  const age = el('span', 'stamp-age');
   const sunline = el('p', 'sun-line');
 
   const facts = el('dl', 'facts');
@@ -139,6 +157,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
     big.textContent = `Over ${regionPhrase(regionFor(next.latitude, next.longitude))}`;
     updateMap(map, next.latitude, next.longitude, next.timestamp);
+    if (shown) markReading(map);
     sub.textContent = `${latitude(next.latitude)}, ${longitude(next.longitude)}`;
 
     if (shown && Number.isFinite(shown.altitude) && Number.isFinite(shown.velocity)) {
@@ -155,6 +174,8 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
+    stamp.append(' · ', age);
+    startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
   };
 

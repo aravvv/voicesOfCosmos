@@ -3,7 +3,13 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
-## 2026-12-10 (evening, second round from Arav)
+## 2026-12-10 (evening, third round from Arav - the page learns to move)
+
+- The height and speed travel from the old reading to the new one instead of jumping, so watching the station shows the change.
+- The diary page is laid down like paper: it arrives a little turned and settles flat, once, and the text never moves again after that.
+- The orbit has a picture: a strip of bands, one per chapter, pale where the station is in the Earth's shadow, with a playhead that crosses it in step with the music.
+- The map has corner marks like an instrument, the figures are set in a face where every digit is the same width, and a ring fires once on the dot when a new reading lands. Next to the timestamp, the reading says how old it is, counting.
+- All of it honours the system's reduce-motion setting: with that on, every change lands at once and nothing travels.
 
 - New block: "When can I see it?" - the next pass you can actually see, worked out from the last published element set with SGP4. Bengaluru by default, any city you name, or your location if you allow it. Says how high it gets, how long it lasts, how old the orbit data is, and how many passes it looked at.
 - The diary accumulates: one page a day, kept in the browser, scrollable back through the days. The page says plainly that the pages live in this browser only.

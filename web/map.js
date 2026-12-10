@@ -7,6 +7,7 @@
 
 import { LAND_PATHS, project, nightColumns } from './geo.js';
 import { subsolarPoint } from './cosmos.js';
+import { pulse } from './motion.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -71,11 +72,43 @@ export function mapFor(latitude, longitude, timestamp = Date.now() / 1000) {
   drawSun(sunLayer, timestamp);
 
   const marker = svgEl('g', { class: 'map-marker', transform: `translate(${x} ${y})` });
+  // A ring that fires once when a new reading lands, so a fresh observation is
+  // visible as an event rather than a silent swap of numbers.
+  marker.append(svgEl('circle', { class: 'map-ping', r: 3 }));
   marker.append(svgEl('circle', { class: 'map-halo', r: 9 }));
   marker.append(svgEl('circle', { class: 'map-dot', r: 2.6 }));
   svg.append(marker);
+  svg.append(frameTicks());
 
   return svg;
+}
+
+/** Corner marks, so the map reads as an instrument rather than an illustration. */
+function frameTicks() {
+  const group = svgEl('g', { class: 'map-frame' });
+  const size = 9;
+  const inset = 2.5;
+  const corners = [
+    [inset, inset, 1, 1],
+    [360 - inset, inset, -1, 1],
+    [inset, 180 - inset, 1, -1],
+    [360 - inset, 180 - inset, -1, -1],
+  ];
+  for (const [x, y, dx, dy] of corners) {
+    group.append(
+      svgEl('path', {
+        class: 'map-tick',
+        d: `M ${x + dx * size} ${y} L ${x} ${y} L ${x} ${y + dy * size}`,
+      })
+    );
+  }
+  return group;
+}
+
+/** Fire the one-shot ring: a new reading just landed on this map. */
+export function markReading(svg) {
+  const ping = svg?.querySelector('.map-ping');
+  if (ping) pulse(ping, 'fresh');
 }
 
 /** Move the marker, and the shadow, for a new reading of the same card. */
