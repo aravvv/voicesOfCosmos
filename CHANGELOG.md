@@ -5,6 +5,10 @@ someone who visited the day before.
 
 ## 2026-12-10 (evening, second round from Arav)
 
+- New block: "When can I see it?" - the next pass you can actually see, worked out from the last published element set with SGP4. Bengaluru by default, any city you name, or your location if you allow it. Says how high it gets, how long it lasts, how old the orbit data is, and how many passes it looked at.
+- The diary accumulates: one page a day, kept in the browser, scrollable back through the days. The page says plainly that the pages live in this browser only.
+- The facts pane folds away behind one line, and the city box only appears when you ask to change the city, so the page is shorter than it was.
+- The piece is set to carry on a phone speaker: measured -14.8 to -14.0 LUFS with the peak near 0.8, plus a lift at 2.4 kHz where the melody lives, because a phone speaker has almost no bottom end. Under the meter, one line says why a passage is soft - night side, quiet space weather, near the slow end of its speed.
 - New action: "Hear a whole orbit" - one 92-minute lap compressed to 48 seconds, eight chapters, each in the key of the part of the world the station is crossing, brighter in daylight than in eclipse.
 - The diary is set in Kalam instead of Caveat: same paper, sturdier strokes, and it holds up at phone size. Caveat read thin and small there.
 - The piece is loud now: measured at about -27 LUFS before, about -17 LUFS after, peak 0.65 with room to spare. A level meter runs while it plays, and a browser that refuses the first tap gets a Tap to play button instead of silence.

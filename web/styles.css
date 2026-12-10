@@ -639,8 +639,8 @@ body::before {
 
 /* When can I see it: a quiet block, one line of answer, details on request. */
 .passes {
-  margin-top: 3.4rem;
-  padding-top: 1.6rem;
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
   border-top: 1px solid rgba(126, 148, 196, 0.14);
 }
 
@@ -674,6 +674,10 @@ body::before {
   margin: 0 0 0.5rem;
   font-size: 0.86rem;
   color: rgba(150, 168, 200, 0.8);
+}
+
+.city-form[hidden] {
+  display: none;
 }
 
 .city-form {
@@ -721,4 +725,77 @@ body::before {
   color: rgba(168, 188, 220, 0.85);
   font-size: 0.84rem;
   line-height: 1.55;
+}
+
+/* The kept diary: a shelf of pages, scrollable, clearly local to this browser. */
+.diary-kept {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(150, 168, 200, 0.78);
+}
+
+.diary-all {
+  margin-top: 0.8rem;
+  border-top: 1px dashed rgba(126, 148, 196, 0.2);
+  padding-top: 0.6rem;
+}
+
+.diary-shelf {
+  max-height: 22rem;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+  margin: 0.6rem 0;
+  scrollbar-width: thin;
+}
+
+.kept-page {
+  padding: 0.7rem 0 0.9rem;
+  border-bottom: 1px solid rgba(126, 148, 196, 0.12);
+}
+
+.kept-page:last-child {
+  border-bottom: 0;
+}
+
+.kept-title {
+  font-family: 'Kalam', 'Segoe Script', cursive;
+  font-size: 1.05rem;
+  font-weight: 400;
+  margin: 0.1rem 0 0.35rem;
+  color: #eef2fb;
+}
+
+.kept-page .diary-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  background: none;
+  padding: 0;
+}
+
+/* Facts stay behind a summary: the numbers are there for whoever wants them,
+   without pushing the diary off the first screen. */
+.facts-pane {
+  margin-top: 2.4rem;
+  border-top: 1px solid rgba(126, 148, 196, 0.14);
+  padding-top: 1.2rem;
+}
+
+.facts-pane > .facts-title {
+  cursor: pointer;
+  margin: 0;
+  list-style-position: outside;
+}
+
+.facts-teaser {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgba(150, 168, 200, 0.75);
+}
+
+.facts-pane[open] > .facts-title {
+  margin-bottom: 0.9rem;
 }

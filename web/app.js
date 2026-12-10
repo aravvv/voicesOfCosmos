@@ -20,6 +20,7 @@ import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
 import { mountPasses } from './passcard.js';
+import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -405,6 +406,55 @@ function actionsBlock(state) {
     page.append(el('p', 'diary-body', diary.entry));
     page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
     story.append(page);
+
+    // The diary accumulates: one page a day, kept in this browser.
+    const today = dayKey();
+    const kept = keepEntry(
+      {
+        day: today,
+        date: diaryDate(state.iss),
+        title: diary.title,
+        entry: diary.entry,
+        writtenAt: new Date().toISOString(),
+      },
+      browserStore()
+    );
+
+    const count = kept.entries.length;
+    const keptNote = el('p', 'diary-kept');
+    if (!browserStore()) {
+      keptNote.textContent = 'This browser will not let the page keep a diary, so this entry goes when the tab does.';
+    } else if (!kept.added) {
+      keptNote.textContent = `Today's page was already written. ${count} page${count === 1 ? '' : 's'} kept in this browser only.`;
+    } else {
+      keptNote.textContent = `Kept. One page a day: the first reading of the day is the one that stays. ${count} page${
+        count === 1 ? '' : 's'
+      } in this browser only.`;
+    }
+    page.append(keptNote);
+
+    if (count > 0) {
+      const all = el('details', 'diary-all');
+      const summary = el('summary', 'how-summary', `Your diary so far (${count})`);
+      all.append(summary);
+      const shelf = el('div', 'diary-shelf');
+      for (const entry of kept.entries) {
+        const leaf = el('article', 'kept-page');
+        leaf.append(el('p', 'diary-date', entry.date), el('h3', 'kept-title', entry.title), el('p', 'diary-body', entry.entry));
+        shelf.append(leaf);
+      }
+      all.append(shelf);
+      const forget = el('button', 'link-btn', 'Forget all of it');
+      forget.type = 'button';
+      forget.addEventListener('click', () => {
+        forgetEntries(browserStore());
+        all.remove();
+        keptNote.textContent = 'Forgotten. The diary in this browser is empty again.';
+      });
+      all.append(forget);
+      page.append(all);
+    }
+
     if (!player) note.hidden = true;
   });
 
@@ -586,8 +636,13 @@ function diaryDate(iss) {
 }
 
 function factsPane(state) {
-  const wrap = el('section', 'facts-pane');
-  wrap.append(el('h2', 'facts-title', 'Worth knowing about the station'));
+  const wrap = el('details', 'facts-pane');
+  const summary = el('summary', 'facts-title');
+  summary.append(
+    document.createTextNode('Worth knowing about the station '),
+    el('span', 'facts-teaser', '16 orbits a day, five miles a second')
+  );
+  wrap.append(summary);
 
   const list = el('ul', 'facts-list');
   for (const fact of stationFacts(state.iss)) {
