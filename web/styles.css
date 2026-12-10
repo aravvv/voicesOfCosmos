@@ -1,4 +1,9 @@
 :root {
+  /* One type system: a grotesk for everything people read and press, a
+     monospace for every number that changes, and Kalam only for handwriting. */
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-hand: 'Kalam', 'Segoe Script', 'Bradley Hand', cursive;
   --ink: #f4efe6;
   --ink-soft: #a9a3b8;
   --night: #0b0d1a;
@@ -21,7 +26,7 @@ body {
     radial-gradient(900px 600px at 90% 0%, #3a2340 0%, transparent 55%),
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font-ui);
   font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -525,7 +530,7 @@ body::before {
 /* --- the diary --- */
 
 @font-face {
-  font-family: 'Kalam';
+  font-family: var(--font-hand);
   src: url('fonts/kalam.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
@@ -569,7 +574,7 @@ body::before {
 
 .diary-title {
   margin: 0 0 0.5rem;
-  font-family: 'Kalam', 'Segoe Script', 'Bradley Hand', cursive;
+  font-family: var(--font-hand);
   font-size: clamp(1.5rem, 4.6vw, 1.75rem);
   font-weight: 600;
   line-height: 1.2;
@@ -579,7 +584,7 @@ body::before {
 
 .diary-body {
   margin: 0 0 1rem;
-  font-family: 'Kalam', 'Segoe Script', 'Bradley Hand', cursive;
+  font-family: var(--font-hand);
   font-size: clamp(1.15rem, 3.9vw, 1.22rem);
   line-height: 1.75rem;
   color: #232a38;
@@ -669,8 +674,9 @@ body::before {
 }
 
 .passes-when {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  font-size: clamp(1.15rem, 4.2vw, 1.45rem);
+  font-family: var(--font-ui);
+  font-size: clamp(1.05rem, 3.9vw, 1.3rem);
+  font-weight: 500;
   line-height: 1.45;
   margin: 0 0 0.35rem;
   color: #eef2fb;
@@ -774,7 +780,7 @@ body::before {
 }
 
 .kept-title {
-  font-family: 'Kalam', 'Segoe Script', cursive;
+  font-family: var(--font-hand);
   font-size: 1.05rem;
   font-weight: 400;
   margin: 0.1rem 0 0.35rem;
@@ -920,7 +926,7 @@ body::before {
 .fact dd,
 .sub,
 .stamp {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -1083,7 +1089,7 @@ body::before {
 
 .diary-line-text {
   margin: 0;
-  font-family: 'Kalam', 'Segoe Script', cursive;
+  font-family: var(--font-hand);
   font-size: clamp(1rem, 3.6vw, 1.08rem);
   line-height: 1.5rem;
   background-image: repeating-linear-gradient(

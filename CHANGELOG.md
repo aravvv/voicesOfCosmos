@@ -5,6 +5,9 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- One orbit is now the spine of the page: a strip between the opening lines and the reading, warm where the station is in sunlight and dim where it is in the Earth's shadow, a head that is where the station is at this second, the next visible pass marked on it, and a line under it saying what the head is standing in and when that changes.
+- A line of the diary sits under the reading, on ruled paper, in the handwriting face. Tap it and it turns to the next line, then the next page.
+
 - The page is live at first paint: it asks the station as soon as it opens, and refreshes every forty-five seconds with the numbers rolling to the new value. The ask button is gone once the reading is on screen; it comes back as "Try again" only if the station does not answer.
 - The sun line no longer claims the station is in shadow when only the ground is dark: it says what the ground is doing, keeps the station's own light from its reading, and when the two look like a contradiction it says which is which.
 
