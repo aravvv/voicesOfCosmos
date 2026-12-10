@@ -1,41 +1,14 @@
 // Pure logic for the page: no DOM, no network, so it can be tested in node.
 //
-// The region boxes mirror src/data_ingestion.py. They are a coarse guess at
-// which part of Earth the station is over, which is all the music needs.
+// Naming the place under the station is web/geo.js's job: it tests the real
+// coastlines first, so open water is named as water and not as the continent
+// whose box happens to hold it.
 
-const LAND = [
-  ['Antarctica', -90, -60, -180, 180],
-  ['Greenland', 59, 84, -73, -12],
-  ['Europe', 36, 71, -10, 40],
-  ['Africa', -35, 37, -18, 51],
-  ['Australia', -44, -10, 113, 154],
-  ['South America', -56, 13, -82, -34],
-  ['North America', 15, 83, -168, -52],
-  ['Asia', -11, 82, 26, 180],
-];
+import { placeFor } from './geo.js';
 
-const OCEANS = [
-  ['Arctic Ocean', 66, 90, -180, 180],
-  ['Southern Ocean', -90, -50, -180, 180],
-  ['Indian Ocean', -50, 30, 20, 147],
-  ['Atlantic Ocean', -60, 66, -80, 20],
-];
-
-const inside = (latitude, longitude, [, minLat, maxLat, minLon, maxLon]) =>
-  latitude >= minLat && latitude <= maxLat && longitude >= minLon && longitude <= maxLon;
-
-/**
- * Name the part of Earth at these coordinates.
- * Returns { name, ocean } where ocean decides whether the phrase needs "the".
- */
+/** Name the part of Earth at these coordinates. */
 export function regionFor(latitude, longitude) {
-  for (const box of LAND) {
-    if (inside(latitude, longitude, box)) return { name: box[0], ocean: false };
-  }
-  for (const box of OCEANS) {
-    if (inside(latitude, longitude, box)) return { name: box[0], ocean: true };
-  }
-  return { name: 'Pacific Ocean', ocean: true };
+  return placeFor(latitude, longitude);
 }
 
 /** "the Pacific Ocean" or "North America", for use in a sentence. */
@@ -67,6 +40,8 @@ export const REGION_SCALES = {
   Africa: 'cosmic',
   Asia: 'ethereal',
   Australia: 'peaceful',
+  Oceania: 'peaceful',
+  land: 'mysterious',
 };
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));

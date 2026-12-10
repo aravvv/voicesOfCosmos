@@ -43,3 +43,54 @@ export function isOnLand(latitude, longitude) {
   }
   return inside;
 }
+
+// A coarse box for each ocean, used only for points that are not on land.
+// Order matters: the first box that holds the point names the water.
+const OCEANS = [
+  ['Arctic Ocean', 66, 90, -180, 180],
+  ['Southern Ocean', -90, -50, -180, 180],
+  ['Indian Ocean', -50, 30, 20, 147],
+  ['Atlantic Ocean', -60, 66, -80, 20],
+  ['Pacific Ocean', -60, 66, 147, 180],
+  ['Pacific Ocean', -60, 66, -180, -80],
+];
+
+// A coarse box for each continent, used only for points that are on land.
+const LAND_BOXES = [
+  ['Antarctica', -90, -60, -180, 180],
+  ['Iceland', 63, 67, -25, -13],
+  ['Greenland', 59, 84, -73, -12],
+  ['Europe', 36, 71, -10, 40],
+  ['Africa', -35, 37, -18, 51],
+  ['Australia', -44, -10, 113, 154],
+  ['Oceania', -50, -10, 154, 180],
+  ['South America', -56, 13, -82, -34],
+  ['North America', 15, 83, -168, -52],
+  ['Asia', -11, 82, 26, 180],
+];
+
+const inside = (latitude, longitude, [, minLat, maxLat, minLon, maxLon]) =>
+  latitude >= minLat && latitude <= maxLat && longitude >= minLon && longitude <= maxLon;
+
+function boxName(boxes, latitude, longitude) {
+  for (const box of boxes) {
+    if (inside(latitude, longitude, box)) return box[0];
+  }
+  return null;
+}
+
+/**
+ * Name the part of Earth at these coordinates.
+ * Returns { name, ocean } where ocean decides whether the phrase needs "the".
+ *
+ * The coastlines decide land or water first, so a point in the Gulf of Guinea
+ * is the Atlantic and not "Africa"; the boxes only pick a name once that is known.
+ */
+export function placeFor(latitude, longitude) {
+  if (isOnLand(latitude, longitude)) {
+    const name = boxName(LAND_BOXES, latitude, longitude) || 'land';
+    return { name, ocean: false };
+  }
+  const name = boxName(OCEANS, latitude, longitude) || 'Pacific Ocean';
+  return { name, ocean: true };
+}

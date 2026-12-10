@@ -12,6 +12,9 @@ const cases = [
   [-15.79, -47.88, 'South America'], // Brasilia
   [0.0, -150.0, 'Pacific Ocean'],
   [-70.0, 100.0, 'Antarctica'],
+  [-41.3, 174.8, 'Oceania'],         // Wellington, the box that used to fall through
+  [64.1, -21.9, 'Iceland'],          // Reykjavik, which used to come out as Greenland
+  [25.0, -40.0, 'Atlantic Ocean'],   // open water in the mid Atlantic
 ];
 
 for (const [latitude, longitude, expected] of cases) {
@@ -25,10 +28,12 @@ test('oceans keep the definite article and land does not', () => {
   assert.equal(regionPhrase(regionFor(12.97, 77.59)), 'Asia');
 });
 
-// The boxes are coarse on purpose. 0, 0 is open water in the Gulf of Guinea
-// but sits inside the Africa box, and the same is true in the Python version.
-test('the boxes are coarse, and that is documented', () => {
-  assert.equal(regionFor(0, 0).name, 'Africa');
+// 0, 0 is open water in the Gulf of Guinea. The coastlines say so, so it is
+// the Atlantic and not "Africa" just because the Africa box holds the point.
+test('open water is named as water, not as the continent whose box holds it', () => {
+  assert.equal(regionFor(0, 0).name, 'Atlantic Ocean');
+  assert.equal(regionFor(0, 0).ocean, true);
+  assert.equal(regionFor(10, 80).name, 'Indian Ocean');
 });
 
 // --- the music mapping -------------------------------------------------

@@ -91,7 +91,7 @@ Note choices are seeded from the snapshot, so the same pass over the same place 
 
 ## Known rough edges
 
-- The region is a coarse box lookup, not a coastline match. A point just inland of a border can be named as the neighbouring region, and small seas are reported as the ocean around them.
+- The coastlines are real, but the *names* are still coarse boxes. A point on land takes the name of the box that holds it, so a town near a border can take the neighbouring continent's name, and a small sea is named as the ocean it belongs to. Land outside every box reads as just "land".
 - Open Notify's crew list is community maintained and can lag the real station, so the names are indicative and the count is the part worth trusting. Entries use the count only.
 - Where the ISS at? is sometimes slow; when it does not answer within the timeout the position comes from Open Notify, which has no altitude or velocity. The entry then says `iss_telemetry` was missing.
 - `portfolio/` is an older personal site that the Pages workflow deploys. It is unrelated to the generator and is not deployed right now.
