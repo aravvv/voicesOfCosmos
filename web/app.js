@@ -16,7 +16,8 @@ import {
   decodeMoment,
 } from './cosmos.js';
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
-import { orbitChapters } from './orbit.js';
+import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
+import { orbitView } from './orbitview.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
@@ -463,16 +464,11 @@ function actionsBlock(state) {
       status
     );
 
-    const strip = el('span', 'lap');
-    for (const chapter of chapters) {
-      const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
-      band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
-      band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
-      strip.append(band);
-    }
-    const head = el('span', 'lap-head');
-    strip.append(head);
-    const key = el('p', 'lap-key', "One band per chapter of the lap; pale bands are in the Earth's shadow.");
+    // The picture that runs with the sound: the lap, the dot on it, and a mark
+    // wherever the music changes.
+    const track = orbitTrack(state.iss, { minutes: Math.round(lapMinutes(state.iss)), step: 1 });
+    const visual = orbitView({ samples: track.samples, chapters, secondsPerChapter });
+    const strip = visual.element;
 
     const meter = el('span', 'meter');
     const fill = el('span', 'meter-fill');
@@ -485,14 +481,14 @@ function actionsBlock(state) {
     stop.type = 'button';
     controls.append(toggle, stop);
 
-    view.append(line, strip, key, meter, controls);
+    view.append(line, strip, meter, controls);
 
     const total = started.total || pieces.length * secondsPerChapter;
     const follow = () => {
       if (!orbitPlayer || orbitPlayer.started !== started) return;
       const elapsed = started.elapsed();
       progress.textContent = clock(elapsed);
-      head.style.left = `${(elapsed / total) * 100}%`;
+      visual.paint(elapsed);
       requestAnimationFrame(follow);
     };
     requestAnimationFrame(follow);

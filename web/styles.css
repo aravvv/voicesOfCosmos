@@ -812,6 +812,99 @@ body::before {
   line-height: 1.55;
 }
 
+/* The whole-orbit picture: the lap, the dot moved by the sound, and a mark
+   wherever the music changes. */
+.orbit-view {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.orbit-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: rgba(9, 11, 20, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(126, 148, 196, 0.16);
+}
+
+.orbit-line {
+  fill: none;
+  stroke: rgba(126, 148, 196, 0.5);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.orbit-line.lit { stroke: rgba(255, 214, 138, 0.8); }
+
+/* Where the dot has already been, so progress on the lap is visible. */
+.orbit-travelled {
+  fill: none;
+  stroke: rgba(234, 242, 255, 0.5);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.orbit-mark-ring {
+  fill: none;
+  stroke: rgba(126, 148, 196, 0.35);
+  stroke-width: 0.6;
+}
+
+.orbit-mark.light .orbit-mark-ring { stroke: rgba(255, 214, 138, 0.4); }
+
+/* A diamond, so a change can never be mistaken for the station. */
+.orbit-mark-shape {
+  fill: none;
+  stroke: rgba(150, 190, 255, 0.95);
+  stroke-width: 0.8;
+}
+
+.orbit-mark.light .orbit-mark-shape { stroke: rgba(255, 214, 138, 0.95); }
+
+/* The next change breathes before the dot reaches it. */
+.orbit-mark.next .orbit-mark-ring {
+  stroke: #ffffff;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.orbit-dot-halo { fill: rgba(176, 212, 255, 0.16); }
+.orbit-dot-ring { fill: none; stroke: rgba(255, 236, 198, 0.75); stroke-width: 0.8; }
+.orbit-dot-core { fill: #ffffff; }
+
+.orbit-why {
+  opacity: 1;
+  transition: opacity 0.45s var(--ease);
+}
+
+.orbit-why.hidden { opacity: 0; }
+
+.orbit-why-text {
+  font-size: 6.2px;
+  fill: #ffe6b8;
+  paint-order: stroke;
+  stroke: rgba(6, 8, 16, 0.92);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.orbit-caption {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(255, 214, 138, 0.92);
+}
+
+.orbit-key,
+.orbit-honest {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: rgba(146, 166, 200, 0.78);
+}
+
+.orbit-honest { color: rgba(146, 166, 200, 0.62); }
+
 /* The kept diary: a shelf of pages, scrollable, clearly local to this browser. */
 .diary-kept {
   margin: 0.9rem 0 0;
