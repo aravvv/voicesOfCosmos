@@ -18,6 +18,12 @@ function svgEl(tag, attributes = {}) {
  * A map of Earth with a marker at latitude/longitude.
  * Returns an <svg> element ready to drop into the card.
  */
+function label(latitude, longitude) {
+  return `Earth, with the station at ${Math.abs(latitude).toFixed(1)} degrees ${
+    latitude >= 0 ? 'north' : 'south'
+  }, ${Math.abs(longitude).toFixed(1)} degrees ${longitude >= 0 ? 'east' : 'west'}`;
+}
+
 export function mapFor(latitude, longitude) {
   const { x, y } = project(latitude, longitude);
 
@@ -26,9 +32,7 @@ export function mapFor(latitude, longitude) {
     viewBox: '0 0 360 180',
     preserveAspectRatio: 'xMidYMid meet',
     role: 'img',
-    'aria-label': `Earth, with the station at ${Math.abs(latitude).toFixed(1)} degrees ${
-      latitude >= 0 ? 'north' : 'south'
-    }, ${Math.abs(longitude).toFixed(1)} degrees ${longitude >= 0 ? 'east' : 'west'}`,
+    'aria-label': label(latitude, longitude),
   });
 
   svg.append(svgEl('rect', { class: 'map-sea', x: 0, y: 0, width: 360, height: 180 }));
@@ -45,4 +49,12 @@ export function mapFor(latitude, longitude) {
   svg.append(marker);
 
   return svg;
+}
+
+/** Move the marker on an existing map, for a new reading of the same card. */
+export function moveMarker(svg, latitude, longitude) {
+  const { x, y } = project(latitude, longitude);
+  const marker = svg.querySelector('.map-marker');
+  if (marker) marker.setAttribute('transform', `translate(${x} ${y})`);
+  svg.setAttribute('aria-label', label(latitude, longitude));
 }

@@ -108,3 +108,21 @@ test('a quiet Sun and an unknown Sun read differently', () => {
   assert.match(quiet, /quiet for the last few days/);
   assert.ok(!/space weather/i.test(unknown));
 });
+
+// --- distance over the surface -----------------------------------------
+
+import { greatCircleKm } from '../cosmos.js';
+
+test('distance between two cities is about right', () => {
+  const bengaluru = { latitude: 12.97, longitude: 77.59 };
+  const delhi = { latitude: 28.61, longitude: 77.21 };
+  const km = greatCircleKm(bengaluru, delhi);
+  assert.ok(km > 1700 && km < 1800, `expected about 1740 km, got ${km}`);
+});
+
+test('a crossing of the date line is a short hop, not a trip round the world', () => {
+  const before = { latitude: 0, longitude: 179.9 };
+  const after = { latitude: 0, longitude: -179.9 };
+  const km = greatCircleKm(before, after);
+  assert.ok(km < 30, `expected about 22 km, got ${km}`);
+});

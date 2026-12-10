@@ -11,6 +11,23 @@ export function regionFor(latitude, longitude) {
   return placeFor(latitude, longitude);
 }
 
+const EARTH_KM = 6371;
+
+/**
+ * How far apart two positions are, in kilometres, over the surface.
+ * Longitude wraps, so a pass over the date line is a short hop and not most
+ * of the way round the planet.
+ */
+export function greatCircleKm(a, b) {
+  const toRad = (degrees) => (degrees * Math.PI) / 180;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLon = toRad(((b.longitude - a.longitude + 540) % 360) - 180);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
 /** "the Pacific Ocean" or "North America", for use in a sentence. */
 export function regionPhrase(region) {
   return region.ocean ? `the ${region.name}` : region.name;

@@ -1,7 +1,7 @@
 // Ask the station where it is, and put the answer on the page.
-import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor } from './cosmos.js';
+import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor, greatCircleKm } from './cosmos.js';
 import { play, renderWav } from './audio.js';
-import { mapFor } from './map.js';
+import { mapFor, moveMarker } from './map.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -47,36 +47,52 @@ async function fetchSolarEvents() {
   }
 }
 
-function locationCard(iss, solarEvents) {
-  const region = regionFor(iss.latitude, iss.longitude);
-
+/**
+ * The card that answers the question. It keeps its own parts, so a new reading
+ * can be dropped into the same card instead of rebuilding it.
+ */
+function positionCard(iss, solarEvents) {
   const card = el('article', 'card');
   card.append(el('p', 'kicker', 'Right now'));
-  card.append(el('p', 'big', `Over ${regionPhrase(region)}`));
-  card.append(mapFor(iss.latitude, iss.longitude));
-  card.append(el('p', 'sub', `${latitude(iss.latitude)}, ${longitude(iss.longitude)}`));
+
+  const big = el('p', 'big');
+  const map = mapFor(iss.latitude, iss.longitude);
+  const sub = el('p', 'sub');
 
   const facts = el('dl', 'facts');
-  const fact = (label, value) => {
+  const fact = (label) => {
     const row = el('div', 'fact');
-    row.append(el('dt', null, label), el('dd', null, value));
+    const value = el('dd');
+    row.append(el('dt', null, label), value);
     facts.append(row);
+    return value;
   };
-  fact('Height', `${iss.altitude.toFixed(1)} km`);
-  fact('Speed', `${whole.format(iss.velocity)} km/h`);
-  fact('Light', iss.visibility === 'daylight' ? 'in daylight' : 'in the dark');
-  fact(
-    'Sun',
+  const height = fact('Height');
+  const speed = fact('Speed');
+  const light = fact('Light');
+  const sun = fact('Sun');
+
+  sun.textContent =
     solarEvents === null
       ? 'no word yet'
       : solarEvents === 0
         ? 'quiet'
-        : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`
-  );
-  card.append(facts);
+        : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`;
 
+  card.append(big, map, sub, facts);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
-  return card;
+
+  const update = (next) => {
+    big.textContent = `Over ${regionPhrase(regionFor(next.latitude, next.longitude))}`;
+    moveMarker(map, next.latitude, next.longitude);
+    sub.textContent = `${latitude(next.latitude)}, ${longitude(next.longitude)}`;
+    height.textContent = `${next.altitude.toFixed(1)} km`;
+    speed.textContent = `${whole.format(next.velocity)} km/h`;
+    light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
+  };
+
+  update(iss);
+  return { card, update };
 }
 
 async function fetchIss() {
@@ -95,7 +111,7 @@ async function fetchIss() {
   }
 }
 
-function actionsBlock(iss, solarEvents) {
+function actionsBlock(state) {
   const wrap = el('div', 'actions');
   wrap.append(el('p', 'actions-kicker', 'Two things it can do with this moment'));
 
@@ -130,10 +146,10 @@ function actionsBlock(iss, solarEvents) {
         player.stop();
         player = null;
         setMusicLabel(false);
-        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(iss, solarEvents ?? 0))}.`;
+        note.textContent = `Stopped. This moment maps to ${mappingLine(musicFor(state.iss, state.solarEvents ?? 0))}.`;
         return;
       }
-      const music = musicFor(iss, solarEvents ?? 0);
+      const music = musicFor(state.iss, state.solarEvents ?? 0);
       player = play(music);
       setMusicLabel(true);
 
@@ -170,7 +186,7 @@ function actionsBlock(iss, solarEvents) {
       return;
     }
 
-    const diary = diaryFor(iss, { solarEvents });
+    const diary = diaryFor(state.iss, { solarEvents: state.solarEvents });
     story.querySelectorAll('.diary').forEach((old) => old.remove());
     const page = el('article', 'diary');
     page.append(el('p', 'diary-kicker', 'From the station diary'));
@@ -179,6 +195,78 @@ function actionsBlock(iss, solarEvents) {
     page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
     story.append(page);
     if (!player) note.hidden = true;
+  });
+
+  return wrap;
+}
+
+// --- following the station for a minute ---------------------------------
+
+const TRACK_SECONDS = 60;
+const TRACK_EVERY = 3000;
+
+/**
+ * A button that re-asks the station every few seconds for a minute, so you can
+ * watch the dot cross the map instead of taking one still photo of it.
+ */
+function trackingBlock(state, update) {
+  const wrap = el('div', 'track');
+  const button = el('button', 'track-btn', 'Watch it move for a minute');
+  button.type = 'button';
+  const status = el('p', 'track-status');
+  status.hidden = true;
+  wrap.append(button, status);
+
+  let timer = null;
+  let startedAt = 0;
+  let travelled = 0;
+  let last = state.iss;
+
+  const finish = (reason) => {
+    clearInterval(timer);
+    timer = null;
+    button.textContent = 'Watch it move for a minute';
+    button.classList.remove('on');
+    if (reason === 'done') {
+      const km = whole.format(Math.round(travelled));
+      status.textContent = `One minute, ${km} km. It is still going.`;
+    }
+  };
+
+  const tick = async () => {
+    const left = Math.round(TRACK_SECONDS - (Date.now() - startedAt) / 1000);
+    if (left <= 0) {
+      finish('done');
+      return;
+    }
+    status.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
+    try {
+      const next = await fetchIss();
+      travelled += greatCircleKm(last, next);
+      last = next;
+      state.iss = next;
+      update(next);
+    } catch (error) {
+      // A missed reading is not a failure worth stopping for; the next one may land.
+      console.warn('Missed a reading while following', error);
+    }
+  };
+
+  button.addEventListener('click', () => {
+    if (timer) {
+      finish('stopped');
+      status.hidden = false;
+      status.textContent = `Stopped after ${whole.format(Math.round(travelled))} km.`;
+      return;
+    }
+    startedAt = Date.now();
+    travelled = 0;
+    last = state.iss;
+    status.hidden = false;
+    status.textContent = `${TRACK_SECONDS}s left · 0 km so far`;
+    button.textContent = 'Stop following';
+    button.classList.add('on');
+    timer = setInterval(tick, TRACK_EVERY);
   });
 
   return wrap;
@@ -202,7 +290,10 @@ async function askStation() {
 
   try {
     const [iss, solarEvents] = await Promise.all([fetchIss(), fetchSolarEvents()]);
-    story.replaceChildren(locationCard(iss, solarEvents), actionsBlock(iss, solarEvents));
+    const state = { iss, solarEvents };
+    const { card, update } = positionCard(iss, solarEvents);
+    card.append(trackingBlock(state, update));
+    story.replaceChildren(card, actionsBlock(state));
     askLabel.textContent = 'Ask again';
   } catch (error) {
     showError();
