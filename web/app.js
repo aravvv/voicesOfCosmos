@@ -274,6 +274,23 @@ function actionsBlock(state) {
       }, 1000);
 
       // A meter, so a silent graph is obvious instead of mysterious.
+      // The lap, drawn: one band per chapter, pale where the station is in the
+      // Earth's shadow, and a playhead that crosses it as the music plays. The
+      // strip is the same 48 seconds the ears are hearing.
+      const strip = el('span', 'lap');
+      for (const chapter of chapters) {
+        const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
+        band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
+        band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
+        strip.append(band);
+      }
+      const head = el('span', 'lap-head');
+      strip.append(head);
+      note.append(strip);
+      note.append(
+        el('span', 'lap-key', 'One band per chapter of the lap; pale bands are in the Earth\'s shadow.')
+      );
+
       const meter = el('span', 'meter');
       const fill = el('span', 'meter-fill');
       meter.append(fill);
@@ -373,6 +390,23 @@ function actionsBlock(state) {
         progress
       );
 
+      // The lap, drawn: one band per chapter, pale where the station is in the
+      // Earth's shadow, and a playhead that crosses it as the music plays. The
+      // strip is the same 48 seconds the ears are hearing.
+      const strip = el('span', 'lap');
+      for (const chapter of chapters) {
+        const band = el('span', chapter.daylight >= 0.5 ? 'lap-band lit' : 'lap-band');
+        band.style.flexGrow = String(Math.max(1, chapter.to - chapter.from + 1));
+        band.title = `${chapter.region}: ${Math.round(chapter.daylight * 100)}% in daylight`;
+        strip.append(band);
+      }
+      const head = el('span', 'lap-head');
+      strip.append(head);
+      note.append(strip);
+      note.append(
+        el('span', 'lap-key', 'One band per chapter of the lap; pale bands are in the Earth\'s shadow.')
+      );
+
       const meter = el('span', 'meter');
       const fill = el('span', 'meter-fill');
       meter.append(fill);
@@ -394,6 +428,7 @@ function actionsBlock(state) {
       const ticker = setInterval(() => {
         played = Math.min(played + 1, total);
         progress.textContent = `${Math.floor(played / 60)}:${String(played % 60).padStart(2, '0')}`;
+        head.style.left = `${(played / total) * 100}%`;
       }, 1000);
 
       started.ok.then((running) => {
