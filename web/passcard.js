@@ -1,0 +1,254 @@
+// "When can I see it?" - the next pass someone standing at a chosen city can
+// actually see, worked out from the last published orbit.
+//
+// Nothing here is fetched as a prediction: the pass is found by propagating a
+// real element set with SGP4 and asking when the station is high in the sky,
+// in sunlight, while the sky at the city is dark. The page says which element
+// set was used and how old it is, so a stale one cannot pass itself off as
+// current.
+
+import { parseTle, findPasses, ageHours, TLE_URL } from './passes.js';
+
+const CITY_KEY = 'voc.city';
+const SEARCH_DAYS = 10;
+const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+
+export const DEFAULT_CITY = { name: 'Bengaluru', latitude: 12.9716, longitude: 77.5946, height: 920 };
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+};
+
+const whenFormat = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+
+function duration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return minutes ? `${minutes} min ${rest} s` : `${rest} s`;
+}
+
+function daysAway(pass, now = Date.now()) {
+  const days = Math.round((pass.start.getTime() - now) / 86400000);
+  if (days <= 0) return 'later today';
+  if (days === 1) return 'tomorrow';
+  return `${days} days away`;
+}
+
+function readCity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
+    if (saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude)) return saved;
+  } catch (error) {
+    // A browser with storage switched off still gets the default city.
+  }
+  return DEFAULT_CITY;
+}
+
+function saveCity(city) {
+  try {
+    localStorage.setItem(CITY_KEY, JSON.stringify(city));
+  } catch (error) {
+    // Nothing to do: the choice just will not be remembered.
+  }
+}
+
+async function geocode(name) {
+  const url = `${GEOCODE_URL}?name=${encodeURIComponent(name)}&count=1&language=en&format=json`;
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`lookup failed: ${response.status}`);
+  const data = await response.json();
+  const place = data.results?.[0];
+  if (!place) throw new Error('no place by that name');
+  return {
+    name: [place.name, place.country_code].filter(Boolean).join(', '),
+    latitude: place.latitude,
+    longitude: place.longitude,
+    height: place.elevation ?? 0,
+  };
+}
+
+let elementSet = null;
+
+async function lastElementSet() {
+  if (elementSet) return elementSet;
+  const response = await fetch(TLE_URL, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`element set unavailable: ${response.status}`);
+  elementSet = parseTle(await response.json());
+  return elementSet;
+}
+
+/** Everything the block needs, computed off the main thread's critical path. */
+async function passFor(city) {
+  const tle = await lastElementSet();
+  const passes = findPasses(tle, city, { days: SEARCH_DAYS, minElevation: 10 });
+  return {
+    tle,
+    city,
+    passes,
+    visible: passes.filter((pass) => pass.visible),
+  };
+}
+
+export function mountPasses(root) {
+  if (!root) return;
+
+  let city = readCity();
+
+  const heading = el('h2', 'passes-title', 'When can I see it?');
+  const when = el('p', 'passes-when', 'Working out the next pass...');
+  const where = el('p', 'passes-where');
+  const change = el('button', 'link-btn', 'Change city');
+  change.type = 'button';
+  const form = el('form', 'city-form');
+  form.hidden = true;
+  const input = el('input', 'city-input');
+  input.type = 'text';
+  input.name = 'city';
+  input.placeholder = 'A city';
+  input.setAttribute('aria-label', 'City to work out passes for');
+  const find = el('button', 'track-btn', 'Find it');
+  find.type = 'submit';
+  const locate = el('button', 'track-btn', 'Use my location');
+  locate.type = 'button';
+  form.append(input, find, locate);
+
+  const basis = el('details', 'passes-basis');
+  basis.append(el('summary', 'how-summary', 'How this is worked out'));
+  const basisBody = el('div', 'passes-basis-body');
+  basis.append(basisBody);
+
+  root.append(heading, when, where, change, form, basis);
+  where.append(document.createTextNode(`Over ${city.name}. `), change);
+
+  const setBusy = (busy) => {
+    find.disabled = busy;
+    locate.disabled = busy;
+    change.disabled = busy;
+  };
+
+  const render = (result) => {
+    const { tle, passes, visible } = result;
+    const next = visible[0] ?? null;
+    const hours = ageHours(tle);
+
+    if (!next) {
+      when.textContent = `No visible pass over ${result.city.name} in the next ${SEARCH_DAYS} days.`;
+      when.classList.add('passes-none');
+    } else {
+      when.classList.remove('passes-none');
+      when.replaceChildren(
+        document.createTextNode(`${whenFormat.format(next.start)} to ${timeFormat.format(next.end)}. `),
+        el('span', 'passes-soft', `${next.maxElevation}° high, ${duration(next.seconds)} long, ${daysAway(next)}.`)
+      );
+    }
+
+    where.replaceChildren(
+      document.createTextNode(`Over ${result.city.name}. `),
+      change
+    );
+
+    const ageText =
+      hours < 1
+        ? 'written down less than an hour ago'
+        : hours < 48
+          ? `written down ${Math.round(hours)} hours ago`
+          : `written down ${Math.round(hours / 24)} days ago`;
+
+    basisBody.replaceChildren(
+      el(
+        'p',
+        'passes-note',
+        `This is a prediction, not a reading. It comes from the last published orbit of the station - an element set ${ageText} - pushed forward with SGP4, the same maths tracking services use. The element set is published by Where the ISS at?, which takes it from US Space Force tracking.`
+      ),
+      el(
+        'p',
+        'passes-note',
+        `A pass counts here when the station is at least 10° above the horizon from ${result.city.name} (${result.city.latitude.toFixed(
+          2
+        )}°, ${result.city.longitude.toFixed(2)}°), the station is in sunlight, and the sky there is darker than civil twilight. ${passes.length} passes in the next ${SEARCH_DAYS} days, ${visible.length} of them visible.`
+      ),
+      el(
+        'p',
+        'passes-note',
+        'Accuracy is a few seconds close to now and a few minutes at ten days out. Nothing here is stored or sent anywhere.'
+      )
+    );
+  };
+
+  const load = async () => {
+    setBusy(true);
+    when.classList.remove('passes-none');
+    when.textContent = 'Working out the next pass...';
+    try {
+      render(await passFor(city));
+    } catch (error) {
+      when.textContent = 'Could not work out the next pass just now.';
+      basisBody.replaceChildren(
+        el('p', 'passes-note', 'The orbit data could not be fetched, so nothing is shown rather than a guess.')
+      );
+      console.error(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  change.addEventListener('click', () => {
+    form.hidden = !form.hidden;
+    if (!form.hidden) input.focus();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    setBusy(true);
+    when.textContent = `Looking for ${name}...`;
+    try {
+      city = await geocode(name);
+      saveCity(city);
+      await load();
+    } catch (error) {
+      when.textContent = `Could not find a place called ${name}. Try a nearby town or city.`;
+      setBusy(false);
+    }
+  });
+
+  locate.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      when.textContent = 'This browser will not share a location. A city name works just as well.';
+      return;
+    }
+    setBusy(true);
+    when.textContent = 'Asking for your location...';
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        city = {
+          name: 'your location',
+          latitude: Number(position.coords.latitude.toFixed(3)),
+          longitude: Number(position.coords.longitude.toFixed(3)),
+          height: position.coords.altitude ?? 0,
+        };
+        saveCity(city);
+        await load();
+      },
+      () => {
+        when.textContent = 'No location shared. A city name works just as well.';
+        setBusy(false);
+      },
+      { maximumAge: 600000, timeout: 10000 }
+    );
+  });
+
+  // Let the page paint before the maths starts.
+  setTimeout(load, 60);
+}

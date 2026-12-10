@@ -1,0 +1,163 @@
+// Real passes, from a real orbit.
+//
+// The position on the rest of the page comes from a live reading. A pass in the
+// future can't come from a reading, so this uses a two-line element set - the
+// orbit written down by US Space Force tracking and published by Celestrak or
+// Where the ISS at? - and propagates it with SGP4 (satellite.js). No invented
+// curve: if the element set is old, the page says how old it is.
+//
+// A pass counts as visible when the station is above the horizon, the station
+// is in sunlight, and the sky where the reader is standing is dark enough to
+// see it. That is the same rule a star chart uses.
+
+import {
+  twoline2satrec,
+  propagate,
+  gstime,
+  eciToEcf,
+  eciToGeodetic,
+  ecfToLookAngles,
+  degreesLat,
+  degreesLong,
+} from './vendor/satellite.js';
+import { sunElevation } from './cosmos.js';
+
+export const TLE_URL = 'https://api.wheretheiss.at/v1/satellites/25544/tles';
+
+/** The element set, either as the API returns it or as two plain lines. */
+export function parseTle(input) {
+  const line1 = input.line1 ?? String(input).split('\n').map((line) => line.trim()).find((line) => line.startsWith('1 '));
+  const line2 = input.line2 ?? String(input).split('\n').map((line) => line.trim()).find((line) => line.startsWith('2 '));
+  if (!line1 || !line2) throw new Error('no element set in that text');
+  return { line1, line2, epoch: epochOf(line1) };
+}
+
+/** The moment the element set was written, read out of its first line. */
+export function epochOf(line1) {
+  const year = 2000 + Number(line1.slice(18, 20));
+  const day = Number(line1.slice(20, 32));
+  return new Date(Date.UTC(year, 0, 1) + (day - 1) * 86400000);
+}
+
+const RAD = Math.PI / 180;
+
+const EARTH_KM = 6371;
+
+/** Which way the Sun is, as a unit vector in the same frame as the orbit. */
+export function sunUnitEci(date) {
+  const n = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+  const meanLongitude = (280.46 + 0.9856474 * n) * RAD;
+  const meanAnomaly = (357.528 + 0.9856003 * n) * RAD;
+  const longitude =
+    meanLongitude + (1.915 * Math.sin(meanAnomaly) + 0.02 * Math.sin(2 * meanAnomaly)) * RAD;
+  const tilt = (23.439 - 0.0000004 * n) * RAD;
+  return [Math.cos(longitude), Math.cos(tilt) * Math.sin(longitude), Math.sin(tilt) * Math.sin(longitude)];
+}
+
+/**
+ * Is the station in sunlight? The Earth's shadow is a cylinder the width of the
+ * planet: anything on the Sun's side is lit, and behind the Earth only what is
+ * more than one Earth radius off the Sun-station line is still lit. That is why
+ * a pass at dusk can be visible when one at midnight cannot.
+ */
+export function inSunlight(positionEci, date) {
+  const sun = sunUnitEci(date);
+  const along = positionEci.x * sun[0] + positionEci.y * sun[1] + positionEci.z * sun[2];
+  if (along > 0) return true;
+  const across = Math.hypot(
+    positionEci.x - along * sun[0],
+    positionEci.y - along * sun[1],
+    positionEci.z - along * sun[2]
+  );
+  return across > EARTH_KM;
+}
+
+/** A function that says where the station is in the sky from one place, at one time. */
+export function skyFrom(tle, observer) {
+  const satrec = twoline2satrec(tle.line1, tle.line2);
+  const observerGd = {
+    longitude: observer.longitude * RAD,
+    latitude: observer.latitude * RAD,
+    height: (observer.height ?? 0) / 1000,
+  };
+
+  return function look(date) {
+    const state = propagate(satrec, date);
+    if (!state || !state.position) return null;
+    const gmst = gstime(date);
+    const positionEcf = eciToEcf(state.position, gmst);
+    const angles = ecfToLookAngles(observerGd, positionEcf);
+    const geo = eciToGeodetic(state.position, gmst);
+    const latitude = degreesLat(geo.latitude);
+    const longitude = degreesLong(geo.longitude);
+    return {
+      elevation: angles.elevation / RAD,
+      azimuth: angles.azimuth / RAD,
+      rangeKm: angles.rangeSat,
+      latitude,
+      longitude,
+      sunlit: inSunlight(state.position, date),
+    };
+  };
+}
+
+/**
+ * Every pass over the observer in the next `days`, each with the highest point
+ * it reaches and whether it will be visible to someone standing there.
+ */
+export function findPasses(tle, observer, { from = Date.now(), days = 10, minElevation = 10, stepSeconds = 20 } = {}) {
+  const look = skyFrom(tle, observer);
+  const end = from + days * 86400000;
+  const passes = [];
+  let current = null;
+  let previous = null;
+
+  for (let time = from; time <= end; time += stepSeconds * 1000) {
+    const date = new Date(time);
+    const now = look(date);
+
+    if (now && now.elevation >= minElevation) {
+      if (!current) {
+        current = { start: previous?.time ?? time, peak: time, maxElevation: now.elevation, visible: false };
+      }
+      if (now.elevation > current.maxElevation) {
+        current.maxElevation = now.elevation;
+        current.peak = time;
+      }
+      if (now.sunlit && sunElevation(observer.latitude, observer.longitude, Math.round(time / 1000)) < -6) {
+        current.visible = true;
+      }
+      current.end = time;
+    } else if (current) {
+      passes.push(finish(current));
+      current = null;
+    }
+
+    if (now) previous = { time, ...now };
+  }
+
+  if (current) passes.push(finish(current));
+  return passes;
+}
+
+function finish(pass) {
+  return {
+    start: new Date(pass.start),
+    end: new Date(pass.end),
+    peak: new Date(pass.peak),
+    maxElevation: Math.round(pass.maxElevation * 10) / 10,
+    seconds: Math.round((pass.end - pass.start) / 1000),
+    visible: pass.visible,
+  };
+}
+
+/** The next pass someone standing there can actually see, or null if none in the window. */
+export function nextVisiblePass(tle, observer, options = {}) {
+  const passes = findPasses(tle, observer, options);
+  return passes.find((pass) => pass.visible) ?? null;
+}
+
+/** How long a set of elements has been sitting around, in hours. */
+export function ageHours(tle, now = Date.now()) {
+  return (now - tle.epoch.getTime()) / 3600000;
+}

@@ -18,6 +18,7 @@ import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail } from './map.js';
+import { mountPasses } from './passcard.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -681,3 +682,5 @@ if (savedMoment) {
       : { status: 'ok', count: savedMoment.solarEvents };
   showMoment({ iss: savedMoment.iss, solar }, { saved: true });
 }
+
+mountPasses(document.getElementById('passes'));

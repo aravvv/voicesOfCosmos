@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseTle, epochOf, skyFrom, findPasses, nextVisiblePass, ageHours } from '../passes.js';
+
+// A real element set, kept here so the test does not need the network.
+const TLE = {
+  line1: '1 25544U 98067A   26343.84114907  .00007229  00000+0  13536-3 0  9992',
+  line2: '2 25544  51.6298 150.7633 0007239 112.8990 247.2764 15.49809537598981',
+};
+
+const bengaluru = { latitude: 12.9716, longitude: 77.5946, height: 920 };
+const from = Date.UTC(2026, 11, 10, 6, 0, 0);
+
+test('an element set carries the moment it was written', () => {
+  const tle = parseTle(TLE);
+  const epoch = epochOf(TLE.line1);
+  assert.equal(epoch.getUTCFullYear(), 2026);
+  assert.ok(epoch.getUTCMonth() === 11, `month was ${epoch.getUTCMonth()}`);
+  assert.ok(tle.epoch.getTime() === epoch.getTime());
+});
+
+test('the station is somewhere sensible in the sky from Bengaluru', () => {
+  const look = skyFrom(parseTle(TLE), bengaluru);
+  const seen = look(new Date(from));
+  assert.ok(seen, 'propagation failed');
+  assert.ok(seen.elevation > -90 && seen.elevation < 90);
+  assert.ok(seen.rangeKm > 300 && seen.rangeKm < 14000, `range was ${seen.rangeKm}`);
+  assert.ok(Math.abs(seen.latitude) <= 52);
+});
+
+test('passes come and go over ten days, and some of them are visible', () => {
+  const passes = findPasses(parseTle(TLE), bengaluru, { from, days: 10, minElevation: 10 });
+  assert.ok(passes.length >= 10, `only ${passes.length} passes`);
+  for (const pass of passes) {
+    assert.ok(pass.maxElevation >= 10);
+    assert.ok(pass.seconds > 0 && pass.seconds < 900, `pass lasted ${pass.seconds}s`);
+    assert.ok(pass.start <= pass.peak && pass.peak <= pass.end);
+  }
+  const visible = passes.filter((pass) => pass.visible);
+  assert.ok(visible.length >= 1, 'no visible pass in ten days from Bengaluru');
+  assert.ok(visible.length < passes.length, 'every pass visible would be wrong');
+});
+
+test('the next visible pass is the first one that is visible', () => {
+  const tle = parseTle(TLE);
+  const next = nextVisiblePass(tle, bengaluru, { from, days: 10 });
+  const all = findPasses(tle, bengaluru, { from, days: 10 });
+  assert.ok(next);
+  assert.equal(next.start.getTime(), all.find((pass) => pass.visible).start.getTime());
+});
+
+test('element sets age, and the page can say by how much', () => {
+  const tle = parseTle(TLE);
+  const hours = ageHours(tle, tle.epoch.getTime() + 36 * 3600000);
+  assert.ok(Math.abs(hours - 36) < 0.01);
+});
