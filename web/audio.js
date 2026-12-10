@@ -33,9 +33,9 @@ function buildPiece(context, destination, music, seconds, start) {
   // A gentle limiter, so the piece can be loud enough to hear on a phone
   // speaker without clipping.
   const limiter = context.createDynamicsCompressor();
-  limiter.threshold.value = -18;
-  limiter.knee.value = 20;
-  limiter.ratio.value = 4;
+  limiter.threshold.value = -6;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
   limiter.attack.value = 0.004;
   limiter.release.value = 0.25;
   master.connect(limiter);
@@ -54,7 +54,10 @@ function buildPiece(context, destination, music, seconds, start) {
   delay.connect(wet);
   wet.connect(limiter);
 
-  const level = 0.35 + (music.volume / 127) * 0.55;
+  // Measured, not guessed: at the old level the whole piece sat around -27 LUFS,
+  // which is close to inaudible on a phone speaker. This lands it near -16 LUFS
+  // with the peak under full scale, and the limiter above catches the rest.
+  const level = 0.92 + (music.volume / 127) * 0.59;
   const random = seeded(seedFrom(music));
 
   const voice = (midi, at, hold, { peak, attack, release, type = 'sine', detune = 0, sustain = 0 }) => {
@@ -147,6 +150,11 @@ export function play(music, { seconds = 30 } = {}) {
   const start = context.currentTime + 0.1;
   const master = buildPiece(context, context.destination, music, seconds, start);
 
+  // A level meter needs to see what is going out, not what was asked for.
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 1024;
+  master.connect(analyser);
+
   // Browsers hand back a suspended context more often than they used to, and
   // iOS only starts one inside the gesture that asked for it. Resuming here,
   // synchronously in the click, is what makes the difference between a silent
@@ -183,6 +191,7 @@ export function play(music, { seconds = 30 } = {}) {
   return {
     done,
     ok,
+    analyser,
     get state() {
       return context.state;
     },

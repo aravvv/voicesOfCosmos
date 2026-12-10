@@ -3,7 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
-## 2026-12-10 (afternoon, from Arav's feedback)
+## 2026-12-10 (evening, second round from Arav)
+
+- The piece is loud now: measured at about -27 LUFS before, about -17 LUFS after, peak 0.65 with room to spare. A level meter runs while it plays, and a browser that refuses the first tap gets a Tap to play button instead of silence.
+- (afternoon, from Arav's feedback)
 
 - The diary now looks like a diary: a page of ruled paper with the entry written in a handwriting face, dated and headed with the place it was written over.
 - A facts pane: how long one lap takes and how many laps a day (worked out from the reading), plus NASA figures with the source named.

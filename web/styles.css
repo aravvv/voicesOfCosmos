@@ -435,6 +435,25 @@ body::before {
   animation: breathe 1.4s ease-in-out infinite;
 }
 
+.meter {
+  display: inline-block;
+  vertical-align: middle;
+  width: 76px;
+  height: 5px;
+  margin-left: 0.5rem;
+  border-radius: 3px;
+  background: rgba(244, 239, 230, 0.14);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--glow);
+  transition: width 90ms linear;
+}
+
 .progress {
   color: var(--glow);
   font-variant-numeric: tabular-nums;

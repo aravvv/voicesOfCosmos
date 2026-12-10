@@ -223,6 +223,25 @@ function actionsBlock(state) {
         played += 1;
         progress.textContent = `0:${String(Math.min(played, 30)).padStart(2, '0')}`;
       }, 1000);
+
+      // A meter, so a silent graph is obvious instead of mysterious.
+      const meter = el('span', 'meter');
+      const fill = el('span', 'meter-fill');
+      meter.append(fill);
+      note.append(meter);
+
+      const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
+      const readLevel = () => {
+        if (!started.analyser) return;
+        started.analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        const rms = Math.sqrt(sum / samples.length);
+        const shown = Math.min(1, rms * 6);
+        fill.style.width = `${Math.round(shown * 100)}%`;
+        if (player === started) requestAnimationFrame(readLevel);
+      };
+      requestAnimationFrame(readLevel);
       const save = el('button', 'link-btn', 'Save it as a .wav');
       save.type = 'button';
       save.addEventListener('click', async () => {
@@ -254,7 +273,14 @@ function actionsBlock(state) {
         clearInterval(ticker);
         player = null;
         setMusicLabel(false);
-        note.textContent = 'The browser is holding the sound back. Tap "Make music from this spot" once more and it will play.';
+        const retry = el('button', 'track-btn', 'Tap to play');
+        retry.type = 'button';
+        // A fresh context inside a fresh tap: the one thing a WebView will accept.
+        retry.addEventListener('click', () => music.click());
+        note.replaceChildren(
+          document.createTextNode('This browser wants another tap before it will make a sound. '),
+          retry
+        );
       });
 
       started.done.then(() => {
