@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The card says which city the station is near, with the distance: "Near Bengaluru, 67 km away." Over open water it says so and gives the nearest city and how far: "Open water: the nearest city on the list is Honolulu, 2,519 km away." The names come from GeoNames, cut to the two thousand cities over three hundred thousand people, so the page says "the nearest city on the list" rather than pretending to know every village.
+
 - Every rule that turns the reading into the piece is on the page now, under Listen: nine rules, each one showing the reading it uses, that reading's value right now, the mapping, what came out of it, and why it exists. Each is labelled either "from the reading" or "a choice", because the numbers are measured and the music is not. One rule was removed while writing this: a small brightness lift for high latitudes that had no reason behind it.
 
 - The wait for the station is a card holding its shape instead of a bare line: the map, the placeholders where the numbers will land, and a sentence saying what it is waiting for and that nothing is guessed. If the station does not answer, the card says which feed failed and offers to ask again, instead of showing nothing.

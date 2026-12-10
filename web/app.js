@@ -20,6 +20,7 @@ import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
 import { orbitView } from './orbitview.js';
 import { musicRules } from './rules.js';
+import { cityLine } from './cities.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
@@ -128,6 +129,9 @@ function positionCard(iss, solar, { saved = false } = {}) {
   card.append(el('p', 'kicker', saved ? 'As it was' : 'Right now'));
 
   const big = el('p', 'big');
+  // One line under the region name: the city, always with how far away it is,
+  // so "near" never means "somewhere in the same country".
+  const near = el('p', 'near-line');
   const map = mapFor(iss.latitude, iss.longitude, iss.timestamp);
   const sub = el('p', 'sub');
   const stamp = el('p', 'stamp');
@@ -157,7 +161,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // until something says what it is.
   const legend = el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.');
 
-  card.append(big, map, legend, sub, stamp, sunline, sunSplit, facts, feedNote);
+  card.append(big, near, map, legend, sub, stamp, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
@@ -169,7 +173,9 @@ function positionCard(iss, solar, { saved = false } = {}) {
     const altitude = Number(next.altitude);
     const velocity = Number(next.velocity);
 
-    big.textContent = `Over ${regionPhrase(regionFor(next.latitude, next.longitude))}`;
+    const region = regionFor(next.latitude, next.longitude);
+    big.textContent = `Over ${regionPhrase(region)}`;
+    near.textContent = cityLine(next.latitude, next.longitude, region);
     updateMap(map, next.latitude, next.longitude, next.timestamp);
     if (shown) markReading(map);
     sub.textContent = `${latitude(next.latitude)}, ${longitude(next.longitude)}`;
