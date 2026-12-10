@@ -3,7 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
-## 2026-12-10
+## 2026-12-10 (afternoon, from Arav's feedback)
+
+- The sound now starts on a phone: the audio context is resumed inside the tap that asks for it, the piece is louder through a gentle limiter, and if a browser still refuses the page says so instead of sitting there silently. A counter shows the seconds playing.
+- (earlier today)
 
 - The answer now comes with a map: the station's dot on real coastlines, so "over Asia" has a picture next to it.
 - The map now shades the half of the planet that is in the dark, with the Sun marked where it is overhead, and a line under the map says how high the Sun is over the station.

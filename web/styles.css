@@ -427,6 +427,11 @@ body::before {
   animation: breathe 1.4s ease-in-out infinite;
 }
 
+.progress {
+  color: var(--glow);
+  font-variant-numeric: tabular-nums;
+}
+
 .link-btn {
   margin-left: 0.15rem;
   padding: 0;

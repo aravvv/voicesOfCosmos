@@ -206,12 +206,21 @@ function actionsBlock(state) {
         return;
       }
       const music = musicFor(state.iss, solarCount);
-      player = play(music);
+      const started = play(music);
+      player = started;
       setMusicLabel(true);
 
+      const progress = el('span', 'progress', '0:00');
       note.replaceChildren(
-        document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `)
+        document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `),
+        progress
       );
+
+      let played = 0;
+      const ticker = setInterval(() => {
+        played += 1;
+        progress.textContent = `0:${String(Math.min(played, 30)).padStart(2, '0')}`;
+      }, 1000);
       const save = el('button', 'link-btn', 'Save it as a .wav');
       save.type = 'button';
       save.addEventListener('click', async () => {
@@ -235,7 +244,19 @@ function actionsBlock(state) {
       });
       note.append(save);
 
-      player.done.then(() => {
+      // A browser can refuse to start audio. If it did, say so and let the
+      // next tap try again, rather than leaving a silent page that looks like
+      // it is playing.
+      started.ok.then((running) => {
+        if (running) return;
+        clearInterval(ticker);
+        player = null;
+        setMusicLabel(false);
+        note.textContent = 'The browser is holding the sound back. Tap "Make music from this spot" once more and it will play.';
+      });
+
+      started.done.then(() => {
+        clearInterval(ticker);
         player = null;
         setMusicLabel(false);
       });

@@ -29,7 +29,17 @@ function seedFrom(music) {
 function buildPiece(context, destination, music, seconds, start) {
   const master = context.createGain();
   master.gain.setValueAtTime(0.0001, start);
-  master.connect(destination);
+
+  // A gentle limiter, so the piece can be loud enough to hear on a phone
+  // speaker without clipping.
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -18;
+  limiter.knee.value = 20;
+  limiter.ratio.value = 4;
+  limiter.attack.value = 0.004;
+  limiter.release.value = 0.25;
+  master.connect(limiter);
+  limiter.connect(destination);
 
   // two short echoes, standing in for a room
   const delay = context.createDelay(1);
@@ -42,9 +52,9 @@ function buildPiece(context, destination, music, seconds, start) {
   delay.connect(feedback);
   feedback.connect(delay);
   delay.connect(wet);
-  wet.connect(destination);
+  wet.connect(limiter);
 
-  const level = 0.22 + (music.volume / 127) * 0.5;
+  const level = 0.35 + (music.volume / 127) * 0.55;
   const random = seeded(seedFrom(music));
 
   const voice = (midi, at, hold, { peak, attack, release, type = 'sine', detune = 0, sustain = 0 }) => {
@@ -129,9 +139,33 @@ function buildPiece(context, destination, music, seconds, start) {
  */
 export function play(music, { seconds = 30 } = {}) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
+    return { done: Promise.resolve(), stop() {}, ok: Promise.resolve(false), reason: 'no audio here' };
+  }
+
   const context = new AudioCtx();
-  const start = context.currentTime + 0.06;
+  const start = context.currentTime + 0.1;
   const master = buildPiece(context, context.destination, music, seconds, start);
+
+  // Browsers hand back a suspended context more often than they used to, and
+  // iOS only starts one inside the gesture that asked for it. Resuming here,
+  // synchronously in the click, is what makes the difference between a silent
+  // page and a piece.
+  let ok = Promise.resolve(true);
+  if (context.state !== 'running') {
+    ok = context
+      .resume()
+      .then(() => context.state === 'running')
+      .catch(() => false);
+
+    // Some browsers only let a context start after the gesture has finished.
+    // One more tap anywhere is enough, so take it if it comes.
+    const unlock = () => {
+      if (context.state !== 'running') context.resume().catch(() => {});
+      document.removeEventListener('pointerdown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock, { once: true });
+  }
 
   let finished = false;
   let resolveDone;
@@ -148,6 +182,10 @@ export function play(music, { seconds = 30 } = {}) {
 
   return {
     done,
+    ok,
+    get state() {
+      return context.state;
+    },
     stop() {
       if (finished) return;
       finished = true;
