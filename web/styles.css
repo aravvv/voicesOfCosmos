@@ -541,7 +541,22 @@ body::before {
   background: linear-gradient(180deg, #f9f4ea 0%, #f2ebdc 100%);
   color: #24242c;
   box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  animation: rise 0.5s var(--ease) both;
+  /* A page is laid down, not slid in: it starts a little turned and a little
+     higher, and settles flat. The text itself never moves again after this. */
+  animation: page-settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes page-settle {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-1.1deg);
+    box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-0.25deg);
+    box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
 }
 
 .diary-date {
