@@ -428,6 +428,9 @@ function actionsBlock(state) {
         el('span', 'lap-key', 'One band per chapter of the lap; pale bands are in the Earth\'s shadow.')
       );
 
+      // Two bars could be confused for one another, so the second one says what
+      // it is: the lap above is where in the orbit the ears are, this is how loud.
+      note.append(el('span', 'lap-key', 'Level while it plays:'));
       const meter = el('span', 'meter');
       const fill = el('span', 'meter-fill');
       meter.append(fill);
