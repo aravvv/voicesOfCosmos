@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The dot sits on the real ground now, when NASA has a picture of it: a daily true-colour image of the whole world, placed where those latitudes belong on the map, with the drawn coastlines kept as a faint outline. One line says which day the picture is from, because it is never live, and if no image loads the map stays the clean drawing it was.
+
 - The numbers now come through a chain instead of one feed. Position: the station's own feed, then the orbit data that feed publishes propagated here with SGP4, then Celestrak's copy of the same data propagated the same way. When a later link answers, the card says so and how old the orbit data is, and works the station's light out from it rather than guessing. Space weather asks NOAA's Space Weather Prediction Center first, because it needs no key, and falls back to NASA's DONKI feed.
 
 - The card says which city the station is near, with the distance: "Near Bengaluru, 67 km away." Over open water it says so and gives the nearest city and how far: "Open water: the nearest city on the list is Honolulu, 2,519 km away." The names come from GeoNames, cut to the two thousand cities over three hundred thousand people, so the page says "the nearest city on the list" rather than pretending to know every village.

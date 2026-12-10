@@ -838,6 +838,25 @@ body::before {
   color: rgba(226, 232, 245, 0.82);
 }
 
+/* The real ground, when NASA has a picture of it, under the shadow and the dot.
+   The drawn sea and land step back to a faint outline so the picture shows. */
+.map-ground {
+  opacity: 0.95;
+  filter: saturate(0.9) brightness(0.95);
+}
+
+.map.has-ground .map-sea { opacity: 0; }
+/* The daily image covers 84 north to 60 south; the drawn coastlines stay just
+   visible so the polar bands read as map, not as a broken picture. */
+.map.has-ground .map-land { opacity: 0.3; }
+
+.ground-line {
+  margin: -0.4rem 0 0.8rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(146, 166, 200, 0.72);
+}
+
 .map-legend {
   margin: -0.3rem 0 0.9rem;
   font-size: 0.72rem;

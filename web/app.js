@@ -21,6 +21,7 @@ import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
 import { orbitView } from './orbitview.js';
 import { musicRules } from './rules.js';
 import { cityLine } from './cities.js';
+import { attachGround, dayWords } from './ground.js';
 import { fetchPosition, fetchSpaceWeather, provenanceLine } from './feeds.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
@@ -128,8 +129,12 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // One line, because a second marker on the map reads as a second station
   // until something says what it is.
   const legend = el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.');
+  // The ground itself, when NASA has a picture of it: never called live, always
+  // with the day it was taken.
+  const groundLine = el('p', 'ground-line');
+  groundLine.hidden = true;
 
-  card.append(big, near, map, legend, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
+  card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
@@ -174,6 +179,15 @@ function positionCard(iss, solar, { saved = false } = {}) {
     sunSplit.textContent = next.timestamp ? lightNote(next, next.timestamp) : '';
     sunSplit.hidden = !sunSplit.textContent;
   };
+
+  attachGround(map, {
+    onNote: (day) => {
+      groundLine.textContent = `The ground below: NASA's true-colour image of ${dayWords(day)}, the newest this page could fetch.`;
+      groundLine.hidden = false;
+    },
+  }).catch(() => {
+    // No picture is fine: the drawn map is the fallback and it is not blank.
+  });
 
   update(iss);
   glideCard(map, iss);
