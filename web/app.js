@@ -5,6 +5,7 @@ import {
   musicFor,
   mappingLine,
   diaryFor,
+  mappingRows,
   greatCircleKm,
   encodeMoment,
   decodeMoment,
@@ -148,7 +149,20 @@ function actionsBlock(state) {
   const note = el('p', 'act-note');
   note.hidden = true;
 
-  wrap.append(music, diary, note);
+  const how = el('details', 'how');
+  how.append(el('summary', 'how-summary', 'How these numbers became music'));
+  const rows = el('dl', 'how-rows');
+  for (const row of mappingRows(state.iss, state.solarEvents ?? 0)) {
+    const line = el('div', 'how-row');
+    line.append(el('dt', null, `${row.reading}: ${row.value}`), el('dd', null, row.decision));
+    rows.append(line);
+  }
+  how.append(rows);
+  how.append(
+    el('p', 'how-note', 'The same reading always makes the same piece: the note choices are seeded from the position.')
+  );
+
+  wrap.append(music, diary, note, how);
 
   let player = null;
   const setMusicLabel = (playing) => {

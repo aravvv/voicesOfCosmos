@@ -92,7 +92,7 @@ The tests need no network: they use a fixed snapshot and check the region lookup
 | space weather notices | harmonic texture |
 | part of Earth below | scale (peaceful, ethereal, cosmic, mysterious) |
 
-Note choices are seeded from the snapshot, so the same pass over the same place always produces the same piece.
+Note choices are seeded from the snapshot, so the same pass over the same place always produces the same piece. The page shows this same table, with the actual numbers from the reading, under "How these numbers became music".
 
 ## Known rough edges
 

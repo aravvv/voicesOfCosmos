@@ -165,3 +165,33 @@ test('a broken link is refused rather than half read', () => {
   for (const text of bad) assert.equal(decodeMoment(text), null, `expected null for ${JSON.stringify(text)}`);
   assert.equal(decodeMoment(undefined), null);
 });
+
+// --- saying the mapping out loud ---------------------------------------
+
+import { mappingRows } from '../cosmos.js';
+
+test('the mapping is five rows, each with a reading and a decision', () => {
+  const rows = mappingRows(snapshot, 2);
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows.map((row) => row.reading), ['Height', 'Speed', 'Light', 'Sun', 'Place']);
+  for (const row of rows) {
+    assert.ok(row.value.length > 0, `${row.reading} needs a value`);
+    assert.ok(row.decision.length > 0, `${row.reading} needs a decision`);
+  }
+});
+
+test('the rows say the numbers the mapping actually used', () => {
+  const [height, speed, light, sun, place] = mappingRows(snapshot, 2);
+  assert.equal(height.value, '418.0 km');
+  assert.match(height.decision, /octave 4\.2/);
+  assert.equal(speed.value, '27,609 km/h');
+  assert.match(speed.decision, /62 bpm/);
+  assert.equal(light.value, 'in daylight');
+  assert.equal(sun.value, '2 notices');
+  assert.equal(place.value, 'North America');
+  assert.match(place.decision, /cosmic scale/);
+});
+
+test('a Sun that was never asked says so', () => {
+  assert.equal(mappingRows(snapshot, null)[3].value, 'not asked');
+});

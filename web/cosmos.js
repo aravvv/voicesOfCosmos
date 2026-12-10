@@ -172,6 +172,54 @@ export function mappingLine(music) {
   return `octave ${octave} · ${music.tempo} bpm · ${music.scaleType} scale in ${noteName(music.notes[0])} · ${light}`;
 }
 
+/**
+ * The music mapping, said out loud: each reading, the number behind it, and
+ * what it decided. This is what the page promises when it says every number
+ * comes from a real reading.
+ */
+export function mappingRows(iss, solarEvents = 0) {
+  const music = musicFor(iss, solarEvents);
+  const notes = Math.max(1, Math.round(music.noteDensity * 12));
+  const light =
+    iss.visibility === 'daylight' ? 'in daylight' : iss.visibility === 'eclipsed' ? 'in the dark' : 'light unknown';
+
+  return [
+    {
+      reading: 'Height',
+      value: `${(Number.isFinite(iss.altitude) ? iss.altitude : 418).toFixed(1)} km`,
+      decision: `octave ${music.baseOctave.toFixed(1)}, so the piece sits on ${noteName(music.notes[0])}`,
+    },
+    {
+      reading: 'Speed',
+      value: `${Math.round(Number.isFinite(iss.velocity) ? iss.velocity : 27600).toLocaleString('en-US')} km/h`,
+      decision: `${music.tempo} bpm, ${notes} notes in half a minute`,
+    },
+    {
+      reading: 'Light',
+      value: light,
+      decision:
+        music.brightness > 0.7
+          ? 'bright: the chord keeps its seventh'
+          : music.brightness < 0.5
+            ? 'dark: the seventh comes out of the chord'
+            : 'soft, in between',
+    },
+    {
+      reading: 'Sun',
+      value:
+        solarEvents === null || solarEvents === undefined
+          ? 'not asked'
+          : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`,
+      decision: music.complexity > 0.5 ? 'a thicker harmony, and sparkles on top' : 'a thin, plain texture',
+    },
+    {
+      reading: 'Place',
+      value: regionPhrase(music.region),
+      decision: `the ${music.scaleType} scale`,
+    },
+  ];
+}
+
 // --- the diary ---------------------------------------------------------
 // The same shape as the template path in src/journal_generator.py: pick a
 // line from a small set, fill it with the real readings, never invent one.
