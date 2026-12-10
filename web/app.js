@@ -14,12 +14,13 @@ import {
   NASA_FACTS_URL,
   encodeMoment,
   decodeMoment,
+  greatCircleKm,
 } from './cosmos.js';
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
 import { orbitView } from './orbitview.js';
 import { postcardBlob } from './postcard.js';
-import { mapFor, updateMap, moveMarker, addTrailPoint, markReading } from './map.js';
+import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
@@ -207,6 +208,12 @@ function positionCard(iss, solar, { saved = false } = {}) {
  * turns the gliding off and leaves the dot where the last reading put it.
  */
 let glidingPace = null;
+let glideHeld = false;
+
+/** Hold the quiet glide while the live watch is driving the dot itself. */
+function holdGlide(on) {
+  glideHeld = on;
+}
 
 function glideCard(map, first) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
@@ -243,6 +250,10 @@ function glideCard(map, first) {
   window.addEventListener('voices:reading', glidingPace, { passive: true });
 
   const step = () => {
+    if (glideHeld) {
+      requestAnimationFrame(step);
+      return;
+    }
     const seconds = Math.min((Date.now() - at) / 1000, GLIDE_MAX);
     const here = { latitude: from.latitude + lat * seconds, longitude: from.longitude + lon * seconds };
     moveMarker(map, here.latitude, here.longitude);
@@ -664,15 +675,20 @@ function actionsBlock(state) {
 const GLIDE_MAX = 90;       // seconds of carrying forward before the dot waits
 const TRAIL_EVERY = 8000;   // one trail dot every eight seconds
 
+const WATCH_SECONDS = 60;
+const WATCH_EVERY = 3000;
+
 function cardTools(state, update, map, { saved = false } = {}) {
   const wrap = el('div', 'track');
+  const button = el('button', 'track-btn', 'Watch it live for a minute');
+  button.type = 'button';
   const share = el('button', 'track-btn', 'Copy a link to this moment');
   share.type = 'button';
   const picture = el('button', 'track-btn', 'Save it as a picture');
   picture.type = 'button';
   const status = el('p', 'track-status');
   status.hidden = true;
-  wrap.append(share, picture, status);
+  wrap.append(button, share, picture, status);
 
   share.addEventListener('click', async () => {
     const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
@@ -725,6 +741,81 @@ function cardTools(state, update, map, { saved = false } = {}) {
     }
   });
 
+  if (saved) {
+    button.hidden = true;
+    return wrap;
+  }
+
+  // The map already moves on its own. This is the deliberate version: ask the
+  // station every few seconds for a minute, close in on the map, and leave the
+  // line it drew. A minute of orbit at this zoom is a journey, not a nudge.
+  const zoomOut = el('button', 'link-btn', 'Back to the whole world');
+  zoomOut.type = 'button';
+  zoomOut.hidden = true;
+  zoomOut.addEventListener('click', () => {
+    resetZoom(map);
+    zoomOut.hidden = true;
+  });
+
+  let timer = null;
+  let travelled = 0;
+  let startedAt = 0;
+  let last = state.iss;
+
+  const finish = (reason) => {
+    clearInterval(timer);
+    timer = null;
+    holdGlide(false);
+    button.textContent = reason === 'done' ? 'Watch another minute' : 'Watch it live for a minute';
+    button.classList.remove('on');
+    if (reason === 'done') {
+      status.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it drew is on the map.`;
+    }
+  };
+
+  const tick = async () => {
+    const left = Math.round(WATCH_SECONDS - (Date.now() - startedAt) / 1000);
+    if (left <= 0) {
+      finish('done');
+      return;
+    }
+    status.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
+    try {
+      const next = await fetchIss();
+      travelled += greatCircleKm(last, next);
+      last = next;
+      state.iss = next;
+      update(next);
+      addTrailPoint(map, next.latitude, next.longitude);
+    } catch (error) {
+      // A missed reading is not a failure worth stopping for; the next may land.
+      console.warn('Missed a reading while watching', error);
+    }
+  };
+
+  button.addEventListener('click', () => {
+    if (timer) {
+      finish('stopped');
+      status.hidden = false;
+      status.textContent = `Stopped after ${whole.format(Math.round(travelled))} km.`;
+      return;
+    }
+    startedAt = Date.now();
+    travelled = 0;
+    last = state.iss;
+    status.hidden = false;
+    status.textContent = `${WATCH_SECONDS}s left · 0 km so far`;
+    button.textContent = 'Stop watching';
+    button.classList.add('on');
+    holdGlide(true);
+    zoomMap(map, state.iss.latitude, state.iss.longitude, 90);
+    zoomOut.hidden = false;
+    clearTrail(map);
+    addTrailPoint(map, state.iss.latitude, state.iss.longitude);
+    timer = setInterval(tick, WATCH_EVERY);
+  });
+
+  wrap.append(zoomOut);
   return wrap;
 }
 
