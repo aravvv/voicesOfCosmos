@@ -799,3 +799,16 @@ body::before {
 .facts-pane[open] > .facts-title {
   margin-bottom: 0.9rem;
 }
+
+/* Motion is a reading aid here. If the reader has asked for less of it, every
+   change lands at once and nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
