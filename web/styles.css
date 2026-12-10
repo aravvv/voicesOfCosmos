@@ -956,3 +956,12 @@ body::before {
   color: rgba(255, 214, 138, 0.9);
   font-variant-numeric: tabular-nums;
 }
+
+/* Save and stop sit on their own line, clear of the level bar. */
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin: 0.55rem 0 0;
+}

@@ -383,7 +383,9 @@ function actionsBlock(state) {
         note.replaceChildren(document.createTextNode(`Stopped. This moment maps to ${mappingLine(music)}.`));
       });
 
-      note.append(save, stop);
+      const actions = el('p', 'note-actions');
+      actions.append(save, stop);
+      note.append(actions);
 
       // A browser can refuse to start audio. If it did, say so and let the
       // next tap try again, rather than leaving a silent page that looks like
@@ -519,7 +521,9 @@ function actionsBlock(state) {
         setOrbitState('idle');
         note.replaceChildren(document.createTextNode('Stopped. Ask again to hear another lap.'));
       });
-      note.append(stop);
+      const actions = el('p', 'note-actions');
+      actions.append(stop);
+      note.append(actions);
 
       started.ok.then((running) => {
         if (running) return;
