@@ -33,6 +33,57 @@ export function regionPhrase(region) {
   return region.ocean ? `the ${region.name}` : region.name;
 }
 
+// --- keeping a moment in a link -----------------------------------------
+// A reading is seven numbers and a word. That fits in a URL, so a link can
+// carry the moment itself: the same place, the same music, the same entry,
+// without this page storing anything about the people who open it.
+
+const LIGHT_CODES = { daylight: 'd', eclipsed: 'e' };
+const LIGHT_WORDS = { d: 'daylight', e: 'eclipsed' };
+
+/** The moment as a short string, safe to put after `#moment=` in a link. */
+export function encodeMoment(iss, solarEvents = null) {
+  const round = (value, places) => Number(value).toFixed(places);
+  return [
+    round(iss.latitude, 3),
+    round(iss.longitude, 3),
+    round(iss.altitude ?? 0, 1),
+    Math.round(iss.velocity ?? 0),
+    LIGHT_CODES[iss.visibility] || 'u',
+    Math.round(iss.timestamp ?? Date.now() / 1000),
+    solarEvents === null || solarEvents === undefined ? 'x' : String(Math.max(0, Math.round(solarEvents))),
+  ].join(',');
+}
+
+/** Read a moment back out of a link. Returns null for anything malformed. */
+export function decodeMoment(text) {
+  if (typeof text !== 'string') return null;
+  const parts = text.split(',');
+  if (parts.length !== 7) return null;
+
+  const [lat, lon, altitude, velocity, light, timestamp, solar] = parts;
+  const numbers = [lat, lon, altitude, velocity, timestamp].map(Number);
+  if (numbers.some((value) => !Number.isFinite(value))) return null;
+
+  const [latitude, longitude, height, speed, when] = numbers;
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  if (height < 0 || height > 2000) return null;
+  if (speed < 0 || speed > 50000) return null;
+  if (!LIGHT_WORDS[light] && light !== 'u') return null;
+
+  return {
+    iss: {
+      latitude,
+      longitude,
+      altitude: height,
+      velocity: speed,
+      visibility: LIGHT_WORDS[light] || 'unknown',
+      timestamp: when,
+    },
+    solarEvents: solar === 'x' ? null : Number(solar),
+  };
+}
+
 // --- turning the numbers into music -------------------------------------
 // Same mapping as src/music_generator.py, kept in step by hand.
 

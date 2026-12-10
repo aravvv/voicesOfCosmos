@@ -126,3 +126,42 @@ test('a crossing of the date line is a short hop, not a trip round the world', (
   const km = greatCircleKm(before, after);
   assert.ok(km < 30, `expected about 22 km, got ${km}`);
 });
+
+// --- keeping a moment in a link ----------------------------------------
+
+import { encodeMoment, decodeMoment } from '../cosmos.js';
+
+const realSnapshot = {
+  latitude: 48.8512,
+  longitude: -2.3512,
+  altitude: 418.24,
+  velocity: 27609.4,
+  visibility: 'daylight',
+  timestamp: 1765350000,
+};
+
+test('a moment survives a round trip through a link', () => {
+  const back = decodeMoment(encodeMoment(realSnapshot, 2));
+  assert.equal(back.iss.latitude, 48.851);
+  assert.equal(back.iss.longitude, -2.351);
+  assert.equal(back.iss.altitude, 418.2);
+  assert.equal(back.iss.velocity, 27609);
+  assert.equal(back.iss.visibility, 'daylight');
+  assert.equal(back.iss.timestamp, 1765350000);
+  assert.equal(back.solarEvents, 2);
+});
+
+test('a moment with no space weather is not the same as a quiet Sun', () => {
+  assert.equal(decodeMoment(encodeMoment(realSnapshot, null)).solarEvents, null);
+  assert.equal(decodeMoment(encodeMoment(realSnapshot, 0)).solarEvents, 0);
+});
+
+test('the same moment always encodes to the same link', () => {
+  assert.equal(encodeMoment(realSnapshot, 1), encodeMoment(realSnapshot, 1));
+});
+
+test('a broken link is refused rather than half read', () => {
+  const bad = ['', 'nonsense', '1,2,3', '1,2,3,4,d,5', '1,2,3,4,d,5,x,9', '91,0,418,27600,d,5,0', '0,0,-5,27600,d,5,0', '0,0,418,99999,d,5,0', '0,0,418,27600,z,5,0'];
+  for (const text of bad) assert.equal(decodeMoment(text), null, `expected null for ${JSON.stringify(text)}`);
+  assert.equal(decodeMoment(undefined), null);
+});

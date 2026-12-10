@@ -1,5 +1,14 @@
 // Ask the station where it is, and put the answer on the page.
-import { regionFor, regionPhrase, musicFor, mappingLine, diaryFor, greatCircleKm } from './cosmos.js';
+import {
+  regionFor,
+  regionPhrase,
+  musicFor,
+  mappingLine,
+  diaryFor,
+  greatCircleKm,
+  encodeMoment,
+  decodeMoment,
+} from './cosmos.js';
 import { play, renderWav } from './audio.js';
 import { mapFor, moveMarker } from './map.js';
 
@@ -20,6 +29,14 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+function stampFor(iss, { saved = false } = {}) {
+  if (!iss.timestamp) return '';
+  const when = new Date(iss.timestamp * 1000);
+  const time = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const date = when.toLocaleDateString([], { day: 'numeric', month: 'long' });
+  return `${saved ? 'Kept' : 'Read'} at ${time} on ${date}`;
 }
 
 function latitude(value) {
@@ -51,13 +68,14 @@ async function fetchSolarEvents() {
  * The card that answers the question. It keeps its own parts, so a new reading
  * can be dropped into the same card instead of rebuilding it.
  */
-function positionCard(iss, solarEvents) {
+function positionCard(iss, solarEvents, { saved = false } = {}) {
   const card = el('article', 'card');
-  card.append(el('p', 'kicker', 'Right now'));
+  card.append(el('p', 'kicker', saved ? 'As it was' : 'Right now'));
 
   const big = el('p', 'big');
   const map = mapFor(iss.latitude, iss.longitude);
   const sub = el('p', 'sub');
+  const stamp = el('p', 'stamp');
 
   const facts = el('dl', 'facts');
   const fact = (label) => {
@@ -79,7 +97,7 @@ function positionCard(iss, solarEvents) {
         ? 'quiet'
         : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`;
 
-  card.append(big, map, sub, facts);
+  card.append(big, map, sub, stamp, facts);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   const update = (next) => {
@@ -89,6 +107,7 @@ function positionCard(iss, solarEvents) {
     height.textContent = `${next.altitude.toFixed(1)} km`;
     speed.textContent = `${whole.format(next.velocity)} km/h`;
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
+    stamp.textContent = stampFor(next);
   };
 
   update(iss);
@@ -209,13 +228,37 @@ const TRACK_EVERY = 3000;
  * A button that re-asks the station every few seconds for a minute, so you can
  * watch the dot cross the map instead of taking one still photo of it.
  */
-function trackingBlock(state, update) {
+function cardTools(state, update, { saved = false } = {}) {
   const wrap = el('div', 'track');
   const button = el('button', 'track-btn', 'Watch it move for a minute');
   button.type = 'button';
+  const share = el('button', 'track-btn', 'Copy a link to this moment');
+  share.type = 'button';
   const status = el('p', 'track-status');
   status.hidden = true;
-  wrap.append(button, status);
+  wrap.append(button, share, status);
+
+  share.addEventListener('click', async () => {
+    const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solarEvents)}`;
+    status.hidden = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      share.textContent = 'Link copied';
+      status.textContent = 'Anyone who opens it sees this same moment, and hears the same piece.';
+    } catch (error) {
+      // No clipboard permission: show the link so it can be copied by hand.
+      console.warn('Could not copy the link', error);
+      status.textContent = link;
+    }
+    setTimeout(() => {
+      share.textContent = 'Copy a link to this moment';
+    }, 4000);
+  });
+
+  if (saved) {
+    button.hidden = true;
+    return wrap;
+  }
 
   let timer = null;
   let startedAt = 0;
@@ -272,6 +315,30 @@ function trackingBlock(state, update) {
   return wrap;
 }
 
+function savedBanner(state) {
+  const wrap = el('div', 'saved');
+  wrap.append(el('p', 'saved-kicker', 'A moment someone kept'));
+  wrap.append(
+    el('p', 'saved-line', `${stampFor(state.iss, { saved: true })}. Nothing here is live; it is the reading they sent you.`)
+  );
+  const now = el('button', 'track-btn', 'Ask for right now');
+  now.type = 'button';
+  now.addEventListener('click', () => askStation());
+  wrap.append(now);
+  return wrap;
+}
+
+function showMoment(state, { saved = false } = {}) {
+  const { card, update } = positionCard(state.iss, state.solarEvents, { saved });
+  card.append(cardTools(state, update, { saved }));
+  if (saved) {
+    story.replaceChildren(savedBanner(state), card, actionsBlock(state));
+  } else {
+    story.replaceChildren(card, actionsBlock(state));
+  }
+  askLabel.textContent = 'Ask again';
+}
+
 function showLoading() {
   const line = el('p', 'say say-loading', 'Asking the station where it is...');
   story.replaceChildren(line);
@@ -290,11 +357,9 @@ async function askStation() {
 
   try {
     const [iss, solarEvents] = await Promise.all([fetchIss(), fetchSolarEvents()]);
-    const state = { iss, solarEvents };
-    const { card, update } = positionCard(iss, solarEvents);
-    card.append(trackingBlock(state, update));
-    story.replaceChildren(card, actionsBlock(state));
-    askLabel.textContent = 'Ask again';
+    showMoment({ iss, solarEvents });
+    // The live reading replaces any moment the link was carrying.
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
   } catch (error) {
     showError();
     askLabel.textContent = 'Where is the International Space Station right now?';
@@ -305,3 +370,19 @@ async function askStation() {
 }
 
 ask.addEventListener('click', askStation);
+
+// A link can carry a whole moment: same place, same music, same diary entry.
+function momentFromHash() {
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash.startsWith('moment=')) return null;
+  try {
+    return decodeMoment(decodeURIComponent(hash.slice('moment='.length)));
+  } catch (error) {
+    return null;
+  }
+}
+
+const savedMoment = momentFromHash();
+if (savedMoment) {
+  showMoment(savedMoment, { saved: true });
+}

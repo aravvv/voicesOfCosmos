@@ -8,6 +8,8 @@ One snapshot of the International Space Station in, one diary entry and one shor
 
 The live page asks one question, "Where is the International Space Station right now?", and answers it with the station's real position. From there you can make music out of that moment, save it as a WAV, or read the diary entry it wrote.
 
+A moment can also be kept: one button copies a link that carries the whole reading, so whoever opens it sees the same place, the same map, and hears the same piece. The link is the only place that moment is stored.
+
 It is a static site in `web/`, hosted free on GitHub Pages. There is no server, no build step and no key in the page:
 
 | File | What it does |

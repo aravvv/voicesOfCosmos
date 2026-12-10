@@ -246,6 +246,45 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
+.stamp {
+  margin: 0 0 1.1rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* a moment someone kept, opened from a link */
+
+.saved {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px dashed rgba(255, 207, 138, 0.35);
+  border-radius: 16px;
+  background: rgba(255, 207, 138, 0.05);
+  animation: rise 0.5s var(--ease) both;
+}
+
+.saved-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--glow);
+}
+
+.saved-line {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saved { animation: none; }
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
@@ -300,7 +339,7 @@ body::before {
 }
 
 .sub {
-  margin: 0 0 1.1rem;
+  margin: 0 0 0.25rem;
   font-size: 0.95rem;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
