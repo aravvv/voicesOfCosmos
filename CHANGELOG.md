@@ -5,6 +5,7 @@ someone who visited the day before.
 
 ## 2026-12-10 (afternoon, from Arav's feedback)
 
+- A facts pane: how long one lap takes and how many laps a day (worked out from the reading), plus NASA figures with the source named.
 - Watching the station now actually looks like watching: the map closes in on the region, the dot glides between readings instead of jumping every three seconds, and it leaves a line behind.
 - The sound now starts on a phone: the audio context is resumed inside the tap that asks for it, the piece is louder through a gentle limiter, and if a browser still refuses the page says so instead of sitting there silently. A counter shows the seconds playing.
 - (earlier today)

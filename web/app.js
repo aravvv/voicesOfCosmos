@@ -8,6 +8,8 @@ import {
   mappingRows,
   solarLabel,
   sunLine,
+  stationFacts,
+  NASA_FACTS_URL,
   greatCircleKm,
   encodeMoment,
   decodeMoment,
@@ -445,6 +447,30 @@ function cardTools(state, update, map, { saved = false } = {}) {
   return wrap;
 }
 
+function factsPane(state) {
+  const wrap = el('section', 'facts-pane');
+  wrap.append(el('h2', 'facts-title', 'Worth knowing about the station'));
+
+  const list = el('ul', 'facts-list');
+  for (const fact of stationFacts(state.iss)) {
+    const row = el('li', 'facts-row');
+    row.append(el('p', 'facts-text', fact.text));
+    if (fact.source === 'reading') row.append(el('span', 'facts-source', 'worked out from this reading'));
+    list.append(row);
+  }
+  wrap.append(list);
+
+  const note = el('p', 'facts-note');
+  note.append(document.createTextNode('Unless it says otherwise, the numbers are NASA’s own, from '));
+  const link = el('a', null, 'Space Station Facts and Figures');
+  link.href = NASA_FACTS_URL;
+  link.rel = 'noreferrer';
+  note.append(link, document.createTextNode('.'));
+  wrap.append(note);
+
+  return wrap;
+}
+
 function savedBanner(state) {
   const wrap = el('div', 'saved');
   wrap.append(el('p', 'saved-kicker', 'A moment someone kept'));
@@ -464,9 +490,9 @@ function showMoment(state, { saved = false } = {}) {
   const { card, update, map } = positionCard(state.iss, state.solar, { saved });
   card.append(cardTools(state, update, map, { saved }));
   if (saved) {
-    story.replaceChildren(savedBanner(state), card, actionsBlock(state));
+    story.replaceChildren(savedBanner(state), card, actionsBlock(state), factsPane(state));
   } else {
-    story.replaceChildren(card, actionsBlock(state));
+    story.replaceChildren(card, actionsBlock(state), factsPane(state));
   }
   askLabel.textContent = 'Ask again';
 }

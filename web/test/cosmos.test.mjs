@@ -251,3 +251,28 @@ test('the sentence about the Sun says which side of the horizon it is on', () =>
   assert.match(sunLine(50, 0, noon), /above the horizon/);
   assert.match(sunLine(-50, 180, noon), /below the horizon/);
 });
+
+// --- the facts pane ----------------------------------------------------
+
+import { orbitFacts, stationFacts, NASA_FACTS_URL } from '../cosmos.js';
+
+test('one lap is worked out from the height and the speed', () => {
+  const lap = orbitFacts({ altitude: 418.02, velocity: 27609.49 });
+  assert.ok(Math.abs(lap.period - 92.7) < 0.2, `period ${lap.period}`);
+  assert.ok(Math.abs(lap.orbitsPerDay - 15.5) < 0.1, `orbits ${lap.orbitsPerDay}`);
+  assert.ok(Math.abs(lap.circumference - 42657) < 5, `circumference ${lap.circumference}`);
+});
+
+test('a higher orbit is a longer lap', () => {
+  assert.ok(orbitFacts({ altitude: 500, velocity: 27600 }).period > orbitFacts({ altitude: 400, velocity: 27600 }).period);
+});
+
+test('every fact says where it came from', () => {
+  const facts = stationFacts({ altitude: 418, velocity: 27600 });
+  assert.equal(facts.length, 6);
+  for (const fact of facts) {
+    assert.ok(fact.text.length > 20);
+    assert.ok(['reading', 'nasa'].includes(fact.source));
+  }
+  assert.ok(NASA_FACTS_URL.startsWith('https://www.nasa.gov/'));
+});

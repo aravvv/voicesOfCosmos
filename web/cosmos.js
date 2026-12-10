@@ -375,3 +375,66 @@ export function diaryFor(iss, { solarEvents = null } = {}) {
     region,
   };
 }
+
+// --- things worth knowing about the station -----------------------------
+// Two kinds of number here, and they are kept apart on purpose:
+//   * worked out from the reading on the page (height and speed), and
+//   * NASA's own published figures, which never change with the reading.
+// Every row says which it is, and the pane names its source.
+
+export const NASA_FACTS_URL = 'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/';
+
+const EARTH_RADIUS_KM = 6371;
+
+/** One lap of the orbit, from the height and speed that were just read. */
+export function orbitFacts(iss) {
+  const altitude = Number.isFinite(iss.altitude) ? iss.altitude : 418;
+  const speed = Number.isFinite(iss.velocity) ? iss.velocity : 27600; // km per hour
+  const radius = EARTH_RADIUS_KM + altitude;
+  const circumference = 2 * Math.PI * radius;
+  const period = (circumference / speed) * 60; // minutes
+  return {
+    circumference,
+    period,
+    orbitsPerDay: 1440 / period,
+    daylightMinutes: period / 2,
+  };
+}
+
+/**
+ * The facts pane. `source: 'reading'` rows come from the numbers on the page;
+ * the rest are NASA's published figures.
+ */
+export function stationFacts(iss) {
+  const lap = orbitFacts(iss);
+  const speed = Math.round(Number.isFinite(iss.velocity) ? iss.velocity : 27600);
+
+  return [
+    {
+      text: `One lap of this orbit is ${Math.round(lap.circumference).toLocaleString('en-US')} km and takes ${lap.period.toFixed(
+        0
+      )} minutes, which is ${lap.orbitsPerDay.toFixed(1)} laps in 24 hours. NASA rounds that to 16.`,
+      source: 'reading',
+    },
+    {
+      text: 'Sixteen sunrises and sixteen sunsets every day: the station goes from daylight to darkness and back every lap.',
+      source: 'nasa',
+    },
+    {
+      text: `It travels at five miles a second, about ${speed.toLocaleString('en-US')} km/h on this reading.`,
+      source: 'nasa',
+    },
+    {
+      text: 'In a day it covers about the distance from Earth to the Moon and back.',
+      source: 'nasa',
+    },
+    {
+      text: 'It is 356 feet (109 metres) end to end, one yard short of an American football field with both end zones, and it weighs 925,335 pounds (419,725 kg).',
+      source: 'nasa',
+    },
+    {
+      text: 'People have lived aboard without a break since 2 November 2000, and its path passes over 90 percent of the world’s population.',
+      source: 'nasa',
+    },
+  ];
+}

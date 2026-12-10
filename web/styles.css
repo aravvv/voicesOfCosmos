@@ -552,3 +552,46 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .diary { animation: none; }
 }
+
+/* --- what is worth knowing about the station --- */
+
+.facts-pane {
+  width: 100%;
+  padding: 1.3rem 1.4rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.facts-title {
+  margin: 0 0 0.9rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.facts-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+
+.facts-row { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.facts-text { margin: 0; font-size: 0.95rem; color: var(--ink); }
+
+.facts-source {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glow);
+  opacity: 0.8;
+}
+
+.facts-note {
+  margin: 1.1rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.facts-note a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }

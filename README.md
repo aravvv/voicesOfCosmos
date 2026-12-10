@@ -49,6 +49,10 @@ Every day the station gives us a position, an altitude, a velocity, whether it i
 - `iss`, `crew`, `solar_activity`: the raw snapshot, so any line in the entry can be traced back to a real reading.
 - `metadata.missing_sources`: any source that was down when the entry was built. Nothing is filled in with made-up data.
 
+## Worth knowing
+
+The facts pane under the two buttons mixes two kinds of number and labels which is which: the lap length and laps per day are worked out from the height and speed on the page, and the rest are NASA published figures from Space Station Facts and Figures, which the pane links to.
+
 ## Data sources
 
 | Source | What it gives | Notes |
