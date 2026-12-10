@@ -36,3 +36,23 @@ test('a place is a name and whether it needs "the"', () => {
   assert.deepEqual(placeFor(0, -150), { name: 'Pacific Ocean', ocean: true });
   assert.deepEqual(placeFor(0, 0), { name: 'Atlantic Ocean', ocean: true });
 });
+
+import { nightColumns } from '../geo.js';
+
+test('the shadow covers half the map at any season', () => {
+  for (const latitude of [23.4, 0, -23.4, 12]) {
+    const columns = nightColumns({ latitude, longitude: 20 });
+    const area = columns.reduce((total, column) => total + column.height, 0);
+    assert.ok(Math.abs(area - 16200) < 200, `expected about half of 180 by 180, got ${area} at ${latitude}`);
+  }
+});
+
+test('the shadow is on the far side of the Sun', () => {
+  const sun = { latitude: 23.4, longitude: 0 };
+  const columns = nightColumns(sun, 2);
+  const near = columns.filter((column) => column.x > 160 && column.x < 200);
+  const far = columns.filter((column) => column.x < 20 || column.x > 340);
+  // Near the Sun's meridian only a thin southern strip is dark; opposite it, the whole column.
+  assert.ok(near.every((column) => column.height < 60), 'the shadow should be thin under the Sun');
+  assert.ok(far.every((column) => column.height > 120), 'the shadow should be deep opposite the Sun');
+});

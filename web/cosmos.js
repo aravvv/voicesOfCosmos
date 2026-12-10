@@ -33,6 +33,50 @@ export function regionPhrase(region) {
   return region.ocean ? `the ${region.name}` : region.name;
 }
 
+// --- where the Sun is ---------------------------------------------------
+// Enough astronomy to shade the night half of the map and to say how high the
+// Sun is over the station. Good to about half a degree, which is all a map of
+// this size can show.
+
+const RAD = Math.PI / 180;
+
+/** The point on Earth with the Sun directly overhead, at this moment. */
+export function subsolarPoint(timestamp) {
+  const date = new Date(timestamp * 1000);
+  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
+  const dayOfYear = Math.floor((date.getTime() - startOfYear) / 86400000) + 1;
+
+  // the Sun's declination: how far north or south of the equator it is
+  const declination = -23.44 * Math.cos(RAD * (360 / 365) * (dayOfYear + 10));
+
+  // the equation of time: the Sun's clock and the mean clock disagree a little
+  const B = RAD * (360 / 365) * (dayOfYear - 81);
+  const minutes = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+
+  const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  const longitude = (((-15 * (utcHours - 12) - minutes / 4 + 540) % 360) + 360) % 360 - 180;
+
+  return { latitude: declination, longitude };
+}
+
+/** How high the Sun is above the horizon at a place, in degrees. */
+export function sunElevation(latitude, longitude, timestamp) {
+  const sun = subsolarPoint(timestamp);
+  const cosZenith =
+    Math.sin(latitude * RAD) * Math.sin(sun.latitude * RAD) +
+    Math.cos(latitude * RAD) * Math.cos(sun.latitude * RAD) * Math.cos((longitude - sun.longitude) * RAD);
+  return Math.asin(Math.max(-1, Math.min(1, cosZenith))) / RAD;
+}
+
+/** A sentence about the Sun over the station, in plain words. */
+export function sunLine(latitude, longitude, timestamp) {
+  const elevation = sunElevation(latitude, longitude, timestamp);
+  const rounded = Math.round(elevation);
+  if (elevation > 2) return `The Sun is ${rounded}° above the horizon there.`;
+  if (elevation < -2) return `The Sun is ${Math.abs(rounded)}° below the horizon there: the station is in the Earth's shadow.`;
+  return 'The station is crossing the edge of sunrise or sunset right now.';
+}
+
 // --- keeping a moment in a link -----------------------------------------
 // A reading is seven numbers and a word. That fits in a URL, so a link can
 // carry the moment itself: the same place, the same music, the same entry,

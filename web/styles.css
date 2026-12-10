@@ -201,6 +201,9 @@ body::before {
 .map-sea { fill: #070c1c; }
 .map-grid { stroke: rgba(244, 239, 230, 0.07); stroke-width: 0.4; }
 .map-land { fill: rgba(196, 188, 214, 0.26); stroke: rgba(244, 239, 230, 0.34); stroke-width: 0.35; }
+.map-night { fill: rgba(3, 6, 16, 0.62); }
+.map-sun { fill: rgba(255, 246, 220, 0.95); }
+.map-sun-halo { fill: rgba(255, 207, 138, 0.2); }
 .map-halo { fill: rgba(255, 207, 138, 0.22); transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
 .map-dot { fill: var(--glow); }
 
@@ -244,6 +247,12 @@ body::before {
   color: var(--ink-soft);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
+}
+
+.sun-line {
+  margin: -0.85rem 0 1.1rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }
 
 .stamp {

@@ -44,6 +44,44 @@ export function isOnLand(latitude, longitude) {
   return inside;
 }
 
+/**
+ * The night half of the map, as a column per few degrees of longitude.
+ * Each column runs from the terminator to the pole that is in shadow.
+ *
+ * Columns rather than one polygon: at an equinox the terminator is a pair of
+ * meridians, and a filled polygon has to be closed the right way round. A
+ * column is either almost the whole height or nothing, which is correct there
+ * and everywhere else.
+ */
+export function nightColumns(subsolar, step = 2) {
+  const sunLat = subsolar.latitude;
+  const tan = Math.tan((sunLat * Math.PI) / 180);
+  const columns = [];
+
+  for (let longitude = -180; longitude < 180; longitude += step) {
+    const h = ((longitude + step / 2 - subsolar.longitude) * Math.PI) / 180;
+    let terminator;
+    if (Math.abs(tan) < 1e-9) {
+      // equinox: the shadow is everything more than a quarter turn from the Sun
+      terminator = Math.cos(h) < 0 ? 90 : -90;
+    } else {
+      terminator = (Math.atan(-Math.cos(h) / tan) * 180) / Math.PI;
+    }
+
+    const { x } = project(0, longitude);
+    if (sunLat >= 0) {
+      // the Sun is north, so the shadow is the southern part of the column
+      const { y } = project(terminator, longitude);
+      columns.push({ x, y, width: step, height: 180 - y });
+    } else {
+      const { y } = project(terminator, longitude);
+      columns.push({ x, y: 0, width: step, height: y });
+    }
+  }
+
+  return columns.filter((column) => column.height > 0.01);
+}
+
 // A coarse box for each ocean, used only for points that are not on land.
 // Order matters: the first box that holds the point names the water.
 const OCEANS = [

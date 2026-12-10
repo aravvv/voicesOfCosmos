@@ -7,13 +7,14 @@ import {
   diaryFor,
   mappingRows,
   solarLabel,
+  sunLine,
   greatCircleKm,
   encodeMoment,
   decodeMoment,
 } from './cosmos.js';
 import { play, renderWav, renderBuffer, envelope } from './audio.js';
 import { postcardBlob } from './postcard.js';
-import { mapFor, moveMarker } from './map.js';
+import { mapFor, updateMap } from './map.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
@@ -94,9 +95,10 @@ function positionCard(iss, solar, { saved = false } = {}) {
   card.append(el('p', 'kicker', saved ? 'As it was' : 'Right now'));
 
   const big = el('p', 'big');
-  const map = mapFor(iss.latitude, iss.longitude);
+  const map = mapFor(iss.latitude, iss.longitude, iss.timestamp);
   const sub = el('p', 'sub');
   const stamp = el('p', 'stamp');
+  const sunline = el('p', 'sun-line');
 
   const facts = el('dl', 'facts');
   const fact = (label) => {
@@ -116,17 +118,18 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const feedNote = el('p', 'feed-note', sunLabel.note);
   feedNote.hidden = !sunLabel.note;
 
-  card.append(big, map, sub, stamp, facts, feedNote);
+  card.append(big, map, sub, stamp, sunline, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   const update = (next) => {
     big.textContent = `Over ${regionPhrase(regionFor(next.latitude, next.longitude))}`;
-    moveMarker(map, next.latitude, next.longitude);
+    updateMap(map, next.latitude, next.longitude, next.timestamp);
     sub.textContent = `${latitude(next.latitude)}, ${longitude(next.longitude)}`;
     height.textContent = `${next.altitude.toFixed(1)} km`;
     speed.textContent = `${whole.format(next.velocity)} km/h`;
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
+    sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
   };
 
   update(iss);

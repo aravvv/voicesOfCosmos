@@ -216,3 +216,38 @@ test('a broken feed is a different thing from a quiet Sun', () => {
   assert.equal(solarLabel({ status: 'error', count: null }).value, 'feed not answering');
   assert.equal(solarLabel(null).value, 'no word yet');
 });
+
+// --- where the Sun is --------------------------------------------------
+
+import { subsolarPoint, sunElevation, sunLine } from '../cosmos.js';
+
+const seconds = (year, month, day, hour) => Date.UTC(year, month - 1, day, hour, 0, 0) / 1000;
+
+test('the Sun is overhead at the right latitude on the solstices', () => {
+  assert.ok(Math.abs(subsolarPoint(seconds(2026, 6, 21, 12)).latitude - 23.4) < 0.6);
+  assert.ok(Math.abs(subsolarPoint(seconds(2026, 12, 21, 12)).latitude + 23.4) < 0.6);
+});
+
+test('at noon UTC the Sun is overhead near the prime meridian', () => {
+  assert.ok(Math.abs(subsolarPoint(seconds(2026, 6, 21, 12)).longitude) < 4);
+  assert.ok(Math.abs(subsolarPoint(seconds(2026, 12, 21, 12)).longitude) < 4);
+});
+
+test('the Sun is straight up at the subsolar point and straight down at its antipode', () => {
+  const when = seconds(2026, 6, 21, 6);
+  const sun = subsolarPoint(when);
+  assert.ok(sunElevation(sun.latitude, sun.longitude, when) > 89);
+  assert.ok(sunElevation(-sun.latitude, sun.longitude + 180, when) < -89);
+});
+
+test('daylight and eclipse are on the right sides of the terminator', () => {
+  const when = seconds(2026, 6, 21, 12);
+  assert.ok(sunElevation(50, 0, when) > 0, 'Europe in June at noon is in daylight');
+  assert.ok(sunElevation(-50, 180, when) < 0, 'the south Pacific at the same moment is in the dark');
+});
+
+test('the sentence about the Sun says which side of the horizon it is on', () => {
+  const noon = seconds(2026, 6, 21, 12);
+  assert.match(sunLine(50, 0, noon), /above the horizon/);
+  assert.match(sunLine(-50, 180, noon), /below the horizon/);
+});
