@@ -24,6 +24,17 @@ import { sunElevation } from './cosmos.js';
 
 export const TLE_URL = 'https://api.wheretheiss.at/v1/satellites/25544/tles';
 
+let cachedTle = null;
+
+/** The last published element set, fetched once and kept for the visit. */
+export async function fetchElementSet() {
+  if (cachedTle) return cachedTle;
+  const response = await fetch(TLE_URL, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`element set unavailable: ${response.status}`);
+  cachedTle = parseTle(await response.json());
+  return cachedTle;
+}
+
 /** The element set, either as the API returns it or as two plain lines. */
 export function parseTle(input) {
   const line1 = input.line1 ?? String(input).split('\n').map((line) => line.trim()).find((line) => line.startsWith('1 '));
@@ -155,6 +166,41 @@ function finish(pass) {
 export function nextVisiblePass(tle, observer, options = {}) {
   const passes = findPasses(tle, observer, options);
   return passes.find((pass) => pass.visible) ?? null;
+}
+
+/** How many minutes one lap takes, straight from the element set's mean motion. */
+export function periodMinutes(tle) {
+  const revsPerDay = Number(tle.line2.slice(52, 63));
+  if (!Number.isFinite(revsPerDay) || revsPerDay <= 0) return 92.9;
+  return 1440 / revsPerDay;
+}
+
+/**
+ * Where the station goes over the next `minutes`, sampled - latitude, longitude
+ * and whether it is in sunlight at that moment.
+ */
+export function orbitSamples(tle, from, { minutes = 95, stepSeconds = 30 } = {}) {
+  const look = skyFrom(tle, { latitude: 0, longitude: 0 });
+  const samples = [];
+  for (let seconds = 0; seconds <= minutes * 60; seconds += stepSeconds) {
+    const date = new Date(from.getTime() + seconds * 1000);
+    const seen = look(date);
+    if (!seen) continue;
+    samples.push({ date, seconds, latitude: seen.latitude, longitude: seen.longitude, sunlit: seen.sunlit });
+  }
+  return samples;
+}
+
+/**
+ * The same search, cached for the hour: the spine and the pass block both ask
+ * for the next visible pass, and ten days of propagation is too much to do twice.
+ */
+const passCache = new Map();
+
+export function findPassesCached(tle, observer, options = {}) {
+  const key = `${observer.latitude.toFixed(2)},${observer.longitude.toFixed(2)},${Math.floor(Date.now() / 3600000)}`;
+  if (!passCache.has(key)) passCache.set(key, findPasses(tle, observer, options));
+  return passCache.get(key);
 }
 
 /** How long a set of elements has been sitting around, in hours. */

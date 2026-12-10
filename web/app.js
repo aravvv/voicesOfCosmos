@@ -21,6 +21,7 @@ import { orbitChapters } from './orbit.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, zoomMap, addTrailPoint, clearTrail, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
+import { mountSpine } from './spine.js';
 import { countTo, pulse } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
@@ -183,6 +184,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
     stamp.append(' · ', age);
+    if (typeof window.__spineUpdate === 'function') window.__spineUpdate();
     startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
     // The ground sentence and the station's own light are two different facts;
@@ -941,4 +943,6 @@ if (!savedMoment) {
   showMoment({ iss: savedMoment.iss, solar }, { saved: true });
 }
 
+const spine = mountSpine(document.getElementById('spine'));
+window.__spineUpdate = () => spine.update();
 mountPasses(document.getElementById('passes'));

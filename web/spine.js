@@ -1,0 +1,158 @@
+// The lap, as the spine of the page: one orbit of the station, always on screen.
+//
+// The strip is the lap the station is in right now, drawn from the element set:
+// warm where the station is in sunlight, dim where the Earth is between it and
+// the Sun, a head that is where the station is at this second, and the next
+// visible pass marked on it when that pass falls inside this lap.
+//
+// Everything else on the page is a point on this line: the reading is where the
+// head is, the diary is that point's page, the music is that point's sound.
+
+import { lapAt, nextLightChange } from './lap.js';
+import { fetchElementSet, findPassesCached } from './passes.js';
+
+const CITY_KEY = 'voc.city';
+const DEFAULT_CITY = { name: 'Bengaluru', latitude: 12.9716, longitude: 77.5946, height: 920 };
+const PASS_REFRESH_MS = 15 * 60 * 1000;
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+};
+
+const timeFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+
+function readCity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
+    if (saved && Number.isFinite(saved.latitude)) return saved;
+  } catch (error) {
+    // Storage off: the default city still works.
+  }
+  return DEFAULT_CITY;
+}
+
+function minutesFromNow(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes <= 0) return 'now';
+  if (minutes === 1) return 'in a minute';
+  if (minutes < 60) return `in ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `in ${hours} h ${rest} min` : `in ${hours} h`;
+}
+
+export function mountSpine(root) {
+  if (!root) return { update() {} };
+
+  const strip = el('div', 'spine-strip');
+  const head = el('span', 'spine-head');
+  const passMark = el('span', 'spine-pass');
+  const nowLine = el('span', 'spine-now', 'Reading the orbit...');
+  const passLine = el('span', 'spine-next');
+  const line = el('p', 'spine-line');
+  line.append(nowLine, passLine);
+  root.append(strip, line);
+
+  let tle = null;
+  let lap = null;
+  let nextPass = null;
+  let passCity = readCity();
+  let passCheckedAt = 0;
+
+  const drawBands = () => {
+    strip.querySelectorAll('.spine-band').forEach((band) => band.remove());
+    if (!lap) return;
+    for (const band of lap.bands) {
+      const width = ((band.to - band.from) / lap.totalSeconds) * 100;
+      const node = el('span', band.lit ? 'spine-band lit' : 'spine-band dark');
+      node.style.width = `${width}%`;
+      node.title = band.lit ? 'in sunlight' : "in the Earth's shadow";
+      strip.append(node);
+    }
+    strip.append(head, passMark);
+  };
+
+  const drawHead = () => {
+    if (!lap) return;
+    const seconds = (Date.now() - lap.start.getTime()) / 1000;
+    if (seconds > lap.totalSeconds) {
+      // A new lap has begun: redraw rather than let the head run off the end.
+      lap = lapAt(tle, new Date());
+      drawBands();
+    }
+    const phase = Math.min(1, Math.max(0, seconds / lap.totalSeconds));
+    head.style.left = `${phase * 100}%`;
+
+    // What the head is standing in, and when that changes.
+    const elapsed = Math.max(0, Math.min(lap.totalSeconds, (Date.now() - lap.start.getTime()) / 1000));
+    const band = lap.bands.find((candidate) => elapsed >= candidate.from && elapsed <= candidate.to) ?? lap.bands[0];
+    const where = band && band.lit ? 'In sunlight' : "In the Earth's shadow";
+    const change = nextLightChange(lap, new Date());
+    const next = change
+      ? `${change.lit ? 'daylight' : 'the shadow'} ${minutesFromNow(change.seconds)}`
+      : 'until the lap ends';
+    nowLine.textContent = `${where} · ${next}`;
+    strip.setAttribute('aria-label', `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes: ${where.toLowerCase()}`);
+  };
+
+  const drawPass = () => {
+    if (!nextPass) {
+      passMark.hidden = true;
+      passLine.textContent = passCity.name ? `No visible pass over ${passCity.name} in the next ten days.` : '';
+      return;
+    }
+    const when = timeFormat.format(nextPass.start);
+    passLine.textContent = `Next visible pass over ${passCity.name}: ${when}`;
+
+    // Mark it on the strip only when it falls inside this lap; otherwise the
+    // strip would be claiming a pass it does not show.
+    const offset = (nextPass.start.getTime() - lap.start.getTime()) / 1000;
+    const inside = lap && offset >= 0 && offset <= lap.totalSeconds;
+    passMark.hidden = false;
+    passMark.classList.toggle('off', !inside);
+    passMark.style.left = inside ? `${(offset / lap.totalSeconds) * 100}%` : '100%';
+    passMark.title = inside
+      ? `visible pass over ${passCity.name}, ${when}`
+      : `beyond this lap: visible pass over ${passCity.name}, ${when}`;
+  };
+
+  const refreshPass = async () => {
+    if (!tle) return;
+    if (Date.now() - passCheckedAt < PASS_REFRESH_MS && nextPass) return;
+    passCity = readCity();
+    const passes = findPassesCached(tle, passCity, { days: 10, minElevation: 10 });
+    nextPass = passes.find((pass) => pass.visible) ?? null;
+    passCheckedAt = Date.now();
+    drawPass();
+  };
+
+  const start = async () => {
+    try {
+      tle = await fetchElementSet();
+      lap = lapAt(tle, new Date());
+      drawBands();
+      drawHead();
+      await refreshPass();
+      drawPass();
+    } catch (error) {
+      nowLine.textContent = 'The orbit data is not answering, so this line is empty rather than guessed.';
+      console.warn('No orbit for the spine', error);
+    }
+  };
+
+  setInterval(drawHead, 1000);
+  start();
+
+  return {
+    update() {
+      if (!tle) return;
+      lap = lapAt(tle, new Date());
+      drawBands();
+      drawHead();
+      refreshPass();
+    },
+  };
+}

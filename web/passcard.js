@@ -7,7 +7,7 @@
 // set was used and how old it is, so a stale one cannot pass itself off as
 // current.
 
-import { parseTle, findPasses, ageHours, TLE_URL } from './passes.js';
+import { parseTle, findPassesCached, ageHours, TLE_URL } from './passes.js';
 
 const CITY_KEY = 'voc.city';
 const SEARCH_DAYS = 10;
@@ -96,7 +96,7 @@ async function lastElementSet() {
 /** Everything the block needs, computed off the main thread's critical path. */
 async function passFor(city) {
   const tle = await lastElementSet();
-  const passes = findPasses(tle, city, { days: SEARCH_DAYS, minElevation: 10 });
+  const passes = findPassesCached(tle, city, { days: SEARCH_DAYS, minElevation: 10 });
   return {
     tle,
     city,

@@ -972,3 +972,80 @@ body::before {
   line-height: 1.55;
   color: rgba(255, 214, 138, 0.85);
 }
+
+/* The spine: one orbit of the station, always on screen. Warm is sunlight, dim
+   is the Earth's shadow, the head is where the station is at this second. */
+.spine {
+  margin: 1.6rem 0 1.4rem;
+}
+
+.spine-strip {
+  position: relative;
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(14, 18, 32, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(126, 148, 196, 0.16);
+}
+
+.spine-band {
+  height: 100%;
+}
+
+.spine-band.lit {
+  background: linear-gradient(180deg, rgba(255, 226, 168, 0.85), rgba(233, 190, 122, 0.7));
+}
+
+.spine-band.dark {
+  background: linear-gradient(180deg, rgba(46, 58, 92, 0.85), rgba(30, 38, 62, 0.9));
+}
+
+.spine-head {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #f6fbff;
+  box-shadow: 0 0 10px rgba(180, 214, 255, 0.9);
+  transition: left 0.9s linear;
+}
+
+.spine-pass {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: rgba(150, 255, 214, 0.95);
+  box-shadow: 0 0 10px rgba(120, 255, 200, 0.8);
+}
+
+.spine-pass[hidden] {
+  display: none;
+}
+
+.spine-pass.off {
+  background: transparent;
+  border: 1.5px solid rgba(150, 255, 214, 0.9);
+  box-shadow: 0 0 8px rgba(120, 255, 200, 0.5);
+  width: 6px;
+  margin-left: -6px;
+}
+
+.spine-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(150, 168, 200, 0.85);
+}
+
+.spine-next {
+  color: rgba(150, 255, 214, 0.85);
+}
