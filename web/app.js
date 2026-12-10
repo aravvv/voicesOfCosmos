@@ -151,7 +151,11 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const feedNote = el('p', 'feed-note', sunLabel.note);
   feedNote.hidden = !sunLabel.note;
 
-  card.append(big, map, sub, stamp, sunline, sunSplit, facts, feedNote);
+  // One line, because a second marker on the map reads as a second station
+  // until something says what it is.
+  const legend = el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.');
+
+  card.append(big, map, legend, sub, stamp, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the

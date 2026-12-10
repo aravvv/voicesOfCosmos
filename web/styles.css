@@ -207,16 +207,28 @@ body::before {
 .map-grid { stroke: rgba(244, 239, 230, 0.07); stroke-width: 0.4; }
 .map-land { fill: rgba(196, 188, 214, 0.26); stroke: rgba(244, 239, 230, 0.34); stroke-width: 0.35; }
 .map-night { fill: rgba(3, 6, 16, 0.62); }
-.map-sun { fill: rgba(255, 246, 220, 0.95); }
+/* Pale and pointed: the station is the only warm dot on this map. */
+.map-sun { fill: rgba(206, 226, 255, 0.95); }
 .map-trail-dot { fill: rgba(255, 207, 138, 0.8); }
 .map.zoomed .map-land { stroke-width: 0.12; }
 .map.zoomed .map-halo { r: 3.4; }
 .map.zoomed .map-dot { r: 1.2; }
-.map.zoomed .map-sun { r: 0.9; }
-.map.zoomed .map-sun-halo { r: 2.6; }
+.map.zoomed .map-sun-mark { transform-box: fill-box; transform-origin: center; }
 .map-trail-dot { r: 0.7; }
 .map.zoomed .map-grid { stroke: rgba(244, 239, 230, 0.05); }
-.map-sun-halo { fill: rgba(255, 207, 138, 0.2); }
+.map-sun-mark { cursor: pointer; }
+
+.map-sun-words {
+  display: none;
+  font-size: 7.4px;
+  fill: rgba(226, 236, 255, 0.95);
+  paint-order: stroke;
+  stroke: rgba(6, 8, 16, 0.9);
+  stroke-width: 2;
+}
+
+.map-sun-mark.open .map-sun-words,
+.map-sun-mark:hover .map-sun-words { display: block; }
 .map-halo { fill: rgba(255, 207, 138, 0.22); transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
 .map-dot { fill: var(--glow); }
 
@@ -810,6 +822,14 @@ body::before {
   color: rgba(168, 188, 220, 0.85);
   font-size: 0.84rem;
   line-height: 1.55;
+}
+
+.map-legend {
+  margin: -0.3rem 0 0.9rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: rgba(146, 166, 200, 0.7);
 }
 
 /* The whole-orbit picture: the lap, the dot moved by the sound, and a mark

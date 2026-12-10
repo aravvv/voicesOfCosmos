@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The second dot on the map was the sun, and nothing said so. It is a pale star now, never a dot: the station is the only warm round thing on the map. Tap it, or hover, and it says "the sun, overhead here", and one line under the map names both.
+
 - The whole-orbit piece has a picture that runs with it: the lap drawn on the world, warm where the station is in daylight, pale where it is in the shadow, with the dot moved by the sound rather than the clock. Every change in the music is a diamond on the track before the dot reaches it, the next one glows, and when the dot arrives a few words say why - a new region, daylight, or the latitude turning. Pausing the sound stops the dot. The track is worked out from the reading, and the page says so.
 
 - The map keeps moving on its own now. The station does not stop between readings, so the dot is carried forward along its own track, and it leaves a short trail of where it has been since you opened the page. "Watch it move for a minute" is gone because there is nothing left to start.

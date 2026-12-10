@@ -39,9 +39,24 @@ function drawSun(group, timestamp) {
     );
   }
 
+  // The sun is a star, never a dot: a second round marker on this map reads as
+  // a second station. It carries its own words for a hover, and a tap shows them.
   const { x, y } = project(sun.latitude, sun.longitude);
-  group.append(svgEl('circle', { class: 'map-sun-halo', cx: x, cy: y, r: 6 }));
-  group.append(svgEl('circle', { class: 'map-sun', cx: x, cy: y, r: 2 }));
+  const star = svgEl('g', { class: 'map-sun-mark', transform: `translate(${x} ${y})` });
+  star.append(
+    svgEl('path', {
+      class: 'map-sun',
+      d: 'M 0 -5.2 L 1.35 -1.35 L 5.2 0 L 1.35 1.35 L 0 5.2 L -1.35 1.35 L -5.2 0 L -1.35 -1.35 Z',
+    })
+  );
+  const title = document.createElementNS(SVG, 'title');
+  title.textContent = 'The sun, overhead here right now';
+  star.append(title);
+  const words = svgEl('text', { class: 'map-sun-words', x: 0, y: -7.4, 'text-anchor': 'middle' });
+  words.textContent = 'the sun, overhead here';
+  star.append(words);
+  star.addEventListener('click', () => star.classList.toggle('open'));
+  group.append(star);
 }
 
 /**
