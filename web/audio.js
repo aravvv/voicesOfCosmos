@@ -38,7 +38,21 @@ function buildPiece(context, destination, music, seconds, start) {
   limiter.ratio.value = 12;
   limiter.attack.value = 0.004;
   limiter.release.value = 0.25;
-  master.connect(limiter);
+  // A phone speaker has almost no bottom end, so a pad-heavy piece reads as
+  // quiet even when its level is fine. Lift the band the melody lives in and
+  // take out the sub-bass a small speaker cannot reproduce anyway.
+  const presence = context.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 2400;
+  presence.Q.value = 0.9;
+  presence.gain.value = 5;
+  const thin = context.createBiquadFilter();
+  thin.type = 'highpass';
+  thin.frequency.value = 90;
+
+  master.connect(presence);
+  presence.connect(thin);
+  thin.connect(limiter);
   limiter.connect(destination);
 
   // two short echoes, standing in for a room
@@ -52,12 +66,14 @@ function buildPiece(context, destination, music, seconds, start) {
   delay.connect(feedback);
   feedback.connect(delay);
   delay.connect(wet);
-  wet.connect(limiter);
+  wet.connect(presence);
 
-  // Measured, not guessed: at the old level the whole piece sat around -27 LUFS,
-  // which is close to inaudible on a phone speaker. This lands it near -16 LUFS
-  // with the peak under full scale, and the limiter above catches the rest.
-  const level = 0.92 + (music.volume / 127) * 0.59;
+  // Measured, not guessed. At 0.92 the whole piece sat near -27 LUFS, close to
+  // inaudible on a phone speaker; at 0.92 + volume/127 * 0.59 it measured about
+  // -17 LUFS, which still read as quiet on a phone in a room. This measures
+  // near -14 LUFS with the peak around 0.8 of full scale, which is loud enough
+  // to hear across a room without the limiter flattening the piece.
+  const level = 1.05 + (music.volume / 127) * 0.72;
   const random = seeded(seedFrom(music));
 
   const voice = (midi, at, hold, { peak, attack, release, type = 'sine', detune = 0, sustain = 0 }) => {

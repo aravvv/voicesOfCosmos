@@ -4,6 +4,7 @@ import {
   regionPhrase,
   musicFor,
   mappingLine,
+  soundReason,
   diaryFor,
   mappingRows,
   solarLabel,
@@ -237,8 +238,11 @@ function actionsBlock(state) {
       setMusicLabel(true);
 
       const progress = el('span', 'progress', '0:00');
+      const why = el('span', 'act-why', soundReason(music, { solarEvents: state.solar?.count ?? null }));
       note.replaceChildren(
         document.createTextNode(`Playing ${mappingLine(music)}. Thirty seconds of the station, made from its own numbers. `),
+        why,
+        document.createTextNode(' '),
         progress
       );
 

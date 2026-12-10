@@ -205,6 +205,46 @@ export function musicFor(iss, solarEvents = 0) {
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 /** 62 -> "D4" */
+/**
+ * Why this piece sounds the way it does, in one line.
+ *
+ * A quiet passage is a reading, not a fault: the piece follows the light, the
+ * speed and the space weather. Saying which of those is doing it keeps a soft
+ * passage from reading as broken.
+ */
+export function soundReason(music, { solarEvents = null } = {}) {
+  const reasons = [];
+  const soft = [];
+
+  if (music.brightness <= 0.45) {
+    reasons.push('it is on the night side, where the chord is thin');
+    soft.push(true);
+  } else if (music.brightness >= 0.8) {
+    reasons.push('it is in daylight, where the chord is full');
+  } else {
+    reasons.push('it is in twilight, so the chord sits between the two');
+  }
+
+  if (solarEvents === 0) {
+    reasons.push('space weather is quiet, so there are no sparkles');
+    soft.push(true);
+  } else if (solarEvents >= 4) {
+    reasons.push(`${solarEvents} solar events are adding sparkles`);
+  } else if (Number.isFinite(solarEvents) && solarEvents > 0) {
+    reasons.push(`${solarEvents} solar event${solarEvents === 1 ? '' : 's'} in the feed`);
+  }
+
+  if (music.noteDensity <= 0.4) {
+    reasons.push('it is near the slow end of its speed, so notes are sparse');
+    soft.push(true);
+  } else if (music.noteDensity >= 0.7) {
+    reasons.push('it is moving fast, so notes come quickly');
+  }
+
+  const lead = soft.length >= 2 ? 'Soft is the reading, not a fault' : 'This one is fuller than most';
+  return `${lead}: ${reasons.join('; ')}.`;
+}
+
 export function noteName(midi) {
   return `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
 }

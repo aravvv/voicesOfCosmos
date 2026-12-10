@@ -714,3 +714,11 @@ body::before {
   line-height: 1.6;
   color: rgba(150, 168, 200, 0.82);
 }
+
+.act-why {
+  display: block;
+  margin-top: 0.45rem;
+  color: rgba(168, 188, 220, 0.85);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
