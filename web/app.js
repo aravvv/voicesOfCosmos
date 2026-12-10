@@ -866,15 +866,95 @@ function startRefresh(state, update) {
   });
 }
 
+
+/**
+ * The diary, on the front page: one handwritten line from today's page, on
+ * paper, under the reading. Tap it and it turns to the next line, then the next
+ * page. The full entry lives in the diary itself.
+ */
+function diaryStrip(iss, solar) {
+  const wrap = el('article', 'diary-line');
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'button');
+  const date = el('p', 'diary-line-date');
+  const text = el('p', 'diary-line-text');
+  const hint = el('p', 'diary-line-hint', 'tap to turn the page');
+  wrap.append(date, text, hint);
+
+  const lines = (entry) => entry.split(/(?<=[.!?])\s+/).filter((line) => line.trim().length > 0);
+
+  const pages = () => {
+    const kept = readEntries();
+    if (kept.length) {
+      return kept
+        .slice()
+        .reverse()
+        .map((entry) => ({ date: entry.date ?? entry.day, lines: lines(entry.entry) }));
+    }
+    // Nothing kept yet (storage off, or the very first moment): read today's.
+    const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
+    return [{ date: diaryDate(iss), lines: lines(diary.entry) }];
+  };
+
+  let pageIndex = 0;
+  let lineIndex = 0;
+
+  const draw = () => {
+    const all = pages();
+    const page = all[Math.min(pageIndex, all.length - 1)];
+    if (!page) return;
+    date.textContent = page.date;
+    text.textContent = page.lines[Math.min(lineIndex, page.lines.length - 1)] ?? '';
+  };
+
+  const turn = () => {
+    const all = pages();
+    const page = all[Math.min(pageIndex, all.length - 1)];
+    hint.hidden = true;
+    if (page && lineIndex + 1 < page.lines.length) {
+      lineIndex += 1;
+    } else {
+      lineIndex = 0;
+      pageIndex = (pageIndex + 1) % all.length;
+    }
+    draw();
+  };
+
+  wrap.addEventListener('click', turn);
+  wrap.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      turn();
+    }
+  });
+
+  draw();
+  return wrap;
+}
+
+/** Keep today's page the first time the page is opened, so the diary starts at once. */
+function keepTodaysPage(iss, solar) {
+  const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
+  return keepEntry({
+    day: dayKey(),
+    date: diaryDate(iss),
+    title: diary.title,
+    entry: diary.entry,
+    writtenAt: new Date().toISOString(),
+  });
+}
+
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
   document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
   const { card, update, map } = positionCard(state.iss, state.solar, { saved });
   card.append(cardTools(state, update, map, { saved }));
+  keepTodaysPage(state.iss, state.solar);
+  const diary = diaryStrip(state.iss, state.solar);
   if (saved) {
-    story.replaceChildren(savedBanner(state), card, actionsBlock(state), factsPane(state));
+    story.replaceChildren(savedBanner(state), card, diary, actionsBlock(state), factsPane(state));
   } else {
-    story.replaceChildren(card, actionsBlock(state), factsPane(state));
+    story.replaceChildren(card, diary, actionsBlock(state), factsPane(state));
   }
   if (saved) {
     clearInterval(refreshTimer);

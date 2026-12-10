@@ -1049,3 +1049,56 @@ body::before {
 .spine-next {
   color: rgba(150, 255, 214, 0.85);
 }
+
+/* The diary on the front page: one line of the day's page, on paper. Tap it and
+   it turns. Small enough to sit under the reading without pushing it down. */
+.diary-line {
+  margin: 1.1rem 0 0;
+  padding: 0.85rem 1rem 0.7rem;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f9f4ea 0%, #f1e9d8 100%);
+  color: #24242c;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  animation: page-settle 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 0.25s var(--ease);
+}
+
+.diary-line:hover {
+  transform: translateY(-1px);
+}
+
+.diary-line:focus-visible {
+  outline: 2px solid rgba(150, 190, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.diary-line-date {
+  margin: 0 0 0.2rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(60, 60, 74, 0.7);
+}
+
+.diary-line-text {
+  margin: 0;
+  font-family: 'Kalam', 'Segoe Script', cursive;
+  font-size: clamp(1rem, 3.6vw, 1.08rem);
+  line-height: 1.5rem;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(1.5rem - 1px),
+    rgba(86, 104, 150, 0.18) calc(1.5rem - 1px),
+    rgba(86, 104, 150, 0.18) 1.5rem
+  );
+}
+
+.diary-line-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(60, 60, 74, 0.45);
+}
