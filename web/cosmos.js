@@ -298,7 +298,7 @@ export function solarLabel(solar) {
   if (solar.status === 'limited') {
     return {
       value: 'feed out of requests',
-      note: "NASA's shared demo key allows about 30 requests an hour from one address, and this one has used its share. The music has no solar texture until the feed comes back, and nothing is made up to fill the gap.",
+      note: "NOAA's space weather feed did not answer either, and NASA's demo key allows about ten requests an hour from one address. The music has no solar texture until one of them comes back, and nothing is made up to fill the gap.",
     };
   }
 

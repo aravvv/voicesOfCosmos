@@ -21,6 +21,7 @@ import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
 import { orbitView } from './orbitview.js';
 import { musicRules } from './rules.js';
 import { cityLine } from './cities.js';
+import { fetchPosition, fetchSpaceWeather, provenanceLine } from './feeds.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
@@ -29,7 +30,6 @@ import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
-const SOLAR_URL = 'https://api.nasa.gov/DONKI/notifications';
 // NASA's shared demo key: not a secret, rate limited, and the page copes
 // with it being busy.
 const NASA_KEY = 'DEMO_KEY';
@@ -69,41 +69,6 @@ function longitude(value) {
 }
 
 /**
- * Ask NASA what the Sun has been doing.
- * Returns what happened, not just a number: a feed that is out of requests and
- * a feed that is broken are different things, and the page says which it was.
- */
-async function fetchSolarEvents() {
-  const end = new Date();
-  const start = new Date(end.getTime() - 2 * 24 * 60 * 60 * 1000);
-  const day = (date) => date.toISOString().slice(0, 10);
-  const url = `${SOLAR_URL}?startDate=${day(start)}&endDate=${day(end)}&type=all&api_key=${NASA_KEY}`;
-
-  try {
-    const response = await fetch(url, { cache: 'no-store' });
-    if (response.status === 429) return { status: 'limited', count: null };
-    if (!response.ok) {
-      // Over its hourly limit, the demo key comes back as an error body rather than a 429.
-      let message = '';
-      try {
-        const body = await response.json();
-        message = String(body?.error?.message || body?.error || '');
-      } catch (error) {
-        message = '';
-      }
-      if (/limit|quota|DEMO_KEY|hour/i.test(message)) return { status: 'limited', count: null };
-      console.warn('NASA answered', response.status, message);
-      return { status: 'error', count: null };
-    }
-    const notices = await response.json();
-    return { status: 'ok', count: Array.isArray(notices) ? notices.length : 0 };
-  } catch (error) {
-    console.warn('No space weather this time', error);
-    return { status: 'error', count: null };
-  }
-}
-
-/**
  * The card that answers the question. It keeps its own parts, so a new reading
  * can be dropped into the same card instead of rebuilding it.
  */
@@ -136,6 +101,9 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const sub = el('p', 'sub');
   const stamp = el('p', 'stamp');
   const age = el('span', 'stamp-age');
+  // Which link in the chain answered, when it was not the first one.
+  const provenance = el('p', 'provenance');
+  provenance.hidden = true;
   const sunline = el('p', 'sun-line');
   const sunSplit = el('p', 'sun-split');
 
@@ -161,7 +129,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // until something says what it is.
   const legend = el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.');
 
-  card.append(big, near, map, legend, sub, stamp, sunline, sunSplit, facts, feedNote);
+  card.append(big, near, map, legend, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
@@ -195,6 +163,9 @@ function positionCard(iss, solar, { saved = false } = {}) {
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
     stamp.append(' · ', age);
+    const chain = provenanceLine(next.source, next.elementAge);
+    provenance.textContent = chain;
+    provenance.hidden = !chain;
     if (typeof window.__spineUpdate === 'function') window.__spineUpdate();
     startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
@@ -273,20 +244,23 @@ function glideCard(map, first) {
   requestAnimationFrame(step);
 }
 
+/**
+ * The station's position, through the fallback chain: its own feed first, then
+ * the orbit data it publishes propagated here, then Celestrak's copy of the
+ * same data. Whatever answers, the reading carries the name of the link it came
+ * from, so the card can say it.
+ */
 async function fetchIss() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(ISS_URL, { signal: controller.signal, cache: 'no-store' });
-    if (!response.ok) throw new Error(`the station answered ${response.status}`);
-    const data = await response.json();
-    if (typeof data.latitude !== 'number' || typeof data.longitude !== 'number') {
-      throw new Error('the answer had no position in it');
-    }
-    return data;
-  } finally {
-    clearTimeout(timer);
-  }
+  const { iss, source, elementAge, problems } = await fetchPosition({ warn: console.warn });
+  if (problems.length) console.warn('Position chain:', problems);
+  return { ...iss, source, elementAge };
+}
+
+/** Space weather, NOAA first because it needs no key, then NASA. */
+async function fetchSolarEvents() {
+  const weather = await fetchSpaceWeather({ apiKey: NASA_KEY, warn: console.warn });
+  if (weather.problems.length) console.warn('Space weather chain:', weather.problems);
+  return weather;
 }
 
 function actionsBlock(state) {

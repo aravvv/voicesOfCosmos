@@ -824,6 +824,13 @@ body::before {
   line-height: 1.55;
 }
 
+.provenance {
+  margin: -0.4rem 0 0.8rem;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: rgba(255, 214, 138, 0.82);
+}
+
 .near-line {
   margin: -0.35rem 0 0.75rem;
   font-size: 0.92rem;
