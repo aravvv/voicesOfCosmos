@@ -33,11 +33,19 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/passes.js` | the next visible pass: SGP4 on the last published element set, plus the shadow test |
 | `web/passcard.js` | the "When can I see it?" block: city, location, and the honest basis notes |
 | `web/keepsake.js` | the diary that accumulates: one page a day, kept in the browser only |
+| `web/orbitview.js` | the picture that runs with the whole-orbit piece: the lap, the dot moved by the sound, and a mark at every change |
+| `web/rules.js` | the rulebook: every rule that turns a reading into music, with its input, mapping, result and honesty label |
+| `web/cities.js` | the nearest city to the ground point, from GeoNames (CC BY 4.0), cut to cities over three hundred thousand people |
+| `web/spine.js` | the orbit strip between the opening lines and the reading: day and night bands, the head, the next pass |
+| `web/motion.js` | the small motion helpers: numbers that roll, and a one-shot ring |
 | `web/vendor/satellite.js` | SGP4 propagation, vendored so the page needs no CDN at run time (MIT, licence beside it) |
 | `web/test/cosmos.test.mjs` | tests for `cosmos.js`, run with node |
 | `web/test/orbit.test.mjs`, `web/test/passes.test.mjs`, `web/test/keepsake.test.mjs` | tests for the orbit, the pass finder and the kept diary |
+| `web/test/rules.test.mjs`, `web/test/cities.test.mjs` | tests for the rulebook and the nearest-city line |
 
 The map shades the half of the planet that is in the dark, worked out in the page from the time of the reading: the Sun's declination and the equation of time give the point where the Sun is overhead, and the shadow is everything more than a quarter turn from it. The same arithmetic says how high the Sun is over the station, in a line under the map.
+
+City names come from [GeoNames](https://www.geonames.org/), used under CC BY 4.0, cut down to the cities over three hundred thousand people so the page stays small. That cut is why the card says "the nearest city on the list" rather than "the nearest city".
 
 The page talks to two public APIs straight from the browser, both of which allow it: [Where the ISS at?](https://wheretheiss.at) for the station, and NASA's DONKI feed for space weather (on NASA's shared demo key). Nothing is stored and nothing is sent anywhere else.
 
