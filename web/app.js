@@ -34,7 +34,7 @@ import { photoLibrary } from './photolibrary.js';
 import { crewBlock } from './crew.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
-import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
+import { dayKey, readEntries, keepEntry, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 // NASA's shared demo key: not a secret, rate limited, and the page copes
@@ -310,39 +310,22 @@ async function fetchSolarEvents() {
 }
 
 function actionsBlock(state) {
-  const wrap = el('section', 'actions');
-  const tabbar = el('div', 'tabs');
-  tabbar.setAttribute('role', 'tablist');
-  tabbar.setAttribute('aria-label', 'Things this moment can do');
-  const panel = el('div', 'panel');
-  panel.setAttribute('role', 'tabpanel');
-  wrap.append(tabbar, panel);
+  // No tab bar. There were three things behind it; Listen moved into the page,
+  // Pages went with the paper diary it used to hold, and one tab is not a tab
+  // bar, so Orbit is a block in the page too. The page is one column that reads
+  // top to bottom now, which is the whole point of it.
 
   const clock = (seconds) => {
     const whole = Math.max(0, Math.floor(seconds));
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
 
-  // Three tabs on one card, instead of three cards: one choice at a time, and
-  // the reading stays where it is above them.
-  // Listen is no longer a tab: it sits in the page under the diary, so the
-  // tab bar carries the two things that still are behind one.
-  const names = { read: 'Pages', orbit: 'Orbit' };
-  const tabs = {};
-  for (const key of Object.keys(names)) {
-    const button = el('button', 'tab', names[key]);
-    button.type = 'button';
-    button.dataset.tab = key;
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-selected', 'false');
-    tabs[key] = button;
-    tabbar.append(button);
-  }
-
   let musicPlayer = null;
   let orbitPlayer = null;
+  // Assigned once the orbit block exists, so the listen handler can call it.
+  let offerOrbitRef = () => {};
 
-  const markTab = (key, playing) => tabs[key]?.classList.toggle('playing', playing);
+  const markTab = () => {};
 
   // --- Listen ------------------------------------------------------------
   const buildListen = () => {
@@ -665,95 +648,6 @@ function actionsBlock(state) {
     return view;
   };
 
-  // --- Read --------------------------------------------------------------
-  const buildRead = () => {
-    // One diary element on the page, not two. The entry itself is the block in
-    // the left column, written from the same reading; the paper page that used
-    // to repeat it here is gone, and this tab keeps only what the browser has
-    // kept of it. Two copies of the same paragraph was one too many.
-    const diary = diaryFor(state.iss, { solarEvents: state.solar?.count ?? null });
-    const page = el('article', 'kept-tab');
-    page.append(el('h2', 'diary-title', 'Your pages'));
-    page.append(
-      el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.')
-    );
-
-    const kept = keepEntry(
-      {
-        day: dayKey(),
-        date: diaryDate(state.iss),
-        title: diary.title,
-        entry: diary.entry,
-        writtenAt: new Date().toISOString(),
-      },
-      browserStore()
-    );
-
-    const count = kept.entries.length;
-    const keptNote = el('p', 'diary-kept');
-    if (!browserStore()) {
-      keptNote.textContent = 'This browser will not let the page keep a diary, so this entry goes when the tab does.';
-    } else if (!kept.added) {
-      keptNote.textContent = `Today's page was already written. ${count} page${count === 1 ? '' : 's'} kept in this browser only.`;
-    } else {
-      keptNote.textContent = `Kept. One page a day: the first reading of the day is the one that stays. ${count} page${
-        count === 1 ? '' : 's'
-      } in this browser only.`;
-    }
-    page.append(keptNote);
-
-    if (count > 0) {
-      const all = el('details', 'diary-all');
-      all.append(el('summary', 'how-summary', `Your diary so far (${count})`));
-      const shelf = el('div', 'diary-shelf');
-      for (const entry of kept.entries) {
-        const leaf = el('article', 'kept-page');
-        leaf.append(el('p', 'diary-date', entry.date), el('h3', 'kept-title', entry.title), el('p', 'diary-body', entry.entry));
-        shelf.append(leaf);
-      }
-      all.append(shelf);
-      const forget = el('button', 'link-btn', 'Forget all of it');
-      forget.type = 'button';
-      forget.addEventListener('click', () => {
-        forgetEntries(browserStore());
-        all.remove();
-        keptNote.textContent = 'Forgotten. The diary in this browser is empty again.';
-      });
-      all.append(forget);
-      page.append(all);
-    }
-
-    const view = el('div', 'reader');
-    view.append(page);
-    return view;
-  };
-
-  function select(key) {
-    for (const [name, button] of Object.entries(tabs)) {
-      const on = name === key;
-      button.setAttribute('aria-selected', String(on));
-      button.classList.toggle('on', on);
-    }
-    if (key === 'orbit') {
-      if (musicPlayer) {
-        musicPlayer.started.stop();
-        musicPlayer = null;
-        markTab('listen', false);
-      }
-      if (!orbitPlayer) panel.replaceChildren(buildOrbit());
-      else panel.replaceChildren(orbitPlayer.view);
-      return;
-    }
-    panel.replaceChildren(buildRead());
-  }
-
-  tabbar.addEventListener('click', (event) => {
-    const button = event.target.closest('.tab');
-    if (button) select(button.dataset.tab);
-  });
-
-  select('read');
-
   // Listen lives in the page now, not behind a tab. The heading is the sentence
   // the page already makes a promise with, and the player is one tap away so
   // nothing makes a sound on its own.
@@ -773,10 +667,55 @@ function actionsBlock(state) {
     const player = buildListen();
     listenSlot.replaceChildren(player);
     listenStart.remove();
+    // Three seconds in, once there is actually something to hear, the page
+    // mentions the lap. Not before: an offer made before the sound is a pop-up.
+    setTimeout(() => offerOrbitRef(), 3000);
   });
   listenBlock.append(listenStart, listenSlot);
 
-  return { wrap, listenBlock };
+  // The whole lap, in the page under the listen, so the two are a sequence
+  // rather than two tabs you have to choose between before you know what
+  // either one is.
+  const orbitBlock = el('section', 'orbit-block');
+  orbitBlock.append(el('h2', 'orbit-head', 'Hear the whole orbit'));
+  // The numbers come from the same calculation the player uses, so the sentence
+  // cannot say twelve chapters while the player plays eight.
+  const lapInfo = orbitChapters(state.iss);
+  const lapCount = lapInfo.chapters.length;
+  const lapLength = Math.round(lapInfo.lap);
+  const orbitLede = el(
+    'p',
+    'orbit-lede',
+    `One moment is a few seconds of music. This is the whole lap: about ${lapLength} minutes of the station\u2019s life, in ${lapCount} short chapters, with the map showing where it is as it plays.`
+  );
+  const orbitOffer = el('p', 'orbit-offer', 'That was one moment. The whole lap is below.');
+  orbitOffer.hidden = true;
+  orbitBlock.append(orbitLede, orbitOffer);
+  const orbitSlot = el('div', 'orbit-slot');
+  const orbitStart = el('button', 'track-btn orbit-start', 'Play the whole lap');
+  orbitStart.type = 'button';
+  orbitStart.addEventListener('click', () => {
+    const player = buildOrbit();
+    orbitSlot.replaceChildren(player);
+    orbitStart.remove();
+    orbitOffer.hidden = true;
+  });
+  orbitBlock.append(orbitStart, orbitSlot);
+
+  // Offered once, gently, and only after the moment is actually playing: the
+  // suggestion is a line of text and a warmer edge on the button, never a
+  // panel over the sound and never something that stops it.
+  let offered = false;
+  const offerOrbit = () => {
+    if (offered) return;
+    offered = true;
+    orbitOffer.hidden = false;
+    orbitBlock.classList.add('is-offered');
+  };
+
+  offerOrbitRef = offerOrbit;
+
+  return { listenBlock, orbitBlock };
 }
 
 // --- the map keeps moving -----------------------------------------------
@@ -1130,7 +1069,7 @@ function showMoment(state, { saved = false } = {}) {
   // the left column under the ask button, and on a phone that means directly
   // after the ask button, before the reading.
   const actions = actionsBlock(state);
-  aside.replaceChildren(diaryBlock(state.iss, state.solar), actions.listenBlock, actions.wrap);
+  aside.replaceChildren(diaryBlock(state.iss, state.solar), actions.listenBlock, actions.orbitBlock);
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else {

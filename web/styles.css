@@ -603,47 +603,6 @@ html, body {
   overflow: hidden;
 }
 
-.tabs {
-  display: flex;
-  gap: 0.2rem;
-  padding: 0.35rem;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.tab {
-  position: relative;
-  flex: 1 1 0;
-  padding: 0.62rem 0.5rem;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: var(--t-3);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
-}
-
-.tab:hover { color: var(--ink); }
-.tab:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-.tab.on { color: var(--ink); background: rgba(255, 255, 255, 0.07); }
-.tab.playing { color: #ffe6b8; }
-
-/* A tab that is still making sound says so, even when another tab is open. */
-.tab.playing::after {
-  content: '';
-  position: absolute;
-  top: 0.55rem;
-  right: 0.6rem;
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 50%;
-  background: var(--glow);
-  animation: breathe 1.4s ease-in-out infinite;
-}
-
 .panel { padding: 1rem 1.1rem 1.2rem; }
 
 .player,
@@ -2424,8 +2383,7 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .track-btn,
   .diary-line,
-  .crew-open,
-  .tab {
+  .crew-open {
     transition: none !important;
   }
   .track-btn:not(.primary):hover,
@@ -2478,28 +2436,57 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
   box-shadow: var(--glass-sheen), var(--glass-lift-2);
 }
 
-/* The tab bar and its panel, same material, thinner: they are inside the card
-   and should read as a pane within it, not as a second card. */
-.tabs {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.025);
-  border-radius: 16px 16px 0 0;
-}
-
-.tab {
-  border-radius: 12px;
-  transition:
-    background var(--glass-time) var(--ease-glass),
-    color var(--glass-time) var(--ease-glass),
-    box-shadow var(--glass-time) var(--ease-glass);
-}
-
-.tab.on {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
-  box-shadow: var(--glass-sheen), var(--glass-lift-1);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .library-thumb { transition: none !important; }
   .library-thumb:hover { transform: none; }
+}
+
+/* --- the whole orbit, in the page --------------------------------------- */
+/* Under the listen, not behind a tab: the two are a sequence. */
+.orbit-block { margin: var(--s-5) 0 var(--s-4); width: 100%; }
+
+.orbit-head {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-5);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 24ch;
+}
+
+.orbit-lede {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-2);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.orbit-start { width: 100%; }
+
+.orbit-slot { margin-top: 0.6rem; }
+
+/* The offer: one line, arriving slowly, after the moment is already playing.
+   It warms the edge of the button under it rather than covering anything. */
+.orbit-offer {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-2);
+  line-height: 1.55;
+  color: var(--glow);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity 700ms var(--ease-glass),
+    transform 700ms var(--ease-glass);
+}
+
+.orbit-offer:not([hidden]) { opacity: 1; transform: none; }
+
+.orbit-block.is-offered .orbit-start {
+  border-color: rgba(255, 214, 160, 0.45);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-offer { transition: none; }
 }
