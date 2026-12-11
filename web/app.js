@@ -1175,6 +1175,20 @@ async function askStation() {
 
 ask.addEventListener('click', askStation);
 
+// The frost bar arrives once the headline has gone by and leaves again at the
+// top, so the page at rest keeps its whole first screen and nothing else. Read
+// on scroll rather than on a timer, and passive, because it only ever toggles a
+// class.
+let frostOn = false;
+const frostCheck = () => {
+  const on = window.scrollY > 140;
+  if (on === frostOn) return;
+  frostOn = on;
+  document.body.classList.toggle('is-scrolled', on);
+};
+window.addEventListener('scroll', frostCheck, { passive: true });
+frostCheck();
+
 // A link can carry a whole moment: same place, same music, same diary entry.
 function momentFromHash() {
   const hash = location.hash.replace(/^#/, '');

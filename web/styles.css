@@ -1973,10 +1973,11 @@ img.sheet-thing {
     display: block;
     grid-column: 1;
     grid-row: 1;
-    /* The words hold still while the reading moves past them, so the headline
-       and the place stay in view together instead of scrolling apart. */
-    position: sticky;
-    top: clamp(1.5rem, 6vh, 4rem);
+    /* The words used to hold still here, and on a laptop they overran the
+       photograph library below: the column is taller than the screen, so a
+       sticky column pins its top and its own bottom never comes into view, and
+       what was under it was covered. It scrolls with the page instead, and the
+       library spans both columns so nothing can sit on top of it. */
     align-self: start;
   }
 
@@ -1989,10 +1990,17 @@ img.sheet-thing {
     margin-bottom: 0;
   }
 
+  /* Full width, under both columns: the library is its own block, not
+     something squeezed into the left column where the words were. */
+  .stage > .library-slot,
   .stage > .passes,
   .stage > .foot {
     grid-column: 1 / -1;
   }
+
+  .stage > .library-slot { grid-row: 2; }
+  .stage > .passes { grid-row: 3; }
+  .stage > .foot { grid-row: 4; }
 
   .stage > .passes { margin-top: var(--s-6); }
 }
@@ -2137,4 +2145,43 @@ img.sheet-thing {
   .pass-action { width: 100%; padding: 0.8rem 1.2rem; }
   .note-actions { display: block; }
   .note-actions .pass-action + .pass-action { margin-top: 0.5rem; }
+}
+
+/* --- the frost bar -------------------------------------------------------
+   While the page moves, a thin pane of glass sits at the top of the window and
+   the page passes underneath it, blurred. It is not there at rest: it arrives
+   once the headline has gone by, so the page at the top has no chrome at all.
+   The blur is what makes it glass rather than a bar: whatever scrolls under it
+   is still there, out of focus, instead of hidden. */
+.frost {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3.25rem;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  background: rgba(6, 9, 18, 0.66);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border-bottom: 1px solid rgba(244, 239, 230, 0.07);
+  color: var(--ink-soft);
+  font-size: var(--t-2);
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition:
+    opacity 240ms var(--ease),
+    transform 300ms var(--ease);
+  pointer-events: none;
+}
+
+.frost .star { color: var(--glow); font-size: var(--t-2); }
+
+body.is-scrolled .frost { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frost { transition: none; }
 }
