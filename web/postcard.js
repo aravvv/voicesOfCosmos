@@ -5,7 +5,7 @@
 
 import { LAND } from './world.js';
 import { project } from './geo.js';
-import { regionFor, regionPhrase, diaryFor } from './cosmos.js';
+import { regionFor, regionPhrase, diaryFor, subsolarPoint } from './cosmos.js';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -145,13 +145,50 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
   context.fillRect(0, 0, WIDTH, HEIGHT);
 
   const random = seeded(Math.round(iss.latitude * 1000) ^ Math.round(iss.longitude * 1000));
-  for (let index = 0; index < 90; index += 1) {
-    const radius = 0.4 + random() * 1.1;
-    context.beginPath();
-    context.arc(random() * WIDTH, random() * HEIGHT, radius, 0, Math.PI * 2);
-    context.fillStyle = `rgba(255, 255, 255, ${0.12 + random() * 0.4})`;
-    context.fill();
+
+  // Three depths of stars, the same idea as the page: many small and faint, a
+  // few larger and brighter, so the sky has something in front of something.
+  const bands = [
+    { count: 150, size: [0.35, 0.75], alpha: [0.1, 0.3] },
+    { count: 55, size: [0.7, 1.25], alpha: [0.2, 0.5] },
+    { count: 16, size: [1.3, 2.1], alpha: [0.45, 0.85] },
+  ];
+  for (const band of bands) {
+    for (let index = 0; index < band.count; index += 1) {
+      const radius = band.size[0] + random() * (band.size[1] - band.size[0]);
+      const alpha = band.alpha[0] + random() * (band.alpha[1] - band.alpha[0]);
+      context.beginPath();
+      context.arc(random() * WIDTH, random() * HEIGHT, radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      context.fill();
+    }
   }
+
+  // The Sun, where it actually is over the ground below the station at this
+  // moment: the same point the map draws its pale star on.
+  if (iss.timestamp) {
+    const overhead = subsolarPoint(iss.timestamp);
+    const sunX = ((overhead.longitude + 180) / 360) * WIDTH;
+    const sunY = ((90 - overhead.latitude) / 180) * HEIGHT;
+    const sun = context.createRadialGradient(sunX, sunY, 10, sunX, sunY, 420);
+    sun.addColorStop(0, 'rgba(255, 176, 102, 0.22)');
+    sun.addColorStop(0.45, 'rgba(255, 140, 80, 0.09)');
+    sun.addColorStop(1, 'rgba(255, 140, 80, 0)');
+    context.fillStyle = sun;
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+
+  // A vignette, so the card has an edge and the words sit in the calm part.
+  const vignette = context.createRadialGradient(WIDTH * 0.42, HEIGHT * 0.42, 120, WIDTH * 0.42, HEIGHT * 0.42, 820);
+  vignette.addColorStop(0, 'rgba(4, 6, 14, 0)');
+  vignette.addColorStop(1, 'rgba(4, 6, 14, 0.55)');
+  context.fillStyle = vignette;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  // A hairline frame, so it reads as a card rather than a screenshot.
+  context.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  context.lineWidth = 2;
+  context.strokeRect(16, 16, WIDTH - 32, HEIGHT - 32);
 
   const pad = 64;
 
