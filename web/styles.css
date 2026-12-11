@@ -1595,3 +1595,9 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .big.just-changed { animation: none; }
 }
+
+/* A countdown is one phrase: it fits on the line or it moves to the next one
+   whole, rather than leaving a unit behind. */
+.pass-count {
+  white-space: nowrap;
+}

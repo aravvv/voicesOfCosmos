@@ -7,6 +7,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (morning)
 
+- The pass countdown is one phrase and it stays one phrase: "in 12 h 30 min" either fits on the line or moves to the next line whole, so a unit is never left stranded at the end of a line.
+
 - Two things on the page now move for a reason. When the station has moved somewhere else, the name of the place settles into view once instead of swapping silently. And the next visible pass counts itself down: "Sat 4:45 AM, in 12 h 33 min", a minute at a time, until it is close enough to say "in a minute", then "now". Both stop when there is nothing to say: a pass more than a day away is named by its day, and a place that has not changed does not move.
 
 - The page has one type scale now: seven sizes, from a label to the headline, and nothing on it uses a size that is not one of those. Before this there were seventeen, most of them a hundredth of a rem apart, which is why the page read as a dashboard rather than as a page. The spacing follows one rhythm as well, and the blocks group themselves: the masthead sits with the headline, the headline with its lede, and the breaks between sections are the only large gaps on the page.
