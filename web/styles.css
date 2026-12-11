@@ -38,10 +38,15 @@ html, body { height: 100%; }
 
 body {
   margin: 0;
+  /* The sky is one thing, painted across the whole window rather than over the
+     top screenful of the page: with a scrolling background the lower half of a
+     long page fell outside it, and the edge showed as a band across the card. */
   background:
     radial-gradient(1200px 700px at 15% -10%, #232a4d 0%, transparent 60%),
     radial-gradient(900px 600px at 90% 0%, #3a2340 0%, transparent 55%),
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+  background-attachment: fixed;
+  background-color: var(--night);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--t-4);
