@@ -1606,7 +1606,9 @@ html, body {
   font-size: var(--t-1);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(244, 239, 230, 0.62);
+  /* Was 0.62, which measured 4.94:1 at its worst pixel on the new glass: it
+     passed, with nothing to spare, on 11px capitals. 0.74 puts it back over 6. */
+  color: rgba(244, 239, 230, 0.74);
 }
 
 .diary-line-text {
@@ -2298,4 +2300,112 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
   -webkit-backdrop-filter: blur(12px) saturate(1.15);
   backdrop-filter: blur(12px) saturate(1.15);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* ==========================================================================
+   One glass.
+
+   The page is a dark sky with a few things floating on it, so the material is
+   described once here and every surface reads from it: one blur, one tint, one
+   edge, one sheen, one ladder of shadows. Two panels cannot become two
+   different glasses, because there is only one glass.
+
+   The blur is deliberately not part of it. Behind every panel is the fixed
+   starfield: a soft gradient and pinprick stars. Blurring that costs a
+   compositor layer per panel on every scroll frame and changes almost nothing
+   you can see, because there is nothing sharp behind the panel to soften. So
+   the material is translucent instead, and the one place that does get a real
+   backdrop blur is the bar at the top of the window, which is fixed, single,
+   and passes over photographs and text that do need softening. That is the
+   whole reason the page holds its frame rate while looking like glass.
+   ========================================================================== */
+:root {
+  --glass-tint: rgba(13, 17, 31, 0.58);
+  --glass-film: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-lift-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --glass-lift-2: 0 18px 40px -30px rgba(0, 0, 0, 0.85);
+  --glass-lift-3: 0 34px 70px -50px rgba(0, 0, 0, 0.95);
+  --glass-radius: 22px;
+  /* Long, easy easing: the page should never snap at anyone. */
+  --ease-glass: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass-time: 460ms;
+}
+
+/* The panels: the reading, the diary page, the crew list, the waveform. */
+.card,
+.diary-line,
+.crew-panel,
+.wave {
+  background: var(--glass-film), var(--glass-tint);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-sheen), var(--glass-lift-3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The controls: the same glass, thinner, because they are small. The filled
+   primary is not one of these: it is the one thing on the page that is not
+   glass, so it stays a solid thing you cannot mistake for a panel. */
+.track-btn:not(.primary) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-sheen), var(--glass-lift-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    transform var(--glass-time) var(--ease-glass),
+    background var(--glass-time) var(--ease-glass),
+    border-color var(--glass-time) var(--ease-glass),
+    box-shadow var(--glass-time) var(--ease-glass),
+    color var(--glass-time) var(--ease-glass);
+}
+
+.diary-line,
+.track-btn:not(.primary) {
+  transition:
+    transform var(--glass-time) var(--ease-glass),
+    background var(--glass-time) var(--ease-glass),
+    border-color var(--glass-time) var(--ease-glass),
+    box-shadow var(--glass-time) var(--ease-glass);
+}
+
+/* Hover lifts a hair and warms the edge; press settles it back. Neither is the
+   only way to know a control is a control: the edge, the sheen and the shadow
+   are always there, which is what a touch screen sees. */
+.track-btn:not(.primary):hover,
+.diary-line:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  border-color: rgba(255, 207, 138, 0.36);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+}
+
+.track-btn:not(.primary):active,
+.diary-line:active {
+  transform: translateY(0);
+  box-shadow: var(--glass-sheen), var(--glass-lift-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-btn,
+  .diary-line,
+  .crew-open,
+  .tab {
+    transition: none !important;
+  }
+  .track-btn:not(.primary):hover,
+  .diary-line:hover {
+    transform: none;
+  }
+}
+
+/* The primary is a solid thing, so a backdrop blur on it is cost with nothing
+   to show for it. Nothing on the page is blurred now except the bar at the top
+   of the window, which is fixed and single. */
+.track-btn.primary {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
