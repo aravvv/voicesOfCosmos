@@ -10,12 +10,25 @@ import {
   fetchPosition,
   fetchSpaceWeather,
   provenanceLine,
+  resetFeedCache,
+  CELESTRAK_TTL_MS,
+  BACKOFF_MS,
 } from '../feeds.js';
 
 const TLE = {
   line1: '1 25544U 98067A   26343.84114907  .00007229  00000+0  13536-3 0  9992',
   line2: '2 25544  51.6298 150.7633 0007239 112.8990 247.2764 15.49809537598981',
 };
+
+function countingStub(routes) {
+  const calls = [];
+  const stub = async (url) => {
+    calls.push(url);
+    return stubFetch(routes)(url);
+  };
+  stub.calls = calls;
+  return stub;
+}
 
 function stubFetch(routes) {
   return async (url) => {
@@ -71,6 +84,7 @@ test('an element set propagates to a position with speed and height', () => {
 });
 
 test('the position chain prefers the station feed', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     '/v1/satellites/25544/tles': { body: TLE },
     '/v1/satellites/25544': { body: { latitude: 12.4, longitude: 77.6, altitude: 421, velocity: 27586, timestamp: 1 } },
@@ -81,6 +95,7 @@ test('the position chain prefers the station feed', async () => {
 });
 
 test('when the station feed fails, its own orbit data is propagated and the age is kept', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     '/v1/satellites/25544/tles': { body: TLE },
     '/v1/satellites/25544': new Error('timeout'),
@@ -92,6 +107,7 @@ test('when the station feed fails, its own orbit data is propagated and the age 
 });
 
 test('when both of those fail, Celestrak is asked for the same data', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     'celestrak.org': { text: `ISS (ZARYA)\n${TLE.line1}\n${TLE.line2}` },
     '/v1/satellites/25544/tles': new Error('timeout'),
@@ -103,6 +119,7 @@ test('when both of those fail, Celestrak is asked for the same data', async () =
 });
 
 test('with every link down, the chain throws instead of inventing a position', async () => {
+  resetFeedCache();
   globalThis.fetch = async () => {
     throw new Error('offline');
   };
@@ -110,6 +127,7 @@ test('with every link down, the chain throws instead of inventing a position', a
 });
 
 test('space weather is asked of NOAA first', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     'services.swpc.noaa.gov': { body: [{}, {}, {}] },
     'api.nasa.gov': { body: [{}] },
@@ -121,6 +139,7 @@ test('space weather is asked of NOAA first', async () => {
 });
 
 test('space weather falls back to NASA when NOAA fails', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     'services.swpc.noaa.gov': new Error('blocked'),
     'api.nasa.gov': { body: [{}, {}] },
@@ -131,6 +150,7 @@ test('space weather falls back to NASA when NOAA fails', async () => {
 });
 
 test('with both weather feeds down, the page says so rather than showing quiet', async () => {
+  resetFeedCache();
   globalThis.fetch = stubFetch({
     'services.swpc.noaa.gov': new Error('blocked'),
     'api.nasa.gov': { status: 503 },
@@ -158,4 +178,84 @@ test('the provenance line says what answered and how old the orbit data is', () 
   assert.match(line, /Celestrak/);
   assert.match(line, /3 h 12 m ago/);
   assert.match(provenanceLine('tle', 5), /the orbit data the station/);
+});
+
+const OUTAGE = {
+  'celestrak.org': { text: `ISS (ZARYA)\n${TLE.line1}\n${TLE.line2}` },
+  '/v1/satellites/25544/tles': new Error('timeout'),
+  '/v1/satellites/25544': new Error('timeout'),
+};
+
+test('an outage does not turn the page into a scraper of the backup source', async () => {
+  resetFeedCache();
+  const stub = countingStub(OUTAGE);
+  globalThis.fetch = stub;
+  const start = Date.UTC(2026, 11, 11, 4, 0, 0);
+  // twelve refreshes, one every forty-five seconds: nine minutes of outage
+  for (let index = 0; index < 12; index += 1) {
+    const result = await fetchPosition({ now: new Date(start + index * 45000) });
+    assert.equal(result.source, 'celestrak');
+  }
+  const celestrakCalls = stub.calls.filter((url) => url.includes('celestrak')).length;
+  assert.equal(celestrakCalls, 1, `expected one Celestrak fetch in nine minutes, got ${celestrakCalls}`);
+});
+
+test('the held element set is used until its two hours are up, then refreshed', async () => {
+  resetFeedCache();
+  const stub = countingStub(OUTAGE);
+  globalThis.fetch = stub;
+  const start = Date.UTC(2026, 11, 11, 4, 0, 0);
+  await fetchPosition({ now: new Date(start) });
+  await fetchPosition({ now: new Date(start + CELESTRAK_TTL_MS - 60000) });
+  assert.equal(stub.calls.filter((url) => url.includes('celestrak')).length, 1);
+  await fetchPosition({ now: new Date(start + CELESTRAK_TTL_MS + 1000) });
+  assert.equal(stub.calls.filter((url) => url.includes('celestrak')).length, 2);
+});
+
+test('two callers at once make one request, not two', async () => {
+  resetFeedCache();
+  const stub = countingStub(OUTAGE);
+  globalThis.fetch = stub;
+  const when = new Date(Date.UTC(2026, 11, 11, 4, 0, 0));
+  const results = await Promise.all([fetchPosition({ now: when }), fetchPosition({ now: when }), fetchPosition({ now: when })]);
+  assert.ok(results.every((result) => result.source === 'celestrak'));
+  assert.equal(stub.calls.filter((url) => url.includes('celestrak')).length, 1);
+});
+
+test('a source that says no is left alone for the backoff window', async () => {
+  resetFeedCache();
+  const stub = countingStub({
+    'celestrak.org': { status: 429 },
+    '/v1/satellites/25544/tles': { status: 500 },
+    '/v1/satellites/25544': new Error('timeout'),
+  });
+  globalThis.fetch = stub;
+  const start = Date.UTC(2026, 11, 11, 4, 0, 0);
+  await assert.rejects(() => fetchPosition({ now: new Date(start) }));
+  const first = stub.calls.length;
+  // the page keeps refreshing during the window; the sources are not asked again
+  for (let index = 1; index <= 6; index += 1) {
+    await assert.rejects(() => fetchPosition({ now: new Date(start + index * 45000) }));
+  }
+  const celestrakCalls = stub.calls.filter((url) => url.includes('celestrak')).length;
+  const tleCalls = stub.calls.filter((url) => url.includes('/tles')).length;
+  assert.equal(celestrakCalls, 1, `Celestrak asked ${celestrakCalls} times`);
+  assert.equal(tleCalls, 1, `the station's element set asked ${tleCalls} times`);
+  assert.ok(first >= 3);
+  // after the window it tries again
+  await assert.rejects(() => fetchPosition({ now: new Date(start + BACKOFF_MS + 1000) }));
+  assert.equal(stub.calls.filter((url) => url.includes('celestrak')).length, 2);
+});
+
+test('an element set that will not propagate sends the chain to the next source', async () => {
+  resetFeedCache();
+  const stub = countingStub({
+    'celestrak.org': { text: `ISS (ZARYA)\n${TLE.line1}\n${TLE.line2}` },
+    '/v1/satellites/25544/tles': { body: { line1: '1 not a tle at all', line2: '2 nor is this' } },
+    '/v1/satellites/25544': new Error('timeout'),
+  });
+  globalThis.fetch = stub;
+  const result = await fetchPosition({ now: new Date(Date.UTC(2026, 11, 11, 4, 0, 0)) });
+  assert.equal(result.source, 'celestrak');
+  assert.ok(result.problems.some((problem) => /would not propagate/.test(problem)));
 });

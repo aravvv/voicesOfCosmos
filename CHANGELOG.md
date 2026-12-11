@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+- The backup feeds are treated as backups. An element set is held for ten minutes from the station's own feed and two hours from Celestrak, which is as often as Celestrak publishes one; two callers at once share one request; and a source that answers with an error or an empty body is left alone for half an hour instead of being asked again on every refresh. A set that will not propagate now sends the chain on to the next source rather than ending it.
+
 - The dot sits on the real ground now, when NASA has a picture of it: a daily true-colour image of the whole world, placed where those latitudes belong on the map, with the drawn coastlines kept as a faint outline. One line says which day the picture is from, because it is never live, and if no image loads the map stays the clean drawing it was.
 
 - The numbers now come through a chain instead of one feed. Position: the station's own feed, then the orbit data that feed publishes propagated here with SGP4, then Celestrak's copy of the same data propagated the same way. When a later link answers, the card says so and how old the orbit data is, and works the station's light out from it rather than guessing. Space weather asks NOAA's Space Weather Prediction Center first, because it needs no key, and falls back to NASA's DONKI feed.
