@@ -2409,3 +2409,65 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* The photographs join the material: the frame around the chosen picture is a
+   pane like the rest, so the picture sits in the same glass as the words
+   instead of in a box of its own. The picture itself is untouched, because a
+   photograph behind glass is a photograph you have to peer at. */
+.library-frame {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-3);
+}
+
+.library-strip { gap: 0.55rem; }
+
+.library-thumb {
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-lift-1);
+  transition:
+    opacity var(--glass-time) var(--ease-glass),
+    border-color var(--glass-time) var(--ease-glass),
+    transform var(--glass-time) var(--ease-glass),
+    box-shadow var(--glass-time) var(--ease-glass);
+}
+
+.library-thumb:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+}
+
+.library-thumb.is-current {
+  border-color: rgba(255, 207, 138, 0.55);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+}
+
+/* The tab bar and its panel, same material, thinner: they are inside the card
+   and should read as a pane within it, not as a second card. */
+.tabs {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 16px 16px 0 0;
+}
+
+.tab {
+  border-radius: 12px;
+  transition:
+    background var(--glass-time) var(--ease-glass),
+    color var(--glass-time) var(--ease-glass),
+    box-shadow var(--glass-time) var(--ease-glass);
+}
+
+.tab.on {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  box-shadow: var(--glass-sheen), var(--glass-lift-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-thumb { transition: none !important; }
+  .library-thumb:hover { transform: none; }
+}
