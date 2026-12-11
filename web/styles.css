@@ -2540,3 +2540,99 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
   .sheet-close { transition: none; }
   .sheet-close:hover { transform: none; }
 }
+
+/* --- the sheet hugs what it is showing ---------------------------------- */
+/* A full-screen panel with a small picture in the middle of it is a big empty
+   rectangle, and empty space reads as a mistake. The backdrop is now a dim,
+   blurred scrim (still opaque enough that nothing behind it can be read), and
+   the panel itself is only as big as the thing inside it: the picture, its
+   caption, and the room they need. */
+.sheet {
+  background: rgba(6, 9, 18, 0.94);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  max-width: min(1200px, 94vw);
+  max-height: 92vh;
+  padding: clamp(0.5rem, 2vw, 0.9rem);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-3);
+}
+
+.sheet-thing {
+  /* Bounded by the panel, not by the window: the picture is inside a box with
+     padding, and it must not be wider than the box it is in. */
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 14px;
+}
+
+img.sheet-thing { max-height: 72vh; }
+
+.sheet-caption {
+  padding: 0 0.15rem;
+  max-width: min(92vw, 1100px);
+}
+
+@media (max-width: 520px) {
+  .sheet-body { max-width: 94vw; }
+  .sheet-thing { max-width: 100%; max-height: 62vh; }
+  img.sheet-thing { max-height: 58vh; }
+}
+
+/* The figure wrapper and the picture inside it are bounded by the panel, not
+   by the window: they sit inside a box with padding, and 96vw of picture in a
+   94vw box is a picture that spills over its own frame. */
+.sheet-figure,
+.sheet-figure img.sheet-thing,
+img.sheet-thing {
+  max-width: 100%;
+}
+
+.sheet-figure { max-height: 100%; }
+
+/* In the sheet the picture shows whole, not cropped to the library's 16:9
+   frame, and it is the panel that decides how big it can be: the copy keeps the
+   library class, so its width and aspect ratio have to be reset here or the
+   picture keeps the shape it had in the strip. */
+.sheet .sheet-thing,
+.sheet .library-image {
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* The panel's width is set, and the picture fills it: that way the frame is
+   exactly as wide as the thing inside it, and there is no strip of empty panel
+   on either side of the picture. */
+.sheet-body { width: min(92vw, 1160px); }
+
+.sheet .sheet-thing,
+.sheet .library-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+/* A flex item will not shrink below its own content width unless it is told to,
+   and an image's content width is its intrinsic width: that is why the picture
+   was spilling out of its panel at full window width. */
+.sheet .sheet-thing,
+.sheet .library-image,
+.sheet-figure {
+  min-width: 0;
+}

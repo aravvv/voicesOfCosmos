@@ -51,21 +51,21 @@ export function expandable(element, what, options = {}) {
     copy.removeAttribute('aria-label');
     copy.classList.remove('expandable');
     copy.classList.add('sheet-thing');
-    // A clone of the map keeps the card's own width rules unless it is told
-    // otherwise, so it is given a size for the sheet directly.
+    // The sheet sizes its own panel, and the thing inside it fills the panel
+    // rather than the window. Sizing the copy to 100vw put the picture outside
+    // the box that was meant to hold it: the frame ended up narrower than the
+    // picture, with the picture bleeding past its rounded corners.
     if (copy.tagName.toLowerCase() === 'svg') {
-      copy.style.width = 'min(96vw, 1200px)';
+      copy.style.width = '100%';
       copy.style.height = 'auto';
-      copy.style.maxHeight = '86vh';
+      copy.style.maxHeight = '76vh';
     }
-    // A photograph gets the whole width of the screen: on a phone it is
-    // landscape, so the width is the only thing that can make it bigger.
     if (copy.tagName.toLowerCase() === 'img') {
-      copy.style.width = '100vw';
-      copy.style.maxWidth = '100vw';
-      copy.style.maxHeight = '86vh';
+      copy.style.width = '100%';
+      copy.style.maxWidth = '100%';
+      copy.style.maxHeight = '72vh';
       copy.style.objectFit = 'contain';
-      copy.style.borderRadius = '0';
+      copy.style.borderRadius = '14px';
     }
     const caption = typeof options.caption === 'function' ? options.caption() : null;
     if (caption) {
