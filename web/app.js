@@ -149,7 +149,10 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // opened for; the photograph after it, because it is what the station saw.
   // Side by side, the shorter column left a hole under the map.
   expandable(map, 'the map');
-  card.append(big, near, map, legend, groundLine, stationPhoto().element, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
+  // The camera is the card's headline visual now; the photograph is the extra
+  // at the foot of it, where it explains what the station saw on the day the
+  // picture was taken rather than competing with what it is seeing now.
+  card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, stationPhoto().element, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the

@@ -1598,8 +1598,9 @@ html, body {
 .photo-image {
   display: block;
   width: 100%;
-  /* Full card width and taller than before: the photograph is the point of it. */
-  aspect-ratio: 4 / 3;
+  /* A wide strip, not a headline: the live camera above it is the picture now,
+     and this is the extra, still worth opening full screen. */
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   cursor: zoom-in;
 }
@@ -1656,9 +1657,7 @@ html, body {
 }
 
 @media (min-width: 720px) {
-  .photo-image {
-    aspect-ratio: 16 / 9;
-  }
+  .photo { max-width: min(100%, 30rem); }
 }
 
 /* The name of the place is the one thing on the card allowed to move on its

@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The live camera is the card's picture now, and the NASA photograph has moved below the numbers into the place an extra belongs: still full width on a phone, a wide strip rather than a headline image, still tappable to open full screen, still carrying the day it was taken and NASA's credit. Where the station is, what it is seeing right now, what it saw on the day the photograph was taken, in that order.
+
 - The page has a sky now, instead of a gradient: three fields of stars at different distances, the far ones small and faint and slow, the near ones larger, brighter and quicker, so there is something in front of something. Nothing twinkles. The drift follows the station's own speed, so a faster station is a faster sky, and a warm glow sits where the Sun is actually overhead on the ground below, from the same reading the card shows. It is painted on a layer pinned to the window, which also ends the seam that used to cut across the page a screenful down. The stars fade out behind the column the words sit in, and every line of text was measured against the actual pixels behind it: the worst case is 4.95 to 1, most are between 6.5 and 17 to 1.
 
 ## 2026-12-11 (evening)
