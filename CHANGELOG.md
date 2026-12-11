@@ -7,6 +7,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (morning)
 
+- The card now carries a photograph the crew actually took from the station, beside the map: the picture, NASA's own caption, the day it was taken, and who took it. Another one is one tap away. It is not a live picture and it says so - the newest photograph NASA lists can be months old - and the caption keeps the crew's words rather than replacing them with mine. The search runs against NASA's image library, which also holds crew portraits, insignia and launch shots; those are filtered out before anything reaches the page, so only views of Earth from orbit get through.
+
 - The next pass can be kept as a picture. "Save this pass as a picture" draws a 1200 by 630 card: the city it is for in the largest type on the image, the day and the window, how high it gets and at what minute, which way to face, and the city marked on its own corner of the world. The line underneath says it is a prediction and how old the orbit behind it is, because a picture outlives the page it came from and will still be passed around when the pass is long gone. The city is on the image for the same reason: a pass is only visible from somewhere.
 
 - The backup feeds are treated as backups. An element set is held for ten minutes from the station's own feed and two hours from Celestrak, which is as often as Celestrak publishes one; two callers at once share one request; and a source that answers with an error or an empty body is left alone for half an hour instead of being asked again on every refresh. A set that will not propagate now sends the chain on to the next source rather than ending it.

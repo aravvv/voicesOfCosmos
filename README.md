@@ -36,6 +36,8 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/keepsake.js` | the diary that accumulates: one page a day, kept in the browser only |
 | `web/orbitview.js` | the picture that runs with the whole-orbit piece: the lap, the dot moved by the sound, and a mark at every change |
 | `web/rules.js` | the rulebook: every rule that turns a reading into music, with its input, mapping, result and honesty label |
+| `web/stationphotos.js` | photographs of Earth taken from the station, from NASA's public image library: the search, the filter that keeps only views of Earth, and the date and credit each one carries |
+| `web/windowview.js` | the photograph beside the live reading, and the same photograph fetched as an image the postcard can draw |
 | `web/cities.js` | the nearest city to the ground point, from GeoNames (CC BY 4.0), cut to cities over three hundred thousand people |
 | `web/spine.js` | the orbit strip between the opening lines and the reading: day and night bands, the head, the next pass |
 | `web/motion.js` | the small motion helpers: numbers that roll, and a one-shot ring |
@@ -44,6 +46,7 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/test/orbit.test.mjs`, `web/test/passes.test.mjs`, `web/test/keepsake.test.mjs` | tests for the orbit, the pass finder and the kept diary |
 | `web/test/rules.test.mjs`, `web/test/cities.test.mjs` | tests for the rulebook and the nearest-city line |
 | `web/test/passposter.test.mjs` | tests that the pass picture keeps saying it is a prediction, and names the city |
+| `web/test/stationphotos.test.mjs` | tests that only views of Earth from the station get through, with their date and photographer |
 
 The map shades the half of the planet that is in the dark, worked out in the page from the time of the reading: the Sun's declination and the equation of time give the point where the Sun is overhead, and the shadow is everything more than a quarter turn from it. The same arithmetic says how high the Sun is over the station, in a line under the map.
 
