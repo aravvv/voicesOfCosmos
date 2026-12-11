@@ -1,0 +1,151 @@
+// Who is on the station right now.
+//
+// Open Notify is the obvious source and it cannot be used from this page: it is
+// served over plain http, and its https address does not answer, so a fetch
+// from an https page is blocked as mixed content. Its astros.json is also
+// years out of date (it still lists the 2024 crew).
+//
+// This uses the same data, kept current: a public JSON that mirrors Open
+// Notify's people-in-space list and is updated from launch and landing
+// records. It is https, it allows a cross-origin call, and it separates the
+// station's crew from the crew of Tiangong (iss: true / false). The list is
+// checked against the current expedition before it went on the page; what the
+// page shows is what the file says, with the time it was read.
+
+const PEOPLE_URL =
+  'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json';
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function dayText(seconds) {
+  if (!Number.isFinite(seconds)) return '';
+  const d = new Date(seconds * 1000);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+function clockText(date) {
+  const h = date.getHours();
+  const m = String(date.getMinutes()).padStart(2, '0');
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${m} ${h < 12 ? 'am' : 'pm'}`;
+}
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+/** The people the file says are on the station, not everyone in space. */
+export function crewFrom(payload) {
+  const people = Array.isArray(payload?.people) ? payload.people : [];
+  return people
+    .filter((person) => person && person.iss === true && typeof person.name === 'string')
+    .map((person) => ({
+      name: person.name,
+      agency: person.agency || '',
+      position: person.position || '',
+      spacecraft: person.spacecraft || '',
+      launched: Number.isFinite(person.launched) ? person.launched : null,
+      url: typeof person.url === 'string' ? person.url : '',
+    }));
+}
+
+function rowFor(person) {
+  const item = el('li', 'crew-row');
+  const head = el('p', 'crew-name');
+  if (person.url) {
+    const link = el('a', 'crew-link', person.name);
+    link.href = person.url;
+    link.rel = 'noreferrer';
+    head.append(link);
+  } else {
+    head.append(document.createTextNode(person.name));
+  }
+  item.append(head);
+
+  const parts = [];
+  if (person.position) parts.push(person.position);
+  if (person.agency) parts.push(person.agency);
+  if (person.spacecraft) {
+    const when = dayText(person.launched);
+    parts.push(when ? `${person.spacecraft}, launched ${when}` : person.spacecraft);
+  }
+  item.append(el('p', 'crew-role', parts.join(' · ')));
+  return item;
+}
+
+/**
+ * A button that opens the crew list. It fetches when it is opened, so the list
+ * is as current as the moment it was asked for, and it says so on the panel.
+ */
+export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
+  const wrap = el('section', 'crew');
+  const button = el('button', 'track-btn crew-open', 'See who’s on the ISS right now');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  const panel = el('div', 'crew-panel');
+  panel.hidden = true;
+  wrap.append(button, panel);
+
+  let open = false;
+  let loaded = false;
+
+  const say = (text, className = 'crew-note') => {
+    panel.replaceChildren(el('p', className, text));
+  };
+
+  const load = async () => {
+    say('Asking for the crew list…', 'crew-note crew-wait');
+    try {
+      const response = await fetchImpl(PEOPLE_URL);
+      if (!response.ok) throw new Error(`the list answered ${response.status}`);
+      const payload = await response.json();
+      const crew = crewFrom(payload);
+      if (!crew.length) throw new Error('the list came back empty');
+      const read = new Date();
+      const expedition = Number.isFinite(payload.iss_expedition) ? payload.iss_expedition : null;
+
+      const head = el('p', 'crew-head');
+      head.append(
+        document.createTextNode(
+          `${crew.length} ${crew.length === 1 ? 'person is' : 'people are'} on the station right now`
+        )
+      );
+      const list = el('ul', 'crew-list');
+      for (const person of crew) list.append(rowFor(person));
+      const source = el('p', 'crew-source');
+      source.append(
+        document.createTextNode(
+          `${
+            expedition ? `Expedition ${expedition}. ` : ''
+          }Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
+        )
+      );
+      const link = el('a', 'crew-link', 'The list itself');
+      link.href = PEOPLE_URL;
+      link.rel = 'noreferrer';
+      source.append(link);
+      panel.replaceChildren(head, list, source);
+      loaded = true;
+    } catch (error) {
+      loaded = false;
+      say(
+        `The crew list did not load: ${error.message}. That is the source being unreachable, not an empty station. The button will ask again.`,
+        'crew-note crew-fail'
+      );
+    }
+  };
+
+  button.addEventListener('click', () => {
+    open = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Hide the crew list' : 'See who’s on the ISS right now';
+    panel.hidden = !open;
+    if (open && !loaded) load();
+  });
+
+  return wrap;
+}

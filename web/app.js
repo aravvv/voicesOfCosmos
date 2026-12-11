@@ -31,6 +31,7 @@ import { expandable } from './expand.js';
 import { mountSky } from './sky.js';
 import { liveSlot } from './liveview.js';
 import { photoLibrary } from './photolibrary.js';
+import { crewBlock } from './crew.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -52,6 +53,7 @@ const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
 const aside = document.querySelector('#aside');
 const library = document.querySelector('#library');
+const crew = document.querySelector('#crew');
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -1215,3 +1217,4 @@ if (!savedMoment) {
 const spine = mountSpine(document.getElementById('spine'));
 window.__spineUpdate = () => spine.update();
 mountPasses(document.getElementById('passes'));
+crew.replaceChildren(crewBlock());
