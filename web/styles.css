@@ -2493,3 +2493,50 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .orbit-offer { transition: none; }
 }
+
+/* --- the last small surfaces -------------------------------------------- */
+/* The saved-pass banner: it was the one panel on the page still made of a
+   dashed amber rectangle, which is a different material from everything else.
+   It is glass now, with the warm edge kept as the edge, because that edge is
+   what says "this is your moment, kept". */
+.saved {
+  border: 1px solid rgba(255, 214, 160, 0.42);
+  border-radius: var(--glass-radius);
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+}
+
+/* The sheet stays opaque, and that is deliberate: he asked for an opened
+   picture to have nothing readable behind it, and a film over a photograph is
+   the one place glass would be wrong. What it takes from the material is the
+   timing and the close control's treatment, so it belongs to the page without
+   putting a veil over the picture. */
+.sheet {
+  transition: opacity 420ms var(--ease-glass);
+}
+
+.sheet-close {
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  box-shadow: var(--glass-sheen), var(--glass-lift-1);
+  transition:
+    background var(--glass-time) var(--ease-glass),
+    border-color var(--glass-time) var(--ease-glass),
+    transform var(--glass-time) var(--ease-glass);
+}
+
+.sheet-close:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  border-color: rgba(255, 214, 160, 0.4);
+  transform: translateY(-1px);
+}
+
+/* The pass block's own small caps, a shade lighter so it has margin over the
+   floor rather than sitting on it. */
+.passes-title { color: rgba(186, 198, 224, 0.88); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { transition: none; }
+  .sheet-close { transition: none; }
+  .sheet-close:hover { transform: none; }
+}
