@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTle, epochOf, skyFrom, findPasses, nextVisiblePass, ageHours } from '../passes.js';
+import { compass, parseTle, epochOf, skyFrom, findPasses, nextVisiblePass, ageHours } from '../passes.js';
 
 // A real element set, kept here so the test does not need the network.
 const TLE = {
@@ -53,4 +53,28 @@ test('element sets age, and the page can say by how much', () => {
   const tle = parseTle(TLE);
   const hours = ageHours(tle, tle.epoch.getTime() + 36 * 3600000);
   assert.ok(Math.abs(hours - 36) < 0.01);
+});
+
+test('a bearing becomes the words someone would use to face it', () => {
+  assert.equal(compass(0), 'north');
+  assert.equal(compass(90), 'east');
+  assert.equal(compass(180), 'south');
+  assert.equal(compass(270), 'west');
+  assert.equal(compass(112.5), 'east-south-east');
+  assert.equal(compass(359), 'north');
+  assert.equal(compass(-90), 'west');
+  assert.equal(compass(null), null);
+  assert.equal(compass(Number.NaN), null);
+});
+
+test('a pass remembers which way it was highest, so someone knows where to face', () => {
+  const tle = parseTle(TLE);
+  const observer = { latitude: 12.97, longitude: 77.59, height: 0 };
+  const passes = findPasses(tle, observer, { from: Date.UTC(2026, 11, 11, 0, 0, 0), days: 2, stepSeconds: 30 });
+  assert.ok(passes.length > 0);
+  for (const pass of passes) {
+    assert.ok(Number.isFinite(pass.peakAzimuth), 'every pass has a bearing');
+    assert.ok(pass.peakAzimuth >= 0 && pass.peakAzimuth < 360);
+    assert.ok(compass(pass.peakAzimuth), 'the bearing turns into words');
+  }
 });

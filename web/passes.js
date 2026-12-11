@@ -129,11 +129,18 @@ export function findPasses(tle, observer, { from = Date.now(), days = 10, minEle
 
     if (now && now.elevation >= minElevation) {
       if (!current) {
-        current = { start: previous?.time ?? time, peak: time, maxElevation: now.elevation, visible: false };
+        current = {
+          start: previous?.time ?? time,
+          peak: time,
+          maxElevation: now.elevation,
+          peakAzimuth: now.azimuth,
+          visible: false,
+        };
       }
       if (now.elevation > current.maxElevation) {
         current.maxElevation = now.elevation;
         current.peak = time;
+        current.peakAzimuth = now.azimuth;
       }
       if (now.sunlit && sunElevation(observer.latitude, observer.longitude, Math.round(time / 1000)) < -6) {
         current.visible = true;
@@ -157,9 +164,36 @@ function finish(pass) {
     end: new Date(pass.end),
     peak: new Date(pass.peak),
     maxElevation: Math.round(pass.maxElevation * 10) / 10,
+    peakAzimuth: Number.isFinite(pass.peakAzimuth) ? Math.round(pass.peakAzimuth) : null,
     seconds: Math.round((pass.end - pass.start) / 1000),
     visible: pass.visible,
   };
+}
+
+const COMPASS = [
+  'north',
+  'north-north-east',
+  'north-east',
+  'east-north-east',
+  'east',
+  'east-south-east',
+  'south-east',
+  'south-south-east',
+  'south',
+  'south-south-west',
+  'south-west',
+  'west-south-west',
+  'west',
+  'west-north-west',
+  'north-west',
+  'north-north-west',
+];
+
+/** Which way to face, in words, from a bearing in degrees. */
+export function compass(azimuth) {
+  if (!Number.isFinite(azimuth)) return null;
+  const turn = ((azimuth % 360) + 360) % 360;
+  return COMPASS[Math.round(turn / 22.5) % 16];
 }
 
 /** The next pass someone standing there can actually see, or null if none in the window. */
