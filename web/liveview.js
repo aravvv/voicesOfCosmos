@@ -32,19 +32,31 @@ function metered() {
   return /(^|-)2g$|(^|-)3g$/.test(connection.effectiveType || '');
 }
 
-export function liveSlot() {
+export function liveSlot(reading = null) {
   const root = el('figure', 'live');
 
   const head = el('p', 'live-head');
   head.append(el('span', 'live-dot'), document.createTextNode('Live from the station'));
   head.hidden = true;
 
-  // Said before the picture, not under it.
-  const night = el(
-    'p',
-    'live-night',
-    'A camera on the outside of the station, streaming from NASA. It goes dark whenever the station is over the night side, about half of every ninety minutes: that is what a camera up there sees, not a fault.'
-  );
+  // Said before the picture, not under it, and tied to the light the card
+  // already knows: a sentence that claimed the dark was the night side while
+  // the card said the ground below was in daylight would be inventing a cause.
+  const night = el('p', 'live-night');
+  const paintNight = (state) => {
+    const light = state && state.visibility;
+    if (light === 'eclipsed' || light === 'shadow') {
+      night.textContent =
+        'A camera on the outside of the station, streaming from NASA. The station is in the Earth\u2019s shadow right now, so the view can be dark until it comes back into sunlight: that is what a camera up there sees, not a fault.';
+    } else if (light === 'daylight' || light === 'sunlit') {
+      night.textContent =
+        'A camera on the outside of the station, streaming from NASA. The station is in sunlight right now, so a dark frame means NASA\u2019s camera is not running, not that the page is broken.';
+    } else {
+      night.textContent =
+        'A camera on the outside of the station, streaming from NASA. It can be dark: sometimes because the station is over the night side, sometimes because NASA\u2019s cameras are not running. A dark frame is not a fault in the page.';
+    }
+  };
+  paintNight(reading);
 
   const slot = el('div', 'live-slot');
   const poster = el('button', 'live-poster');
@@ -111,6 +123,8 @@ export function liveSlot() {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = window.matchMedia('(min-width: 720px)').matches;
   if (wide && !metered() && !calm) load();
+
+  window.addEventListener('voices:reading', (event) => paintNight(event.detail));
 
   return { element: root, load };
 }

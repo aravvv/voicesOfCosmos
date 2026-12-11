@@ -729,7 +729,10 @@ function cardTools(state, update, map, { saved = false } = {}) {
   // The watch button acts on the map, so it sits with the map. The two that
   // hand the moment to someone else stay at the foot of the card, quieter.
   const wrap = el('div', 'track watch-track');
-  const button = el('button', 'track-btn primary', 'Watch it live for a minute');
+  // Not the cameras: this one carries the dot forward along its own track and
+  // draws the line it walked. The name says that, so the two controls are not
+  // two ways of saying the same thing.
+  const button = el('button', 'track-btn primary', 'Follow the station for a minute');
   button.type = 'button';
   const watchStatus = el('p', 'track-status');
   watchStatus.hidden = true;
@@ -831,7 +834,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
     clearInterval(timer);
     timer = null;
     holdGlide(false);
-    button.textContent = reason === 'done' ? 'Watch another minute' : 'Watch it live for a minute';
+    button.textContent = reason === 'done' ? 'Follow another minute' : 'Follow the station for a minute';
     button.classList.remove('on');
     if (reason === 'done') {
       watchStatus.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it drew is on the map.`;
@@ -870,7 +873,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
     last = state.iss;
     watchStatus.hidden = false;
     watchStatus.textContent = `${WATCH_SECONDS}s left · 0 km so far`;
-    button.textContent = 'Stop watching';
+    button.textContent = 'Stop following';
     button.classList.add('on');
     holdGlide(true);
     zoomMap(map, state.iss.latitude, state.iss.longitude, 90);
@@ -1047,7 +1050,7 @@ function showMoment(state, { saved = false } = {}) {
   mapFoot.after(tools.watch);
   // The cameras come after the map and before the still photograph: where the
   // station is, what it is seeing now, what it saw on the day it was taken.
-  tools.watch.after(liveSlot().element);
+  tools.watch.after(liveSlot(state.iss).element);
   card.append(tools.foot);
   keepTodaysPage(state.iss, state.solar);
   const diary = diaryStrip(state.iss, state.solar);
