@@ -32,6 +32,7 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/orbit.js` | one whole lap worked out from the reading: ground track, daylight, chapters for the music |
 | `web/passes.js` | the next visible pass: SGP4 on the last published element set, plus the shadow test |
 | `web/passcard.js` | the "When can I see it?" block: city, location, and the honest basis notes |
+| `web/passposter.js` | the next pass as a picture to keep or send: the city, the window, the height, the way to face, and the age of the orbit it came from |
 | `web/keepsake.js` | the diary that accumulates: one page a day, kept in the browser only |
 | `web/orbitview.js` | the picture that runs with the whole-orbit piece: the lap, the dot moved by the sound, and a mark at every change |
 | `web/rules.js` | the rulebook: every rule that turns a reading into music, with its input, mapping, result and honesty label |
@@ -42,6 +43,7 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/test/cosmos.test.mjs` | tests for `cosmos.js`, run with node |
 | `web/test/orbit.test.mjs`, `web/test/passes.test.mjs`, `web/test/keepsake.test.mjs` | tests for the orbit, the pass finder and the kept diary |
 | `web/test/rules.test.mjs`, `web/test/cities.test.mjs` | tests for the rulebook and the nearest-city line |
+| `web/test/passposter.test.mjs` | tests that the pass picture keeps saying it is a prediction, and names the city |
 
 The map shades the half of the planet that is in the dark, worked out in the page from the time of the reading: the Sun's declination and the equation of time give the point where the Sun is overhead, and the shadow is everything more than a quarter turn from it. The same arithmetic says how high the Sun is over the station, in a line under the map.
 

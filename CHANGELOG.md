@@ -5,6 +5,10 @@ someone who visited the day before.
 
 ## 2026-12-11 (early)
 
+## 2026-12-11 (morning)
+
+- The next pass can be kept as a picture. "Save this pass as a picture" draws a 1200 by 630 card: the city it is for in the largest type on the image, the day and the window, how high it gets and at what minute, which way to face, and the city marked on its own corner of the world. The line underneath says it is a prediction and how old the orbit behind it is, because a picture outlives the page it came from and will still be passed around when the pass is long gone. The city is on the image for the same reason: a pass is only visible from somewhere.
+
 - The backup feeds are treated as backups. An element set is held for ten minutes from the station's own feed and two hours from Celestrak, which is as often as Celestrak publishes one; two callers at once share one request; and a source that answers with an error or an empty body is left alone for half an hour instead of being asked again on every refresh. A set that will not propagate now sends the chain on to the next source rather than ending it.
 
 - The dot sits on the real ground now, when NASA has a picture of it: a daily true-colour image of the whole world, placed where those latitudes belong on the map, with the drawn coastlines kept as a faint outline. One line says which day the picture is from, because it is never live, and if no image loads the map stays the clean drawing it was.

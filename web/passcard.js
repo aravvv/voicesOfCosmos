@@ -8,6 +8,7 @@
 // current.
 
 import { parseTle, findPassesCached, ageHours, TLE_URL } from './passes.js';
+import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
 const SEARCH_DAYS = 10;
@@ -115,6 +116,10 @@ export function mountPasses(root) {
   const where = el('p', 'passes-where');
   const change = el('button', 'link-btn', 'Change city');
   change.type = 'button';
+  // A pass is only visible from somewhere, so the picture says where.
+  const picture = el('button', 'link-btn', 'Save this pass as a picture');
+  picture.type = 'button';
+  picture.hidden = true;
   const form = el('form', 'city-form');
   form.hidden = true;
   const input = el('input', 'city-input');
@@ -133,7 +138,9 @@ export function mountPasses(root) {
   const basisBody = el('div', 'passes-basis-body');
   basis.append(basisBody);
 
-  root.append(heading, when, where, change, form, basis);
+  const actions = el('p', 'note-actions');
+  actions.append(picture);
+  root.append(heading, when, where, change, actions, form, basis);
   where.append(document.createTextNode(`Over ${city.name}. `), change);
 
   const setBusy = (busy) => {
@@ -142,10 +149,14 @@ export function mountPasses(root) {
     change.disabled = busy;
   };
 
+  let current = null;
+
   const render = (result) => {
     const { tle, passes, visible } = result;
     const next = visible[0] ?? null;
     const hours = ageHours(tle);
+    current = next ? { city: result.city, pass: next, hours } : null;
+    picture.hidden = !current;
 
     if (!next) {
       when.textContent = `No visible pass over ${result.city.name} in the next ${SEARCH_DAYS} days.`;
@@ -207,6 +218,42 @@ export function mountPasses(root) {
       setBusy(false);
     }
   };
+
+  picture.addEventListener('click', async () => {
+    if (!current) return;
+    picture.disabled = true;
+    const label = picture.textContent;
+    picture.textContent = 'Drawing...';
+    try {
+      const blob = await passPosterBlob({
+        city: current.city,
+        pass: current.pass,
+        elementAgeHours: current.hours,
+      });
+      const url = URL.createObjectURL(blob);
+      const link = el('a');
+      link.href = url;
+      // The pass date as the reader's own calendar shows it, not the UTC one.
+      const day = current.pass.start;
+      const stamp = [
+        day.getFullYear(),
+        String(day.getMonth() + 1).padStart(2, '0'),
+        String(day.getDate()).padStart(2, '0'),
+      ].join('-');
+      link.download = `pass-over-${current.city.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${stamp}.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      picture.textContent = 'Saved';
+    } catch (error) {
+      picture.textContent = 'Could not draw it';
+      console.error(error);
+    } finally {
+      picture.disabled = false;
+      setTimeout(() => {
+        picture.textContent = label;
+      }, 4000);
+    }
+  });
 
   change.addEventListener('click', () => {
     form.hidden = !form.hidden;
