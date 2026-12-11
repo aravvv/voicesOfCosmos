@@ -28,6 +28,7 @@ import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, rese
 import { mountPasses } from './passcard.js';
 import { stationPhoto, photoImage } from './windowview.js';
 import { expandable } from './expand.js';
+import { mountSky } from './sky.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -36,6 +37,8 @@ const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 // NASA's shared demo key: not a secret, rate limited, and the page copes
 // with it being busy.
 const NASA_KEY = 'DEMO_KEY';
+
+mountSky();
 
 const ask = document.querySelector('#ask');
 

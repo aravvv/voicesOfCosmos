@@ -34,19 +34,11 @@
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; }
-
-body {
+html, body {
   margin: 0;
-  /* The sky is one thing, painted across the whole window rather than over the
-     top screenful of the page: with a scrolling background the lower half of a
-     long page fell outside it, and the edge showed as a band across the card. */
-  background:
-    radial-gradient(1200px 700px at 15% -10%, #232a4d 0%, transparent 60%),
-    radial-gradient(900px 600px at 90% 0%, #3a2340 0%, transparent 55%),
-    linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
-  background-attachment: fixed;
-  background-color: var(--night);
+  /* The sky itself is the fixed layer below (.sky). The body keeps the same
+     colour as its darkest part, so nothing flashes before the layer paints. */
+  background-color: #05060d;
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--t-4);
@@ -54,24 +46,76 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body::before {
-  /* a quiet field of stars */
-  content: "";
+/* --- the sky ---------------------------------------------------------------
+   Pinned to the window, so it can never end partway down a long page: a
+   background on the body stopped one viewport down, because the body box is
+   one viewport tall, and the rest of the page fell back to flat night as a hard
+   seam across the full width.
+
+   Darkest where the reading is, brighter at the edges, which is both what space
+   looks like from inside a lit room and what keeps the text legible: the page's
+   words sit over the darkest part of it. */
+.sky {
   position: fixed;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,0.55) 50%, transparent 51%),
-    radial-gradient(1px 1px at 78% 14%, rgba(255,255,255,0.45) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 34% 68%, rgba(255,255,255,0.35) 50%, transparent 51%),
-    radial-gradient(1px 1px at 64% 82%, rgba(255,255,255,0.4) 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 56%, rgba(255,255,255,0.3) 50%, transparent 51%),
-    radial-gradient(1px 1px at 22% 88%, rgba(255,255,255,0.35) 50%, transparent 51%);
+  overflow: hidden;
+  background: radial-gradient(92% 80% at 50% 42%, #05060d 0%, #070a15 42%, #0b1020 72%, #141b31 100%);
+}
+
+/* The Sun, where it is actually overhead on the ground below the station. */
+.sky-sun {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 176, 102, 0.1), rgba(255, 140, 80, 0.045) 45%, transparent 72%);
+  opacity: 0;
+  transition: left 4s var(--ease), top 4s var(--ease), opacity 2s var(--ease);
+}
+
+.sky-sun-placed { opacity: 1; }
+
+/* Three distances of stars. Each is one painted layer moved by a transform, so
+   the drift costs no repainting. */
+.sky-layer {
+  position: absolute;
+  inset: -12%;
+  background-repeat: no-repeat;
+  will-change: transform;
   opacity: 0.9;
+  /* The stars fade out behind the column the words sit in: the sky is there to
+     be looked at, and a bright star behind a line of text is not. */
+  -webkit-mask-image: radial-gradient(64% 58% at 50% 40%, transparent 0%, rgba(0, 0, 0, 0.35) 42%, #000 78%);
+  mask-image: radial-gradient(64% 58% at 50% 40%, transparent 0%, rgba(0, 0, 0, 0.35) 42%, #000 78%);
+}
+
+.sky-moving .sky-layer {
+  animation: sky-drift calc(var(--drift, 1500s) * var(--depth, 0.5)) ease-in-out infinite alternate;
+}
+
+.sky-near { opacity: 1; }
+.sky-far { opacity: 0.8; }
+
+@keyframes sky-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to {
+    transform: translate3d(calc(var(--depth) * -2.8%), calc(var(--depth) * -2%), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-moving .sky-layer { animation: none; }
+  .sky-sun { transition: none; }
 }
 
 .stage {
   position: relative;
+  z-index: 1;
   width: min(660px, calc(100% - 3rem));
   margin: 0 auto;
   padding: clamp(2.5rem, 8vh, 5rem) 0 3rem;

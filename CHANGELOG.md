@@ -3,6 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-11 (night)
+
+- The page has a sky now, instead of a gradient: three fields of stars at different distances, the far ones small and faint and slow, the near ones larger, brighter and quicker, so there is something in front of something. Nothing twinkles. The drift follows the station's own speed, so a faster station is a faster sky, and a warm glow sits where the Sun is actually overhead on the ground below, from the same reading the card shows. It is painted on a layer pinned to the window, which also ends the seam that used to cut across the page a screenful down. The stars fade out behind the column the words sit in, and every line of text was measured against the actual pixels behind it: the worst case is 4.95 to 1, most are between 6.5 and 17 to 1.
+
 ## 2026-12-11 (evening)
 
 - The map and the photograph stopped competing for the width of the card. They sit one under the other, each at the full width of the card, in the order they answer a question: the map says where the station is, the photograph says what it saw. The map is twice the size it was; the photograph is 4:3 on a phone and 16:9 on a laptop. The caption, the credit and the note that it is not live all sit directly under the picture now, instead of in a narrow column beside a small map, which is what left the empty space.
