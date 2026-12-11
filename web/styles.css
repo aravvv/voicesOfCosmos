@@ -13,6 +13,23 @@
   --line: rgba(244, 239, 230, 0.12);
   --radius: 999px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* One type scale, seven steps, from a label to the headline. Nothing on the
+     page uses a size that is not one of these. */
+  --t-1: 0.7rem;      /* labels, capitals, the small caps of a section */
+  --t-2: 0.8rem;      /* captions, notes, the footer */
+  --t-3: 0.9rem;      /* secondary prose */
+  --t-4: 1rem;        /* the page's body text */
+  --t-5: 1.08rem;     /* numbers, in mono, a shade above the prose */
+  --t-6: clamp(1.45rem, 4.6vw, 1.75rem);   /* the name of the place */
+  --t-7: clamp(1.95rem, 5.6vw, 2.65rem);    /* the headline, and nothing else */
+  /* One vertical rhythm, so sections breathe the same way. */
+  --s-1: 0.35rem;
+  --s-2: 0.6rem;
+  --s-3: 0.9rem;
+  --s-4: 1.35rem;
+  --s-5: 1.9rem;
+  --s-6: 2.6rem;
+
 }
 
 * { box-sizing: border-box; }
@@ -27,8 +44,8 @@ body {
     linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: var(--t-4);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -56,28 +73,40 @@ body::before {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.5rem;
+  /* No gap: the blocks group themselves, so the eye can tell a heading from a
+     section break instead of reading every space as the same space. */
+  gap: 0;
 }
+
+/* The masthead belongs to the headline; the headline to its lede. */
+.stage > .masthead { margin-bottom: var(--s-5); }
+.stage > .headline { margin-bottom: var(--s-3); }
+.stage > .lede { margin-bottom: var(--s-5); }
+.stage > .ask { margin-top: var(--s-1); margin-bottom: var(--s-4); }
+.stage > .story { width: 100%; margin-bottom: var(--s-6); }
+.stage > .foot { margin-top: var(--s-6); }
 
 .masthead {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.8rem;
+  font-size: var(--t-2);
   letter-spacing: 0.16em;
   text-transform: lowercase;
   color: var(--ink-soft);
 }
 
-.star { color: var(--glow); font-size: 0.9rem; }
+.star { color: var(--glow); font-size: var(--t-3); }
 
 .headline {
   margin: 0;
-  font-size: clamp(1.9rem, 5.2vw, 3rem);
-  line-height: 1.15;
+  font-size: var(--t-7);
+  line-height: 1.1;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  max-width: 20ch;
+  letter-spacing: -0.025em;
+  max-width: 22ch;
+  /* Two sentences on three even lines, rather than one short word alone. */
+  text-wrap: balance;
 }
 
 .headline .soft {
@@ -88,7 +117,9 @@ body::before {
 
 .lede {
   margin: 0;
-  max-width: 46ch;
+  max-width: 40ch;
+  font-size: var(--t-3);
+  line-height: 1.6;
   color: var(--ink-soft);
 }
 
@@ -103,7 +134,7 @@ body::before {
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
   font: inherit;
-  font-size: 1.02rem;
+  font-size: var(--t-4);
   text-align: left;
   cursor: pointer;
   transition: transform 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
@@ -141,7 +172,7 @@ body::before {
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   max-width: 52ch;
 }
 
@@ -175,16 +206,16 @@ body::before {
 }
 
 .kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.74rem;
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-1);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .big {
-  margin: 0 0 1.1rem;
-  font-size: clamp(1.5rem, 4.6vw, 2.1rem);
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-6);
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -220,7 +251,7 @@ body::before {
 
 .map-sun-words {
   display: none;
-  font-size: 7.4px;
+  font-size: var(--t-1);
   fill: rgba(226, 236, 255, 0.95);
   paint-order: stroke;
   stroke: rgba(6, 8, 16, 0.9);
@@ -258,7 +289,7 @@ body::before {
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--t-3);
   cursor: pointer;
   transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
 }
@@ -270,19 +301,19 @@ body::before {
 .track-status {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   font-variant-numeric: tabular-nums;
 }
 
 .sun-line {
   margin: -0.85rem 0 1.1rem;
-  font-size: 0.78rem;
+  font-size: var(--t-2);
   color: var(--ink-soft);
 }
 
 .stamp {
-  margin: 0 0 1.1rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-2);
   color: var(--ink-soft);
 }
 
@@ -303,7 +334,7 @@ body::before {
 
 .saved-kicker {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--glow);
@@ -311,7 +342,7 @@ body::before {
 
 .saved-line {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--t-3);
   color: var(--ink-soft);
 }
 
@@ -326,21 +357,21 @@ body::before {
   background: rgba(255, 158, 94, 0.06);
   border-radius: 0 10px 10px 0;
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: var(--t-2);
 }
 
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: 0.9rem;
-  margin: 0 0 1rem;
+  gap: var(--s-3) var(--s-4);
+  margin: 0 0 var(--s-4);
   padding: 0;
 }
 
 .fact { margin: 0; }
 
 .fact dt {
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -348,14 +379,14 @@ body::before {
 
 .fact dd {
   margin: 0.2rem 0 0;
-  font-size: 1rem;
+  font-size: var(--t-5);
   font-variant-numeric: tabular-nums;
 }
 
 .note {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 0.86rem;
+  font-size: var(--t-3);
 }
 
 .say-loading::after {
@@ -383,8 +414,8 @@ body::before {
 }
 
 .sub {
-  margin: 0 0 0.25rem;
-  font-size: 0.95rem;
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-3);
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -419,7 +450,7 @@ body::before {
   background: transparent;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--t-3);
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: background 0.25s var(--ease), color 0.25s var(--ease);
@@ -453,7 +484,7 @@ body::before {
 
 .player-line {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--t-3);
   line-height: 1.65;
   color: var(--ink);
 }
@@ -469,7 +500,7 @@ body::before {
 .actions-kicker {
   grid-column: 1 / -1;
   margin: 0.4rem 0 0;
-  font-size: 0.74rem;
+  font-size: var(--t-1);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -485,7 +516,7 @@ body::before {
   background: rgba(255, 255, 255, 0.03);
   color: var(--ink);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--t-4);
   text-align: left;
   cursor: pointer;
   transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease);
@@ -496,7 +527,7 @@ body::before {
 
 .act-icon {
   color: var(--glow);
-  font-size: 1.05rem;
+  font-size: var(--t-5);
   line-height: 1;
 }
 
@@ -504,7 +535,7 @@ body::before {
   grid-column: 1 / -1;
   margin: 0.2rem 0 0;
   color: var(--ink-soft);
-  font-size: 0.86rem;
+  font-size: var(--t-3);
 }
 
 .act.playing {
@@ -547,7 +578,7 @@ body::before {
   background: none;
   color: var(--glow);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--t-3);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -564,7 +595,7 @@ body::before {
 
 .how-summary {
   cursor: pointer;
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   color: var(--ink-soft);
   letter-spacing: 0.02em;
 }
@@ -582,20 +613,20 @@ body::before {
 .how-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.9rem; }
 
 .how-row dt {
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .how-row dd {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   color: var(--ink-soft);
 }
 
 .how-note {
   margin: 0.8rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--t-2);
   color: var(--ink-soft);
 }
 
@@ -642,7 +673,7 @@ body::before {
 
 .diary-date {
   margin: 0 0 0.15rem;
-  font-size: 0.7rem;
+  font-size: var(--t-1);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #8a7f70;
@@ -651,7 +682,7 @@ body::before {
 .diary-title {
   margin: 0 0 0.5rem;
   font-family: var(--font-hand);
-  font-size: clamp(1.5rem, 4.6vw, 1.75rem);
+  font-size: var(--t-6);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0;
@@ -661,7 +692,7 @@ body::before {
 .diary-body {
   margin: 0 0 1rem;
   font-family: var(--font-hand);
-  font-size: clamp(1.15rem, 3.9vw, 1.22rem);
+  font-size: var(--t-5);
   line-height: 1.75rem;
   color: #232a38;
   /* the ruled lines, one under every line of writing */
@@ -679,7 +710,7 @@ body::before {
   padding-top: 0.85rem;
   border-top: 1px solid rgba(0, 0, 0, 0.09);
   color: #8a7f70;
-  font-size: 0.72rem;
+  font-size: var(--t-1);
 }
 
 @media (max-width: 520px) {
@@ -702,7 +733,7 @@ body::before {
 
 .facts-title {
   margin: 0 0 0.9rem;
-  font-size: 0.74rem;
+  font-size: var(--t-1);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 500;
@@ -713,10 +744,10 @@ body::before {
 
 .facts-row { display: flex; flex-direction: column; gap: 0.25rem; }
 
-.facts-text { margin: 0; font-size: 0.95rem; color: var(--ink); }
+.facts-text { margin: 0; font-size: var(--t-4); color: var(--ink); }
 
 .facts-source {
-  font-size: 0.7rem;
+  font-size: var(--t-1);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--glow);
@@ -727,7 +758,7 @@ body::before {
   margin: 1.1rem 0 0;
   padding-top: 0.85rem;
   border-top: 1px solid var(--line);
-  font-size: 0.76rem;
+  font-size: var(--t-1);
   color: var(--ink-soft);
 }
 
@@ -741,7 +772,7 @@ body::before {
 }
 
 .passes-title {
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(160, 178, 214, 0.7);
@@ -751,7 +782,7 @@ body::before {
 
 .passes-when {
   font-family: var(--font-ui);
-  font-size: clamp(1.05rem, 3.9vw, 1.3rem);
+  font-size: var(--t-5);
   font-weight: 500;
   line-height: 1.45;
   margin: 0 0 0.35rem;
@@ -769,7 +800,7 @@ body::before {
 
 .passes-where {
   margin: 0 0 0.5rem;
-  font-size: 0.86rem;
+  font-size: var(--t-3);
   color: rgba(150, 168, 200, 0.8);
 }
 
@@ -793,7 +824,7 @@ body::before {
   color: #eef2fb;
   padding: 0.5rem 0.9rem;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--t-3);
 }
 
 .city-input:focus {
@@ -811,7 +842,7 @@ body::before {
 
 .passes-note {
   margin: 0 0 0.6rem;
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   line-height: 1.6;
   color: rgba(150, 168, 200, 0.82);
 }
@@ -820,20 +851,20 @@ body::before {
   display: block;
   margin-top: 0.45rem;
   color: rgba(168, 188, 220, 0.85);
-  font-size: 0.84rem;
+  font-size: var(--t-2);
   line-height: 1.55;
 }
 
 .provenance {
   margin: -0.4rem 0 0.8rem;
-  font-size: 0.76rem;
+  font-size: var(--t-1);
   line-height: 1.55;
   color: rgba(255, 214, 138, 0.82);
 }
 
 .near-line {
-  margin: -0.35rem 0 0.75rem;
-  font-size: 0.92rem;
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-3);
   line-height: 1.5;
   color: rgba(226, 232, 245, 0.82);
 }
@@ -852,14 +883,14 @@ body::before {
 
 .ground-line {
   margin: -0.4rem 0 0.8rem;
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   line-height: 1.5;
   color: rgba(146, 166, 200, 0.72);
 }
 
 .map-legend {
   margin: -0.3rem 0 0.9rem;
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: rgba(146, 166, 200, 0.7);
@@ -894,7 +925,7 @@ body::before {
 
 .waiting-note {
   margin: 0.6rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--t-2);
   line-height: 1.6;
   color: rgba(150, 168, 200, 0.78);
 }
@@ -912,7 +943,7 @@ body::before {
 
 .rules-lede {
   margin: 0.5rem 0 0.9rem;
-  font-size: 0.8rem;
+  font-size: var(--t-2);
   line-height: 1.6;
   color: rgba(150, 168, 200, 0.82);
 }
@@ -931,14 +962,14 @@ body::before {
 }
 
 .rule-name {
-  font-size: 0.9rem;
+  font-size: var(--t-3);
   color: var(--ink);
 }
 
 .rule-basis {
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: var(--t-1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -966,7 +997,7 @@ body::before {
 }
 
 .rule-row dt {
-  font-size: 0.7rem;
+  font-size: var(--t-1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(146, 166, 200, 0.7);
@@ -975,7 +1006,7 @@ body::before {
 
 .rule-row dd {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   line-height: 1.6;
   color: rgba(226, 232, 245, 0.88);
 }
@@ -1052,7 +1083,7 @@ body::before {
 .orbit-why.hidden { opacity: 0; }
 
 .orbit-why-text {
-  font-size: 6.2px;
+  font-size: var(--t-1);
   fill: #ffe6b8;
   paint-order: stroke;
   stroke: rgba(6, 8, 16, 0.92);
@@ -1062,7 +1093,7 @@ body::before {
 
 .orbit-caption {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--t-2);
   line-height: 1.5;
   color: rgba(255, 214, 138, 0.92);
 }
@@ -1070,7 +1101,7 @@ body::before {
 .orbit-key,
 .orbit-honest {
   margin: 0;
-  font-size: 0.73rem;
+  font-size: var(--t-1);
   line-height: 1.5;
   color: rgba(146, 166, 200, 0.78);
 }
@@ -1080,7 +1111,7 @@ body::before {
 /* The kept diary: a shelf of pages, scrollable, clearly local to this browser. */
 .diary-kept {
   margin: 0.9rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--t-2);
   line-height: 1.55;
   color: rgba(150, 168, 200, 0.78);
 }
@@ -1110,14 +1141,14 @@ body::before {
 
 .kept-title {
   font-family: var(--font-hand);
-  font-size: 1.05rem;
+  font-size: var(--t-5);
   font-weight: 400;
   margin: 0.1rem 0 0.35rem;
   color: #eef2fb;
 }
 
 .kept-page .diary-body {
-  font-size: 1rem;
+  font-size: var(--t-4);
   line-height: 1.6;
   background: none;
   padding: 0;
@@ -1140,7 +1171,7 @@ body::before {
 .facts-teaser {
   display: block;
   margin-top: 0.35rem;
-  font-size: 0.8rem;
+  font-size: var(--t-2);
   letter-spacing: 0.02em;
   text-transform: none;
   color: rgba(150, 168, 200, 0.75);
@@ -1210,7 +1241,7 @@ body::before {
 
 .lap-key {
   display: block;
-  font-size: 0.74rem;
+  font-size: var(--t-1);
   line-height: 1.5;
   color: rgba(146, 166, 200, 0.75);
   margin-bottom: 0.5rem;
@@ -1303,7 +1334,7 @@ body::before {
 
 .sun-split {
   margin: -0.3rem 0 0.9rem;
-  font-size: 0.8rem;
+  font-size: var(--t-2);
   line-height: 1.55;
   color: rgba(255, 214, 138, 0.85);
 }
@@ -1376,7 +1407,7 @@ body::before {
   justify-content: space-between;
   gap: 0.2rem 1rem;
   margin: 0.55rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--t-2);
   line-height: 1.5;
   color: rgba(150, 168, 200, 0.85);
 }
@@ -1410,7 +1441,7 @@ body::before {
 
 .diary-line-date {
   margin: 0 0 0.2rem;
-  font-size: 0.62rem;
+  font-size: var(--t-1);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(60, 60, 74, 0.7);
@@ -1419,7 +1450,7 @@ body::before {
 .diary-line-text {
   margin: 0;
   font-family: var(--font-hand);
-  font-size: clamp(1rem, 3.6vw, 1.08rem);
+  font-size: var(--t-4);
   line-height: 1.5rem;
   background-image: repeating-linear-gradient(
     180deg,
@@ -1432,7 +1463,7 @@ body::before {
 
 .diary-line-hint {
   margin: 0.35rem 0 0;
-  font-size: 0.66rem;
+  font-size: var(--t-1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(60, 60, 74, 0.45);
@@ -1499,14 +1530,14 @@ body::before {
 
 .photo-words {
   margin: 0 0 0.3rem;
-  font-size: 0.82rem;
+  font-size: var(--t-2);
   line-height: 1.45;
   color: rgba(226, 232, 245, 0.86);
 }
 
 .photo-taken {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--t-1);
   color: rgba(150, 168, 200, 0.82);
 }
 
@@ -1516,7 +1547,7 @@ body::before {
 
 .photo-note {
   margin: 0.45rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--t-1);
   line-height: 1.45;
   color: rgba(150, 168, 200, 0.7);
 }
@@ -1527,7 +1558,7 @@ body::before {
   align-items: baseline;
   gap: 0.9rem;
   margin: 0.4rem 0 0;
-  font-size: 0.76rem;
+  font-size: var(--t-1);
 }
 
 .photo-source {

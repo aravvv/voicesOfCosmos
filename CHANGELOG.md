@@ -7,6 +7,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (morning)
 
+- The page has one type scale now: seven sizes, from a label to the headline, and nothing on it uses a size that is not one of those. Before this there were seventeen, most of them a hundredth of a rem apart, which is why the page read as a dashboard rather than as a page. The spacing follows one rhythm as well, and the blocks group themselves: the masthead sits with the headline, the headline with its lede, and the breaks between sections are the only large gaps on the page.
+
 - The card now carries a photograph the crew actually took from the station, beside the map: the picture, NASA's own caption, the day it was taken, and who took it. Another one is one tap away. It is not a live picture and it says so - the newest photograph NASA lists can be months old - and the caption keeps the crew's words rather than replacing them with mine. The search runs against NASA's image library, which also holds crew portraits, insignia and launch shots; those are filtered out before anything reaches the page, so only views of Earth from orbit get through.
 
 - The next pass can be kept as a picture. "Save this pass as a picture" draws a 1200 by 630 card: the city it is for in the largest type on the image, the day and the window, how high it gets and at what minute, which way to face, and the city marked on its own corner of the world. The line underneath says it is a prediction and how old the orbit behind it is, because a picture outlives the page it came from and will still be passed around when the pass is long gone. The city is on the image for the same reason: a pass is only visible from somewhere.
