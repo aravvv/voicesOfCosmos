@@ -23,6 +23,11 @@
 <body>
 <main class="stage">
 
+  <!-- On a wide screen these four are the left column and the reading is the
+       right one. On a phone the wrapper disappears entirely (display: contents),
+       so the page is exactly what it was. -->
+  <div class="stage-words">
+
   <header class="masthead">
     <span class="star" aria-hidden="true">✦</span>
     <span class="wordmark">voices of cosmos</span>
@@ -44,6 +49,8 @@
     <span class="pulse" aria-hidden="true"></span>
     <span class="ask-label">Where is the International Space Station right now?</span>
   </button>
+
+  </div>
 
   <section id="story" class="story" aria-live="polite"></section>
 

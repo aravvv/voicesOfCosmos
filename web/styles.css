@@ -128,10 +128,14 @@ html, body {
 }
 
 /* The masthead belongs to the headline; the headline to its lede. */
-.stage > .masthead { margin-bottom: var(--s-5); }
-.stage > .headline { margin-bottom: var(--s-3); }
-.stage > .lede { margin-bottom: var(--s-5); }
-.stage > .ask { margin-top: var(--s-1); margin-bottom: var(--s-4); }
+.stage > .masthead, .stage-words > .masthead { margin-bottom: var(--s-5); }
+.stage > .headline, .stage-words > .headline { margin-bottom: var(--s-3); }
+.stage > .lede, .stage-words > .lede { margin-bottom: var(--s-5); }
+.stage > .ask, .stage-words > .ask { margin-top: var(--s-1); margin-bottom: var(--s-4); }
+
+/* On a phone the wrapper is not there at all: its children lay out in the
+   stage exactly as they did before it existed. */
+.stage-words { display: contents; }
 .stage > .story { width: 100%; margin-bottom: var(--s-6); }
 .stage > .foot { margin-top: var(--s-6); }
 
@@ -1886,3 +1890,45 @@ img.sheet-thing {
 }
 
 .live-link { color: var(--ink); text-decoration-color: rgba(244, 239, 230, 0.3); text-underline-offset: 3px; }
+
+/* --- the wide screen -------------------------------------------------------
+   On a laptop the page was a 660 pixel column with two empty margins. The
+   width it already has holds two columns: what the page says on the left, what
+   the station is doing on the right, both starting at the top. Nothing is
+   added to fill it; the wrapper the words already sit in is the left column. */
+@media (min-width: 1080px) {
+  .stage {
+    width: min(1240px, calc(100% - 6rem));
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .stage-words {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    /* The words hold still while the reading moves past them, so the headline
+       and the place stay in view together instead of scrolling apart. */
+    position: sticky;
+    top: clamp(1.5rem, 6vh, 4rem);
+    align-self: start;
+  }
+
+  .stage-words > .headline { max-width: 16ch; }
+  .stage-words > .lede { max-width: 42ch; }
+
+  .stage > .story {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .stage > .passes,
+  .stage > .foot {
+    grid-column: 1 / -1;
+  }
+
+  .stage > .passes { margin-top: var(--s-6); }
+}
