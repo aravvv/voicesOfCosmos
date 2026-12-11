@@ -1958,3 +1958,107 @@ img.sheet-thing {
 .diary-block .diary-line-text {
   font-size: var(--t-5);
 }
+
+/* --- the photographs, as a library --------------------------------------- */
+.library-slot { width: 100%; }
+
+.library { margin: var(--s-6) 0 0; }
+
+.library-head {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-5);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.library-note {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-2);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.library-main { margin: 0; }
+
+.library-frame {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(126, 148, 196, 0.18);
+  background: rgba(16, 26, 51, 0.6);
+}
+
+.library-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+.library-meta { margin: var(--s-2) 0 0; }
+
+.library-title {
+  margin: 0 0 0.35rem;
+  font-size: var(--t-5);
+  color: var(--ink);
+}
+
+.library-caption {
+  margin: 0 0 0.4rem;
+  font-size: var(--t-4);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.library-taken {
+  margin: 0;
+  font-size: var(--t-3);
+  color: var(--ink-soft);
+}
+
+.library-credit { color: var(--ink); }
+.library-source { color: var(--ink); text-decoration-color: rgba(244, 239, 230, 0.3); text-underline-offset: 3px; }
+
+.library-strip {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: var(--s-3);
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.library-strip::-webkit-scrollbar { display: none; }
+
+.library-thumb {
+  flex: 0 0 5.2rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.library-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* The current frame is marked by its edge and its weight, not by hover. */
+.library-thumb.is-current {
+  opacity: 1;
+  border-color: rgba(255, 207, 138, 0.6);
+}
+
+.library-thumb:hover { opacity: 0.92; transform: translateY(-1px); }
+.library-thumb:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  .library-thumb { flex-basis: 7rem; }
+}

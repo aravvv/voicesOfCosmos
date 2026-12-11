@@ -30,6 +30,7 @@ import { stationPhoto, photoImage } from './windowview.js';
 import { expandable } from './expand.js';
 import { mountSky } from './sky.js';
 import { liveSlot } from './liveview.js';
+import { photoLibrary } from './photolibrary.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -50,6 +51,7 @@ const REFRESH_MS = 45000;
 const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
 const aside = document.querySelector('#aside');
+const library = document.querySelector('#library');
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -153,7 +155,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // The camera is the card's headline visual now; the photograph is the extra
   // at the foot of it, where it explains what the station saw on the day the
   // picture was taken rather than competing with what it is seeing now.
-  card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, stationPhoto().element, feedNote);
+  card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
@@ -1071,6 +1073,9 @@ function showMoment(state, { saved = false } = {}) {
   } else {
     story.replaceChildren(card, factsPane(state));
   }
+  // The photographs are their own block, under everything: a library, not a
+  // picture competing with the live view inside the card.
+  library.replaceChildren(photoLibrary());
   if (saved) {
     clearInterval(refreshTimer);
     askLabel.textContent = 'Ask for right now';

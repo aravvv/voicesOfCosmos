@@ -1,0 +1,94 @@
+// The crew's photographs, as a library rather than one picture in a card.
+//
+// Five frames from the same NASA set, newest first. The one you pick is shown
+// large with its own words, the day it was taken and NASA's credit at a size
+// you can read; the strip under it is the rest of the set. Nothing here is
+// live and nothing pretends to be: these are photographs the crew took, and
+// the note says so once, in the page's own voice.
+
+import { PHOTOS, dateWords, newestWords } from './stationphotos.js';
+import { expandable } from './expand.js';
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+export function photoLibrary() {
+  const root = el('section', 'library');
+
+  const head = el('h2', 'library-head', 'Some artworks I (ISS) have clicked.');
+  const note = el(
+    'p',
+    'library-note',
+    `Five photographs the crew took through the station's windows, newest first. The newest was taken on ${newestWords()}. They are not live views.`
+  );
+
+  const main = el('figure', 'library-main');
+  const frame = el('div', 'library-frame');
+  const image = el('img', 'library-image');
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  frame.append(image);
+  expandable(image, 'the photograph');
+
+  const meta = el('figcaption', 'library-meta');
+  const title = el('p', 'library-title');
+  const caption = el('p', 'library-caption');
+  const taken = el('p', 'library-taken');
+  const source = el('a', 'library-source', 'at NASA');
+  source.target = '_blank';
+  source.rel = 'noreferrer';
+  taken.append(source);
+  meta.append(title, caption, taken);
+  main.append(frame, meta);
+
+  const strip = el('div', 'library-strip');
+  strip.setAttribute('role', 'list');
+
+  let index = 0;
+
+  const draw = () => {
+    const photo = PHOTOS[index];
+    if (!photo) return;
+    image.src = photo.file;
+    image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
+    title.textContent = photo.title || '';
+    caption.textContent = photo.caption || '';
+    taken.replaceChildren(
+      document.createTextNode(`Taken from the station on ${dateWords(photo.date)}, about 400 km up. `),
+      el('span', 'library-credit', photo.credit || 'NASA'),
+      document.createTextNode(' '),
+      source
+    );
+    source.href = photo.page || 'https://images.nasa.gov/';
+    [...strip.children].forEach((thumb, i) => {
+      thumb.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+      thumb.classList.toggle('is-current', i === index);
+    });
+  };
+
+  PHOTOS.forEach((photo, i) => {
+    const thumb = el('button', 'library-thumb');
+    thumb.type = 'button';
+    thumb.setAttribute('role', 'listitem');
+    thumb.setAttribute('aria-label', photo.title || `Photograph ${i + 1}`);
+    const img = el('img');
+    img.src = photo.file;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    thumb.append(img);
+    thumb.addEventListener('click', () => {
+      index = i;
+      draw();
+    });
+    strip.append(thumb);
+  });
+
+  root.append(head, note, main, strip);
+  draw();
+  return root;
+}

@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The NASA photographs left the card and became a library of their own, headed "Some artworks I (ISS) have clicked.": the frame you pick shown large with the crew's own words, the day it was taken and NASA's credit at a readable size, and the rest of the five-frame set as a strip underneath. Tapping a frame changes the big one; tapping the big one opens it full screen. It is under the reading, in its own block, because the live camera is what the card is for now.
+
 - The camera's slot has a photograph under it now: one the crew actually took, with the label and the play mark over it. The player sits on top of that, so a blocked, slow or bot-checked player leaves a real picture of the station's view rather than a black rectangle, and the sentence above it already explains why the view can be dark.
 
 - The diary is a priority block now, not a footnote under the reading. It sits in the left column under the ask button, headed "Look what the ISS wrote in its diary today!", and its page is glass: the sky reads through it and the writing is white on the film. Measured against the pixels actually behind the writing, at both widths: 9.33 to 9.55 to 1 at the worst point of the text, 16 to 17 for the heading, against a 4.5 line. The full page inside the Read tab is still paper: the block is what he meets first, and the paper is the artifact behind it.
