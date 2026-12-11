@@ -1022,7 +1022,10 @@ html, body {
   font-size: var(--t-1);
   line-height: 1.5;
   letter-spacing: 0.02em;
-  color: rgba(146, 166, 200, 0.7);
+  /* 0.7 alpha measured 4.11:1 on the new glass, under the 4.5 an 11px line
+     needs. 0.92 puts it over 5.5 and still reads as a note beside the map
+     rather than as text competing with it. */
+  color: rgba(186, 198, 224, 0.92);
 }
 
 /* While the station is being asked, the card keeps the shape the answer will
