@@ -7,6 +7,8 @@ someone who visited the day before.
 
 - The map and the photograph stopped competing for the width of the card. They sit one under the other, each at the full width of the card, in the order they answer a question: the map says where the station is, the photograph says what it saw. The map is twice the size it was; the photograph is 4:3 on a phone and 16:9 on a laptop. The caption, the credit and the note that it is not live all sit directly under the picture now, instead of in a narrow column beside a small map, which is what left the empty space.
 
+- Both of them open. Tap the map or the photograph and it fills the screen; tap outside it, or press Escape, and it goes back. The photographs are 1280 pixels wide now instead of 640, so the enlarged one is still sharp, and the map is drawn from vector shapes, so it is sharp at any size. The enlarged picture keeps its caption and credit under it, because a picture gets passed around without the page it came from.
+
 ## 2026-12-11 (early)
 
 ## 2026-12-11 (morning)
