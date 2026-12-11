@@ -26,7 +26,7 @@ import { fetchPosition, fetchSpaceWeather, provenanceLine } from './feeds.js';
 import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
-import { stationPhoto } from './windowview.js';
+import { stationPhoto, photoImage } from './windowview.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -748,7 +748,18 @@ function cardTools(state, update, map, { saved = false } = {}) {
         // A postcard without the waveform is still a postcard.
         console.warn('Could not draw the sound this time', error);
       }
-      const blob = await postcardBlob({ iss: state.iss, solarEvents: state.solar?.count ?? null, envelope: peaks });
+      // The photograph on the card goes onto the postcard too, so the picture
+      // someone sends carries what the station actually saw.
+      const shown = stationPhoto().current();
+      const photo = shown
+        ? { image: await photoImage(shown), credit: shown.credit, dateWords: shown.dateWords }
+        : null;
+      const blob = await postcardBlob({
+        iss: state.iss,
+        solarEvents: state.solar?.count ?? null,
+        envelope: peaks,
+        photo: photo?.image ? photo : null,
+      });
       const url = URL.createObjectURL(blob);
       const link = el('a');
       link.href = url;

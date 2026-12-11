@@ -9,7 +9,7 @@
 // The element is made once and reused, because the reading card is rebuilt on
 // every refresh and the photograph must not reload or flicker when it is.
 
-import { loadStationPhotos } from './stationphotos.js';
+import { stationPhotoSet, newestWords } from './stationphotos.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -27,8 +27,14 @@ let shared = null;
  * The photograph block: one picture, who took it, when, and a way to see
  * another. Created once and handed back on every call.
  */
-export function stationPhoto({ load = loadStationPhotos } = {}) {
+export function stationPhoto({ load = stationPhotoSet } = {}) {
   if (shared) return shared;
+
+  const note = el(
+    'p',
+    'photo-note',
+    `Not a live picture, and not a view tied to the dot on the map: five photographs the crew took, newest first. The newest here was taken on ${newestWords()}.`
+  );
 
   const root = el('figure', 'photo');
   root.hidden = true;
@@ -50,7 +56,7 @@ export function stationPhoto({ load = loadStationPhotos } = {}) {
   source.rel = 'noreferrer';
   actions.append(another, source);
   caption.append(words, taken, actions);
-  root.append(frame, caption);
+  root.append(frame, caption, note);
 
   let photos = [];
   let index = 0;
@@ -59,7 +65,7 @@ export function stationPhoto({ load = loadStationPhotos } = {}) {
   const draw = () => {
     const photo = photos[index];
     if (!photo) return;
-    image.src = photo.image;
+    image.src = photo.file;
     image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
     words.textContent = photo.caption;
     taken.replaceChildren(
@@ -82,7 +88,8 @@ export function stationPhoto({ load = loadStationPhotos } = {}) {
     draw();
   });
 
-  const ready = load({ limit: 8 })
+  const ready = Promise.resolve()
+    .then(() => load())
     .then((list) => {
       photos = list;
       index = 0;
@@ -100,25 +107,21 @@ export function stationPhoto({ load = loadStationPhotos } = {}) {
   return shared;
 }
 
-/** The photograph NASA is holding, as something a canvas can draw. */
+/**
+ * The photograph as something a canvas can draw. It comes from this site, so
+ * the canvas stays clean and the postcard can be exported.
+ */
 export async function photoImage(photo) {
   if (!photo) return null;
-  const response = await fetch(photo.image, { mode: 'cors' });
-  if (!response.ok) return null;
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
-    image.crossOrigin = 'anonymous';
     await new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = reject;
-      image.src = url;
+      image.src = photo.file;
     });
     return image;
   } catch {
     return null;
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 20000);
   }
 }

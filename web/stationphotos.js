@@ -1,102 +1,14 @@
-// Photographs the crew actually took from the station, from NASA's public
-// image library.
+// The photographs the page shows: five views of Earth the crew took from the
+// station, copied into the site from NASA's public image library.
 //
-// A photograph is not a reading. It was taken at one moment, by a person, from
-// a window, and the page says when - because the newest one is months old and
-// the page must never let a visitor think it is a live feed.
+// They are copied rather than linked for one hard reason: NASA's image host
+// sends no Access-Control-Allow-Origin header, so a picture loaded from it can
+// be displayed but cannot be drawn into a canvas. The postcard is a canvas, and
+// it has to be able to carry one of these.
 //
-// The library also holds crew portraits, insignia, training rooms and launch
-// shots. Those are filtered out here rather than on the page, so the only
-// pictures that reach the page are views of Earth from orbit.
-
-const API = 'https://images-api.nasa.gov/search';
-
-/** The searches whose results are mostly out-the-window photographs. */
-export const QUERIES = ['view of Earth', 'Earth observation', "Earth's horizon", 'clouds from space'];
-
-// Station photographs are filed as iss075e0103110: expedition, then frame.
-const STATION_PHOTO = /^iss\d{3}e\d+$/i;
-
-// Not a view of Earth: crew, hardware, and the things photographed on the ground.
-const NOT_A_VIEW = new RegExp(
-  [
-    'insignia',
-    'patch',
-    'logo',
-    'portrait',
-    'preflight',
-    'training',
-    'simulator',
-    'briefing',
-    'interview',
-    'handover',
-    'ceremony',
-    'sample',
-    'laboratory',
-    'module',
-    'spacesuit',
-    'space ?walk',
-    'robotic arm',
-    'canadarm',
-    'cargo vehicle',
-    'dragon capsule',
-    'cygnus',
-    'progress vehicle',
-  ].join('|'),
-  'i'
-);
-
-// What a view of Earth talks about.
-const A_VIEW = /earth|cloud|ocean|coast|island|storm|aurora|wildfire|iceberg|glacier|\bsea\b|river|mountain|desert|horizon|city|land/i;
-
-/** The search call for one query. */
-export function searchUrl(query, year, pageSize = 40) {
-  const params = new URLSearchParams({
-    q: query,
-    media_type: 'image',
-    year_start: String(year),
-    page_size: String(pageSize),
-  });
-  return `${API}?${params}`;
-}
-
-/** Is this library record a photograph of Earth taken from the station? */
-export function isStationEarthPhoto(data) {
-  if (!data || typeof data !== 'object') return false;
-  const id = data.nasa_id ?? '';
-  if (!STATION_PHOTO.test(id)) return false;
-  if (!data.date_created) return false;
-  const text = `${data.title ?? ''} ${data.description ?? ''}`;
-  if (NOT_A_VIEW.test(text)) return false;
-  return A_VIEW.test(text);
-}
-
-/** The biggest copy that is still sensible to load on a phone. */
-export function pickImage(links = []) {
-  const hrefs = links.map((link) => (typeof link === 'string' ? link : link?.href)).filter(Boolean);
-  for (const size of ['~medium.jpg', '~large.jpg', '~small.jpg', '~orig.jpg', '~thumb.jpg']) {
-    const found = hrefs.find((href) => href.includes(size));
-    if (found) return found;
-  }
-  return hrefs[0] ?? null;
-}
-
-/**
- * NASA's caption without the frame number and date it is filed under:
- * "iss075e0103110 (Sept. 9, 2026) --- This view ..." becomes "This view ...".
- */
-export function captionText(description) {
-  if (!description) return '';
-  const afterDash = description.replace(/^.*?\s---\s/, '');
-  const withoutCredit = afterDash.replace(/\s*Credit:\s*[^.]*\.?\s*$/i, '');
-  return withoutCredit.replace(/\s+/g, ' ').trim();
-}
-
-/** NASA names the photographer at the end of the caption; that is the credit. */
-export function creditFrom(description) {
-  const found = /Credit:\s*([^.]*)/i.exec(description ?? '');
-  return found ? found[1].trim() : 'NASA';
-}
+// They are also a fixed set, and the page says so. The newest is dated below.
+// It is not the latest photograph the crew took, and it is not a view tied to
+// where the station is at the moment you open the page.
 
 const MONTHS = [
   'January',
@@ -120,50 +32,69 @@ export function dateWords(iso) {
   return `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
 }
 
-/** One library record as the page uses it, or null if it is not a view of Earth. */
-export function photoFromItem(item) {
-  const data = item?.data?.[0];
-  if (!isStationEarthPhoto(data)) return null;
-  const image = pickImage(item.links);
-  if (!image) return null;
-  return {
-    id: data.nasa_id,
-    title: (data.title ?? '').trim(),
-    date: data.date_created,
-    dateWords: dateWords(data.date_created),
-    caption: captionText(data.description),
-    image,
-    credit: creditFrom(data.description),
-    page: `https://images.nasa.gov/details/${data.nasa_id}`,
-  };
+/**
+ * The set, newest first. Each one carries the day it was taken, the credit NASA
+ * asks for, and the caption NASA published with it, so nothing here is written
+ * by the page.
+ */
+export const PHOTOS = [
+  {
+    id: 'iss075e0103110',
+    file: 'photos/iss075e0103110.jpg',
+    date: '2026-09-09T00:00:00Z',
+    credit: 'NASA/Jessica Meir',
+    title: 'The sun illuminating a cloudy Pacific Ocean',
+    caption:
+      'This view from a window on the SpaceX Dragon highlights the sun illuminating a cloudy Pacific Ocean as the International Space Station orbited 263 miles above Earth.',
+  },
+  {
+    id: 'iss075e0102764',
+    file: 'photos/iss075e0102764.jpg',
+    date: '2026-09-08T00:00:00Z',
+    credit: 'NASA/Jessica Meir',
+    title: 'Nighttime view of the United States from the International Space Station',
+    caption:
+      'This nighttime view of the United States, dotted with city lights looking toward New York City (center), was taken at approximately 3:40 a.m. local time from the International Space Station as it orbited 259 miles above Earth.',
+  },
+  {
+    id: 'iss074e0796136',
+    file: 'photos/iss074e0796136.jpg',
+    date: '2026-07-06T00:00:00Z',
+    credit: 'NASA/Chris Williams',
+    title: 'Noctilucent clouds pictured above far western Kazakhstan',
+    caption:
+      'Noctilucent clouds, polar mesospheric clouds illuminated by sunlight just after the Sun has set below the horizon, are pictured from the International Space Station as it orbited 267 miles above far western Kazakhstan. These high-altitude clouds are more easily seen from space than from the ground and form when extremely low temperatures freeze water vapour in the mesosphere during summer months at high latitudes.',
+  },
+  {
+    id: 'iss074e0791058',
+    file: 'photos/iss074e0791058.jpg',
+    date: '2026-07-01T00:00:00Z',
+    credit: 'ESA/Sophie Adenot',
+    title: 'Clouds surround the rugged peaks of the Andes mountain range',
+    caption:
+      'Clouds surround the rugged peaks of the Andes mountain range in this photograph taken from the International Space Station as it orbited 264 miles above Argentina. The dramatic contrast between the sharp mountaintops and the shifting cloud layers highlights the region’s dynamic weather patterns and diverse terrain.',
+  },
+  {
+    id: 'iss074e0556690',
+    file: 'photos/iss074e0556690.jpg',
+    date: '2026-05-05T00:00:00Z',
+    credit: 'NASA/Jessica Meir',
+    title: "The last rays of an orbital sunset illuminate Earth's atmosphere and the cloud tops",
+    caption:
+      "The last rays of an orbital sunset illuminate Earth's atmosphere and the cloud tops in this photograph from the International Space Station as it orbited 258 miles above the Pacific Ocean north of Papua New Guinea.",
+  },
+].map((photo) => ({
+  ...photo,
+  dateWords: dateWords(photo.date),
+  page: `https://images.nasa.gov/details/${photo.id}`,
+}));
+
+/** The set, newest first, with the words each one needs. */
+export function stationPhotoSet() {
+  return PHOTOS;
 }
 
-/**
- * The newest photographs of Earth taken from the station.
- * Never throws: a search that fails is just left out.
- */
-export async function loadStationPhotos({ limit = 8, year, fetchImpl } = {}) {
-  const doFetch = fetchImpl ?? globalThis.fetch;
-  const from = year ?? new Date().getFullYear();
-  const results = await Promise.all(
-    QUERIES.map(async (query) => {
-      try {
-        const response = await doFetch(searchUrl(query, from));
-        if (!response?.ok) return [];
-        const body = await response.json();
-        return body?.collection?.items ?? [];
-      } catch {
-        return [];
-      }
-    })
-  );
-
-  const byId = new Map();
-  for (const item of results.flat()) {
-    const photo = photoFromItem(item);
-    if (photo && !byId.has(photo.id)) byId.set(photo.id, photo);
-  }
-  return [...byId.values()]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, limit);
+/** The day the newest photograph in this set was taken. */
+export function newestWords() {
+  return PHOTOS[0].dateWords;
 }

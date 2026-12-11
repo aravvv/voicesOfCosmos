@@ -1514,6 +1514,13 @@ body::before {
   color: rgba(226, 200, 160, 0.92);
 }
 
+.photo-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: rgba(150, 168, 200, 0.7);
+}
+
 .photo-actions {
   display: flex;
   flex-wrap: wrap;

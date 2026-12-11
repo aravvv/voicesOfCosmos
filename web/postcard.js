@@ -112,7 +112,18 @@ function drawMap(context, { x, y, width, height }, latitude, longitude) {
  * Draw the whole postcard.
  * envelope is an array of 0..1 peaks for the piece, or null if it has none.
  */
-export function drawPostcard(canvas, { iss, solarEvents, envelope, entry }) {
+/**
+ * A photograph drawn to fill a box without stretching it: the parts that do
+ * not fit are cropped evenly, the way a person would crop a postcard.
+ */
+function drawCover(context, image, { x, y, width, height }) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  context.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
+}
+
+export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo = null }) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const context = canvas.getContext('2d');
@@ -191,15 +202,36 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry }) {
     .slice(0, 3)
     .forEach((text, index) => context.fillText(text, pad, afterPlace + 144 + index * 36));
 
-  // the map
-  drawMap(context, { x: 720, y: 120, width: 416, height: 208 }, iss.latitude, iss.longitude);
+  // The photograph, when there is one: what a person up there actually saw.
+  // It takes the big panel, and the map moves down beside the piece, because a
+  // postcard that only carried a drawing was the thing worth fixing.
+  if (photo?.image) {
+    context.save();
+    roundedRect(context, 720, 104, 416, 234, 16);
+    context.clip();
+    drawCover(context, photo.image, { x: 720, y: 104, width: 416, height: 234 });
+    context.restore();
+    context.strokeStyle = 'rgba(244, 239, 230, 0.14)';
+    context.lineWidth = 1;
+    roundedRect(context, 720, 104, 416, 234, 16);
+    context.stroke();
+
+    context.fillStyle = 'rgba(169, 163, 184, 0.9)';
+    context.font = `400 14px ${FONT}`;
+    const credit = photo.credit && photo.credit !== 'NASA' ? photo.credit : 'NASA';
+    context.fillText(`taken from the station on ${photo.dateWords} · ${credit}`, 720, 358);
+
+    drawMap(context, { x: 720, y: 388, width: 200, height: 100 }, iss.latitude, iss.longitude);
+  } else {
+    drawMap(context, { x: 720, y: 120, width: 416, height: 208 }, iss.latitude, iss.longitude);
+  }
 
   // the piece, as its own shape
   if (envelope && envelope.length) {
-    const waveX = 720;
-    const waveY = 372;
-    const waveWidth = 416;
-    const waveHeight = 76;
+    const waveX = photo?.image ? 940 : 720;
+    const waveY = photo?.image ? 400 : 372;
+    const waveWidth = photo?.image ? 196 : 416;
+    const waveHeight = photo?.image ? 60 : 76;
     const step = waveWidth / envelope.length;
     context.strokeStyle = 'rgba(255, 207, 138, 0.75)';
     context.lineWidth = 2;
@@ -214,7 +246,9 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry }) {
 
     context.fillStyle = 'rgba(169, 163, 184, 0.9)';
     context.font = `400 15px ${FONT}`;
-    context.fillText('the piece this moment made', waveX, waveY + waveHeight + 26);
+    const label = 'the piece this moment made';
+    const labelWidth = context.measureText(label).width;
+    context.fillText(label, photo?.image ? waveX + waveWidth - labelWidth : waveX, waveY + waveHeight + 26);
   }
 
   // the foot
