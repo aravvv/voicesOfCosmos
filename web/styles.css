@@ -1632,6 +1632,30 @@ img.sheet-thing {
   object-fit: contain;
 }
 
+/* The picture and the words that belong to it travel together. */
+.sheet-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 100vw;
+  max-height: 88vh;
+}
+
+.sheet-figure img.sheet-thing {
+  max-height: 68vh;
+}
+
+.sheet-caption {
+  max-width: min(96vw, 900px);
+  padding: 0 clamp(0.75rem, 3vw, 1.5rem);
+  text-align: left;
+}
+
+.sheet-caption .photo-words {
+  margin: 0 0 0.35rem;
+}
+
 .sheet-close {
   position: absolute;
   top: clamp(0.6rem, 2vw, 1.4rem);

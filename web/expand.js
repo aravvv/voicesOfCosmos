@@ -29,8 +29,11 @@ export function closeSheet() {
 /**
  * Make an element open as a sheet when it is tapped.
  * `what` is the words for the screen reader, e.g. "the map".
+ * `options.caption` is a function returning a node to sit under the enlarged
+ * thing - a photograph's caption and its credit belong with the picture, not
+ * back on the page it was opened from.
  */
-export function expandable(element, what) {
+export function expandable(element, what, options = {}) {
   if (!element) return element;
   element.classList.add('expandable');
   element.setAttribute('role', 'button');
@@ -64,7 +67,14 @@ export function expandable(element, what) {
       copy.style.objectFit = 'contain';
       copy.style.borderRadius = '0';
     }
-    body.append(copy);
+    const caption = typeof options.caption === 'function' ? options.caption() : null;
+    if (caption) {
+      const figure = el('div', 'sheet-figure');
+      figure.append(copy, caption);
+      body.append(figure);
+    } else {
+      body.append(copy);
+    }
     const close = el('button', 'sheet-close', 'Close');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');

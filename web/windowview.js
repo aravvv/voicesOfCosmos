@@ -45,7 +45,6 @@ export function stationPhoto({ load = stationPhotoSet } = {}) {
   image.loading = 'lazy';
   image.decoding = 'async';
   frame.append(image);
-  expandable(image, 'the photograph');
 
   const caption = el('figcaption', 'photo-caption');
   const words = el('p', 'photo-words');
@@ -89,6 +88,28 @@ export function stationPhoto({ load = stationPhotoSet } = {}) {
     index = (index + 1) % photos.length;
     draw();
   });
+
+  // The enlarged photograph keeps its caption, its date and NASA's credit: a
+  // picture gets passed around without the page it came from.
+  const sheetCaption = () => {
+    if (!shown) return null;
+    const cap = el('figcaption', 'photo-caption sheet-caption');
+    const taken = el('p', 'photo-taken');
+    taken.append(
+      document.createTextNode(`Taken from the station on ${shown.dateWords}, ${ALTITUDE_WORDS}. `),
+      el('span', 'photo-credit', shown.credit)
+    );
+    const actions = el('p', 'photo-actions');
+    const source = el('a', 'photo-source', 'at NASA');
+    source.href = shown.page;
+    source.target = '_blank';
+    source.rel = 'noreferrer';
+    actions.append(source);
+    cap.append(el('p', 'photo-words', shown.caption), taken, actions);
+    return cap;
+  };
+
+  expandable(image, 'the photograph', { caption: sheetCaption });
 
   const ready = Promise.resolve()
     .then(() => load())
