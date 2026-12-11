@@ -1070,10 +1070,21 @@ body::before {
 
 .orbit-mark.light .orbit-mark-shape { stroke: rgba(255, 214, 138, 0.95); }
 
-/* The next change breathes before the dot reaches it. */
+/* The next change breathes before the dot reaches it. A ring that grows and
+   fades, drawn in the SVG's own units: box-shadow does nothing on a shape
+   inside an svg, which is why this was invisible before. */
 .orbit-mark.next .orbit-mark-ring {
   stroke: #ffffff;
-  animation: breathe 1.6s ease-in-out infinite;
+  animation: breathe-ring 1.7s ease-in-out infinite;
+}
+
+@keyframes breathe-ring {
+  0%, 100% { r: 4.2px; stroke-opacity: 0.9; }
+  55% { r: 8.6px; stroke-opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-mark.next .orbit-mark-ring { animation: none; stroke-opacity: 1; }
 }
 
 .orbit-dot-halo { fill: rgba(176, 212, 255, 0.16); }
