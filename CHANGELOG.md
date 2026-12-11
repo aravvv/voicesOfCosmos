@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The buttons are glass now: a thin pane over the sky with a light edge, a sheen along the top, and a shadow that lifts them off the page. They lift a little on hover, press down when tapped, and hold still for anyone who asked for less motion. Nothing about them depends on hover: the edge, the radius and the fill already say they are controls, and the primary is the only filled one on the card. Measured against the actual pixels behind the labels: 4.74, 4.95 and 5.10 to 1, all above the 4.5 line for their size.
+
 - On a laptop the page is two columns instead of a phone column with two empty margins: the words on the left, held in place while the reading scrolls past them on the right, then the diary and the tabs across the full width underneath. Nothing was added to fill the space; the width is used for what was already on the page. On a phone nothing changes at all: the wrapper the words sit in disappears there, so the page lays out exactly as it did.
 
 - The camera's sentence now agrees with the card instead of guessing. It used to say the view goes dark on the night side while the card, four lines later, said the ground below was in daylight. Now it reads the same light the card reads: in sunlight it says a dark frame means NASA's camera is not running; in the Earth's shadow it says the view can be dark until the station comes back into the sun; and with no light reading it says either cause without choosing. Also, the ambient control is "Follow the station for a minute" now, because it moves the dot and draws the line it walked, and it is not the cameras.
