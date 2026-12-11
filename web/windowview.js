@@ -10,6 +10,7 @@
 // every refresh and the photograph must not reload or flicker when it is.
 
 import { stationPhotoSet, newestWords } from './stationphotos.js';
+import { expandable } from './expand.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -44,6 +45,7 @@ export function stationPhoto({ load = stationPhotoSet } = {}) {
   image.loading = 'lazy';
   image.decoding = 'async';
   frame.append(image);
+  expandable(image, 'the photograph');
 
   const caption = el('figcaption', 'photo-caption');
   const words = el('p', 'photo-words');

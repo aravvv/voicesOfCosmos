@@ -27,6 +27,7 @@ import { postcardBlob } from './postcard.js';
 import { mapFor, updateMap, moveMarker, addTrailPoint, clearTrail, zoomMap, resetZoom, markReading } from './map.js';
 import { mountPasses } from './passcard.js';
 import { stationPhoto, photoImage } from './windowview.js';
+import { expandable } from './expand.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -140,14 +141,11 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const groundLine = el('p', 'ground-line');
   groundLine.hidden = true;
 
-  // The map and the photograph sit side by side where there is room: one is
-  // where the station is, the other is what it looks like from there.
-  const mapSide = el('div', 'card-map');
-  mapSide.append(map, legend, groundLine);
-  const visual = el('div', 'card-visual');
-  visual.append(mapSide, stationPhoto().element);
-
-  card.append(big, near, visual, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
+  // The map first, at full width, because it answers the question the card was
+  // opened for; the photograph after it, because it is what the station saw.
+  // Side by side, the shorter column left a hole under the map.
+  expandable(map, 'the map');
+  card.append(big, near, map, legend, groundLine, stationPhoto().element, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
   card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
 
   // The two numbers that move between readings travel from the old value to the
