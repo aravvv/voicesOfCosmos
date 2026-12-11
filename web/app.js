@@ -49,6 +49,7 @@ let refreshTimer = 0;
 const REFRESH_MS = 45000;
 const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
+const aside = document.querySelector('#aside');
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -969,6 +970,14 @@ function startRefresh(state, update) {
  * paper, under the reading. Tap it and it turns to the next line, then the next
  * page. The full entry lives in the diary itself.
  */
+/** The diary as a block: its own heading, then the page you can turn. */
+function diaryBlock(iss, solar) {
+  const block = el('section', 'diary-block');
+  const head = el('h2', 'diary-head', 'Look what the ISS wrote in its diary today!');
+  block.append(head, diaryStrip(iss, solar));
+  return block;
+}
+
 function diaryStrip(iss, solar) {
   const wrap = el('article', 'diary-line');
   wrap.tabIndex = 0;
@@ -1053,11 +1062,14 @@ function showMoment(state, { saved = false } = {}) {
   tools.watch.after(liveSlot(state.iss).element);
   card.append(tools.foot);
   keepTodaysPage(state.iss, state.solar);
-  const diary = diaryStrip(state.iss, state.solar);
+  // The diary is a priority block, not a footnote under the card: it sits in
+  // the left column under the ask button, and on a phone that means directly
+  // after the ask button, before the reading.
+  aside.replaceChildren(diaryBlock(state.iss, state.solar), actionsBlock(state));
   if (saved) {
-    story.replaceChildren(savedBanner(state), card, diary, actionsBlock(state), factsPane(state));
+    story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else {
-    story.replaceChildren(card, diary, actionsBlock(state), factsPane(state));
+    story.replaceChildren(card, factsPane(state));
   }
   if (saved) {
     clearInterval(refreshTimer);

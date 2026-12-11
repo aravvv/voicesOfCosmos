@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The diary is a priority block now, not a footnote under the reading. It sits in the left column under the ask button, headed "Look what the ISS wrote in its diary today!", and its page is glass: the sky reads through it and the writing is white on the film. Measured against the pixels actually behind the writing, at both widths: 9.33 to 9.55 to 1 at the worst point of the text, 16 to 17 for the heading, against a 4.5 line. The full page inside the Read tab is still paper: the block is what he meets first, and the paper is the artifact behind it.
+
 - The buttons are glass now: a thin pane over the sky with a light edge, a sheen along the top, and a shadow that lifts them off the page. They lift a little on hover, press down when tapped, and hold still for anyone who asked for less motion. Nothing about them depends on hover: the edge, the radius and the fill already say they are controls, and the primary is the only filled one on the card. Measured against the actual pixels behind the labels: 4.74, 4.95 and 5.10 to 1, all above the 4.5 line for their size.
 
 - On a laptop the page is two columns instead of a phone column with two empty margins: the words on the left, held in place while the reading scrolls past them on the right, then the diary and the tabs across the full width underneath. Nothing was added to fill the space; the width is used for what was already on the page. On a phone nothing changes at all: the wrapper the words sit in disappears there, so the page lays out exactly as it did.
