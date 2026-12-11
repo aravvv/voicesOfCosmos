@@ -380,21 +380,53 @@ html, body {
 .track-btn.on { border-color: rgba(255, 207, 138, 0.55); background: rgba(255, 207, 138, 0.14); }
 
 /* One primary action and quieter ones around it: three identical pills made
-   nothing on the card read as the thing to press. */
+   nothing on the card read as the thing to press.
+   It is not painted amber any more. A slab of colour was the one thing on the
+   page that was not the material, and it read as a sticker on the glass. The
+   primary is now the most lit piece of glass there is: the same tint as every
+   other surface, with a warm light behind the top of it, a brighter edge, a
+   warm shadow underneath and the label in the page's own ink. The accent does
+   its work as light and as type; the surface stays glass. */
 .track-btn.primary {
   padding: 0.55rem 1.1rem;
-  border-color: rgba(255, 255, 255, 0.3);
-  background: linear-gradient(180deg, #ffdcab, var(--glow));
-  color: #1a1305;
+  border-color: rgba(255, 214, 160, 0.52);
+  background:
+    radial-gradient(130% 150% at 50% -30%, rgba(255, 228, 188, 0.3), rgba(255, 207, 138, 0.1) 58%, rgba(255, 207, 138, 0.035) 100%),
+    var(--glass-tint);
+  color: var(--ink);
   font-weight: 600;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 10px 26px -14px rgba(255, 207, 138, 0.75);
+    inset 0 1px 0 rgba(255, 238, 210, 0.55),
+    inset 0 -10px 20px -16px rgba(255, 207, 138, 0.5),
+    0 12px 30px -20px rgba(255, 207, 138, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.28);
+  transition:
+    transform var(--glass-time) var(--ease-glass),
+    background var(--glass-time) var(--ease-glass),
+    border-color var(--glass-time) var(--ease-glass),
+    box-shadow var(--glass-time) var(--ease-glass);
 }
 
 .track-btn.primary:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  background: linear-gradient(180deg, #ffe7c2, #ffd79a);
+  border-color: rgba(255, 226, 184, 0.74);
+  background:
+    radial-gradient(130% 150% at 50% -30%, rgba(255, 236, 205, 0.4), rgba(255, 207, 138, 0.15) 58%, rgba(255, 207, 138, 0.05) 100%),
+    var(--glass-tint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 222, 0.65),
+    inset 0 -10px 22px -16px rgba(255, 207, 138, 0.6),
+    0 16px 34px -22px rgba(255, 207, 138, 0.7),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.track-btn.primary:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 210, 0.5),
+    inset 0 -8px 18px -16px rgba(255, 207, 138, 0.45),
+    0 6px 18px -16px rgba(255, 207, 138, 0.5);
+}
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 14px 32px -14px rgba(255, 207, 138, 0.9);
