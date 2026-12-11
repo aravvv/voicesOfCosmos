@@ -303,6 +303,55 @@ body::before {
 .track-btn:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 .track-btn.on { border-color: rgba(255, 207, 138, 0.55); background: rgba(255, 207, 138, 0.1); }
 
+/* One primary action and quieter ones around it. The card used to end in
+   three identical pills, so nothing on it read as the thing to press. */
+.track-btn.primary {
+  padding: 0.55rem 1.1rem;
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffd79a, var(--glow));
+  color: #1a1305;
+  font-weight: 600;
+}
+
+.track-btn.primary:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffe4b8, #ffd79a);
+}
+
+.track-btn.primary.on {
+  background: rgba(255, 207, 138, 0.12);
+  border-color: rgba(255, 207, 138, 0.55);
+  color: var(--ink);
+}
+
+.track-btn.quiet {
+  padding: 0.45rem 0.35rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 239, 230, 0.25);
+  text-underline-offset: 4px;
+}
+
+.track-btn.quiet:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+  text-decoration-color: var(--glow);
+}
+
+/* The watch control acts on the map, so it sits under the map, not at the
+   foot of the card after the numbers. */
+.watch-track {
+  margin: 0 0 var(--s-4);
+  padding-top: 0;
+  border-top: 0;
+  align-items: center;
+}
+
+.card-actions { align-items: center; }
+
 .track-status {
   margin: 0;
   color: var(--ink-soft);

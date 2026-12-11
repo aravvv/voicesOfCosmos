@@ -211,7 +211,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
   update(iss);
   glideCard(map, iss);
-  return { card, update, map };
+  return { card, update, map, mapFoot: groundLine };
 }
 
 /**
@@ -719,16 +719,23 @@ const WATCH_SECONDS = 60;
 const WATCH_EVERY = 3000;
 
 function cardTools(state, update, map, { saved = false } = {}) {
-  const wrap = el('div', 'track');
-  const button = el('button', 'track-btn', 'Watch it live for a minute');
+  // The watch button acts on the map, so it sits with the map. The two that
+  // hand the moment to someone else stay at the foot of the card, quieter.
+  const wrap = el('div', 'track watch-track');
+  const button = el('button', 'track-btn primary', 'Watch it live for a minute');
   button.type = 'button';
-  const share = el('button', 'track-btn', 'Copy a link to this moment');
+  const watchStatus = el('p', 'track-status');
+  watchStatus.hidden = true;
+  wrap.append(button, watchStatus);
+
+  const foot = el('div', 'track card-actions');
+  const share = el('button', 'track-btn quiet', 'Copy a link to this moment');
   share.type = 'button';
   const picture = el('button', 'track-btn', 'Save it as a picture');
   picture.type = 'button';
   const status = el('p', 'track-status');
   status.hidden = true;
-  wrap.append(button, share, picture, status);
+  foot.append(share, picture, status);
 
   share.addEventListener('click', async () => {
     const link = `${location.origin}${location.pathname}#moment=${encodeMoment(state.iss, state.solar?.count ?? null)}`;
@@ -820,7 +827,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
     button.textContent = reason === 'done' ? 'Watch another minute' : 'Watch it live for a minute';
     button.classList.remove('on');
     if (reason === 'done') {
-      status.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it drew is on the map.`;
+      watchStatus.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it drew is on the map.`;
     }
   };
 
@@ -830,7 +837,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
       finish('done');
       return;
     }
-    status.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
+    watchStatus.textContent = `${left}s left · ${whole.format(Math.round(travelled))} km so far`;
     try {
       const next = await fetchIss();
       travelled += greatCircleKm(last, next);
@@ -847,15 +854,15 @@ function cardTools(state, update, map, { saved = false } = {}) {
   button.addEventListener('click', () => {
     if (timer) {
       finish('stopped');
-      status.hidden = false;
-      status.textContent = `Stopped after ${whole.format(Math.round(travelled))} km.`;
+      watchStatus.hidden = false;
+      watchStatus.textContent = `Stopped after ${whole.format(Math.round(travelled))} km.`;
       return;
     }
     startedAt = Date.now();
     travelled = 0;
     last = state.iss;
-    status.hidden = false;
-    status.textContent = `${WATCH_SECONDS}s left · 0 km so far`;
+    watchStatus.hidden = false;
+    watchStatus.textContent = `${WATCH_SECONDS}s left · 0 km so far`;
     button.textContent = 'Stop watching';
     button.classList.add('on');
     holdGlide(true);
@@ -867,7 +874,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
   });
 
   wrap.append(zoomOut);
-  return wrap;
+  return { watch: wrap, foot };
 }
 
 function diaryDate(iss) {
@@ -1027,8 +1034,11 @@ function keepTodaysPage(iss, solar) {
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
   document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
-  const { card, update, map } = positionCard(state.iss, state.solar, { saved });
-  card.append(cardTools(state, update, map, { saved }));
+  const { card, update, map, mapFoot } = positionCard(state.iss, state.solar, { saved });
+  const tools = cardTools(state, update, map, { saved });
+  // Beside the map, because that is what it moves.
+  mapFoot.after(tools.watch);
+  card.append(tools.foot);
   keepTodaysPage(state.iss, state.solar);
   const diary = diaryStrip(state.iss, state.solar);
   if (saved) {
