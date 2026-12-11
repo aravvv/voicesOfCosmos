@@ -325,7 +325,9 @@ function actionsBlock(state) {
 
   // Three tabs on one card, instead of three cards: one choice at a time, and
   // the reading stays where it is above them.
-  const names = { read: 'Pages', listen: 'Listen', orbit: 'Orbit' };
+  // Listen is no longer a tab: it sits in the page under the diary, so the
+  // tab bar carries the two things that still are behind one.
+  const names = { read: 'Pages', orbit: 'Orbit' };
   const tabs = {};
   for (const key of Object.keys(names)) {
     const button = el('button', 'tab', names[key]);
@@ -340,7 +342,7 @@ function actionsBlock(state) {
   let musicPlayer = null;
   let orbitPlayer = null;
 
-  const markTab = (key, playing) => tabs[key].classList.toggle('playing', playing);
+  const markTab = (key, playing) => tabs[key]?.classList.toggle('playing', playing);
 
   // --- Listen ------------------------------------------------------------
   const buildListen = () => {
@@ -354,9 +356,14 @@ function actionsBlock(state) {
     const line = el('p', 'player-line');
     line.append(document.createTextNode(`${mappingLine(piece)}. `), why, document.createTextNode(' '), progress, status);
 
-    const meter = el('span', 'meter');
-    const fill = el('span', 'meter-fill');
-    meter.append(fill);
+    // A waveform, not a level bar: the sound itself, drawn. Forty-eight bars
+    // read from the player's own analyser, so what moves on the page is what is
+    // coming out of it, and it falls back to a flat line when nothing is
+    // playing rather than pretending to move.
+    const wave = el('canvas', 'wave');
+    wave.width = 480;
+    wave.height = 64;
+    wave.setAttribute('aria-hidden', 'true');
 
     const controls = el('div', 'player-controls');
     const toggle = el('button', 'track-btn', 'Pause');
@@ -403,7 +410,7 @@ function actionsBlock(state) {
       how.append(one);
     }
 
-    view.append(line, meter, controls, how);
+    view.append(line, wave, controls, how);
 
     toggle.addEventListener('click', () => {
       if (started.paused) {
@@ -423,7 +430,16 @@ function actionsBlock(state) {
       started.stop();
       musicPlayer = null;
       markTab('listen', false);
-      view.replaceChildren(el('p', 'player-line', 'Stopped. Choose Listen again to hear this moment.'));
+      const again = el('button', 'track-btn primary', 'Play this moment again');
+      again.type = 'button';
+      again.addEventListener('click', () => {
+        const fresh = buildListen();
+        view.replaceWith(fresh);
+      });
+      view.replaceChildren(
+        el('p', 'player-line', 'Stopped. This reading makes the same piece every time, so it will sound the same.'),
+        again
+      );
     });
 
     save.addEventListener('click', async () => {
@@ -453,20 +469,46 @@ function actionsBlock(state) {
     };
     requestAnimationFrame(follow);
 
-    const samples = new Float32Array(started.analyser ? started.analyser.fftSize : 0);
-    const readLevel = () => {
-      if (!started.analyser) return;
-      if (started.paused) {
-        fill.style.width = '0%';
-      } else {
-        started.analyser.getFloatTimeDomainData(samples);
-        let sum = 0;
-        for (const sample of samples) sum += sample * sample;
-        fill.style.width = `${Math.round(Math.min(1, Math.sqrt(sum / samples.length) * 6) * 100)}%`;
-      }
-      if (musicPlayer && musicPlayer.started === started) requestAnimationFrame(readLevel);
+    const drawWave = () => {
+      const ctx = wave.getContext('2d');
+      if (!ctx) return;
+      const bins = started.analyser ? new Uint8Array(started.analyser.frequencyBinCount) : null;
+      const bars = 48;
+      const step = () => {
+        const w = wave.width;
+        const h = wave.height;
+        ctx.clearRect(0, 0, w, h);
+        const quiet = !started.analyser || started.paused;
+        if (bins && !quiet) started.analyser.getByteFrequencyData(bins);
+        const slot = w / bars;
+        const barW = Math.max(2, slot * 0.62);
+        for (let i = 0; i < bars; i += 1) {
+          // Low frequencies on the left, where the ear finds them, and the
+          // bars sit on a floor so a quiet passage still reads as a shape.
+          let level = 0;
+          if (bins && !quiet) {
+            // Log spacing, so the low half of the spectrum does not eat the
+            // whole drawing and the bars further right still have something to
+            // say. The top of the range is where this music actually lives.
+            const top = Math.floor(bins.length * 0.45);
+            const from = Math.floor(top * (i / bars) ** 1.9);
+            const to = Math.max(from + 1, Math.floor(top * ((i + 1) / bars) ** 1.9));
+            let sum = 0;
+            for (let b = from; b < to; b += 1) sum += bins[b];
+            level = Math.pow(sum / (to - from) / 255, 0.62);
+          }
+          // Mirrored around the middle, which is what a waveform looks like,
+          // and a floor of two pixels so silence is a line rather than a gap.
+          const half = Math.max(1.5, level * (h / 2 - 3));
+          const x = i * slot + (slot - barW) / 2;
+          ctx.fillStyle = quiet ? 'rgba(169, 163, 184, 0.3)' : 'rgba(244, 239, 230, 0.85)';
+          ctx.fillRect(x, h / 2 - half, barW, half * 2);
+        }
+        if (musicPlayer && musicPlayer.started === started) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     };
-    requestAnimationFrame(readLevel);
+    drawWave();
 
     // A browser can refuse to start audio. Say so and let the next tap try.
     started.ok.then((running) => {
@@ -477,7 +519,8 @@ function actionsBlock(state) {
       retry.type = 'button';
       retry.addEventListener('click', () => {
         musicPlayer = null;
-        select('listen');
+        const fresh = buildListen();
+        view.replaceWith(fresh);
       });
       view.replaceChildren(
         el('p', 'player-line', 'This browser wants another tap before it will make a sound. '),
@@ -691,16 +734,6 @@ function actionsBlock(state) {
       button.setAttribute('aria-selected', String(on));
       button.classList.toggle('on', on);
     }
-    if (key === 'listen') {
-      if (orbitPlayer) {
-        orbitPlayer.started.stop();
-        orbitPlayer = null;
-        markTab('orbit', false);
-      }
-      if (!musicPlayer) panel.replaceChildren(buildListen());
-      else panel.replaceChildren(musicPlayer.view);
-      return;
-    }
     if (key === 'orbit') {
       if (musicPlayer) {
         musicPlayer.started.stop();
@@ -720,7 +753,30 @@ function actionsBlock(state) {
   });
 
   select('read');
-  return wrap;
+
+  // Listen lives in the page now, not behind a tab. The heading is the sentence
+  // the page already makes a promise with, and the player is one tap away so
+  // nothing makes a sound on its own.
+  const listenBlock = el('section', 'listen-block');
+  listenBlock.append(el('h2', 'listen-head', 'Listen to my position coordinates turned into beautiful music'));
+  listenBlock.append(
+    el(
+      'p',
+      'listen-lede',
+      'The same reading, played. Latitude picks the key, altitude the octave, speed the tempo, daylight the brightness, and the space weather decides how much the notes push against the key.'
+    )
+  );
+  const listenSlot = el('div', 'listen-slot');
+  const listenStart = el('button', 'track-btn primary listen-start', 'Play this moment');
+  listenStart.type = 'button';
+  listenStart.addEventListener('click', () => {
+    const player = buildListen();
+    listenSlot.replaceChildren(player);
+    listenStart.remove();
+  });
+  listenBlock.append(listenStart, listenSlot);
+
+  return { wrap, listenBlock };
 }
 
 // --- the map keeps moving -----------------------------------------------
@@ -1073,7 +1129,8 @@ function showMoment(state, { saved = false } = {}) {
   // The diary is a priority block, not a footnote under the card: it sits in
   // the left column under the ask button, and on a phone that means directly
   // after the ask button, before the reading.
-  aside.replaceChildren(diaryBlock(state.iss, state.solar), actionsBlock(state));
+  const actions = actionsBlock(state);
+  aside.replaceChildren(diaryBlock(state.iss, state.solar), actions.listenBlock, actions.wrap);
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else {

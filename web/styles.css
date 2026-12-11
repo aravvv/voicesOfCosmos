@@ -2253,3 +2253,44 @@ body.is-scrolled .frost { opacity: 1; transform: none; }
 }
 
 .crew-fail { color: var(--warn, #f3c98b); }
+
+/* --- listen, in the page ------------------------------------------------- */
+/* Under the diary and not behind a tab: the page's own sentence promises a
+   listen, so the listen is where the sentence is. */
+.listen-block { margin: var(--s-5) 0 var(--s-4); width: 100%; }
+
+.listen-head {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-5);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 26ch;
+}
+
+.listen-lede {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-2);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.listen-start { width: 100%; }
+
+.listen-slot { margin-top: 0.6rem; }
+
+/* The sound, drawn. Glass behind it so it belongs to the same family as the
+   buttons, and no border of its own: the bars are the content. */
+.wave {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin: 0.7rem 0 0.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
