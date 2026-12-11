@@ -44,6 +44,27 @@ function minutesFromNow(seconds) {
   return rest ? `in ${hours} h ${rest} min` : `in ${hours} h`;
 }
 
+/**
+ * How far off a pass is, in the words someone would use. Under a day it counts
+ * down in hours and minutes, because that is the part that is moving; beyond
+ * that the day itself is the useful thing.
+ */
+export function passWords(start, now = Date.now()) {
+  const seconds = Math.round((new Date(start).getTime() - now) / 1000);
+  if (!Number.isFinite(seconds)) return '';
+  if (seconds <= 0) return 'now';
+  if (seconds < 90) return 'in a minute';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `in ${minutes} min`;
+  if (seconds < 86400) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest ? `in ${hours} h ${rest} min` : `in ${hours} h`;
+  }
+  const days = Math.round(seconds / 86400);
+  return days === 1 ? 'tomorrow' : `in ${days} days`;
+}
+
 export function mountSpine(root) {
   if (!root) return { update() {} };
 
@@ -98,6 +119,22 @@ export function mountSpine(root) {
     strip.setAttribute('aria-label', `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes: ${where.toLowerCase()}`);
   };
 
+  // The pass is getting closer, so the line that names it is allowed to say so.
+  // Half a minute is enough for a number measured in minutes, and it stops once
+  // the pass is far enough away that the day is the useful unit.
+  let passTimer = 0;
+  const tickPass = () => {
+    if (!nextPass) return;
+    const when = timeFormat.format(nextPass.start);
+    passLine.textContent = `Next visible pass over ${passCity.name}: ${when}, ${passWords(nextPass.start)}`;
+  };
+  function startPassClock() {
+    clearInterval(passTimer);
+    if (!nextPass) return;
+    if (nextPass.start.getTime() - Date.now() > 86400000) return;
+    passTimer = setInterval(tickPass, 30000);
+  }
+
   const drawPass = () => {
     if (!nextPass) {
       passMark.hidden = true;
@@ -105,7 +142,9 @@ export function mountSpine(root) {
       return;
     }
     const when = timeFormat.format(nextPass.start);
-    passLine.textContent = `Next visible pass over ${passCity.name}: ${when}`;
+    passLine.textContent = `Next visible pass over ${passCity.name}: ${when}, ${passWords(nextPass.start)}`;
+    // The pass is getting closer, so this one line is allowed to say so.
+    startPassClock();
 
     // Mark it on the strip only when it falls inside this lap; otherwise the
     // strip would be claiming a pass it does not show.

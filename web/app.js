@@ -76,6 +76,11 @@ function longitude(value) {
  */
 let ageTimer = 0;
 
+// The last region the card named. It lives outside the card because the card is
+// rebuilt on every reading, and the question "has the station moved somewhere
+// else" is about the station, not about this particular card.
+let lastRegion = null;
+
 /** How old the reading is, counting, so a stale card cannot look fresh. */
 function startAge(node, timestamp) {
   clearInterval(ageTimer);
@@ -155,7 +160,16 @@ function positionCard(iss, solar, { saved = false } = {}) {
     const velocity = Number(next.velocity);
 
     const region = regionFor(next.latitude, next.longitude);
-    big.textContent = `Over ${regionPhrase(region)}`;
+    const regionWords = regionPhrase(region);
+    big.textContent = `Over ${regionWords}`;
+    // The one thing on the card that is allowed to move on its own: the name of
+    // where the station is, when the station has moved somewhere else.
+    if (lastRegion !== null && lastRegion !== regionWords) {
+      big.classList.remove('just-changed');
+      void big.offsetWidth;
+      big.classList.add('just-changed');
+    }
+    lastRegion = regionWords;
     near.textContent = cityLine(next.latitude, next.longitude, region);
     updateMap(map, next.latitude, next.longitude, next.timestamp);
     if (shown) markReading(map);

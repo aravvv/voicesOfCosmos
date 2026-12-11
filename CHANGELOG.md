@@ -7,6 +7,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (morning)
 
+- Two things on the page now move for a reason. When the station has moved somewhere else, the name of the place settles into view once instead of swapping silently. And the next visible pass counts itself down: "Sat 4:45 AM, in 12 h 33 min", a minute at a time, until it is close enough to say "in a minute", then "now". Both stop when there is nothing to say: a pass more than a day away is named by its day, and a place that has not changed does not move.
+
 - The page has one type scale now: seven sizes, from a label to the headline, and nothing on it uses a size that is not one of those. Before this there were seventeen, most of them a hundredth of a rem apart, which is why the page read as a dashboard rather than as a page. The spacing follows one rhythm as well, and the blocks group themselves: the masthead sits with the headline, the headline with its lede, and the breaks between sections are the only large gaps on the page.
 
 - The card now carries a photograph the crew actually took from the station, beside the map: the picture, NASA's own caption, the day it was taken, and who took it. Another one is one tap away. It is not a live picture and it says so - the newest photograph NASA lists can be months old - and the caption keeps the crew's words rather than replacing them with mine. The search runs against NASA's image library, which also holds crew portraits, insignia and launch shots; those are filtered out before anything reaches the page, so only views of Earth from orbit get through.
