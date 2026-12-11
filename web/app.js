@@ -323,7 +323,7 @@ function actionsBlock(state) {
 
   // Three tabs on one card, instead of three cards: one choice at a time, and
   // the reading stays where it is above them.
-  const names = { read: 'Read', listen: 'Listen', orbit: 'Orbit' };
+  const names = { read: 'Pages', listen: 'Listen', orbit: 'Orbit' };
   const tabs = {};
   for (const key of Object.keys(names)) {
     const button = el('button', 'tab', names[key]);
@@ -622,12 +622,16 @@ function actionsBlock(state) {
 
   // --- Read --------------------------------------------------------------
   const buildRead = () => {
+    // One diary element on the page, not two. The entry itself is the block in
+    // the left column, written from the same reading; the paper page that used
+    // to repeat it here is gone, and this tab keeps only what the browser has
+    // kept of it. Two copies of the same paragraph was one too many.
     const diary = diaryFor(state.iss, { solarEvents: state.solar?.count ?? null });
-    const page = el('article', 'diary');
-    page.append(el('p', 'diary-date', diaryDate(state.iss)));
-    page.append(el('h2', 'diary-title', diary.title));
-    page.append(el('p', 'diary-body', diary.entry));
-    page.append(el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.'));
+    const page = el('article', 'kept-tab');
+    page.append(el('h2', 'diary-title', 'Your pages'));
+    page.append(
+      el('p', 'diary-note', 'Written from the same numbers as the music. No model, no key, just the readings.')
+    );
 
     const kept = keepEntry(
       {

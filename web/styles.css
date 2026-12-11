@@ -1258,6 +1258,10 @@ html, body {
 .orbit-honest { color: rgba(146, 166, 200, 0.62); }
 
 /* The kept diary: a shelf of pages, scrollable, clearly local to this browser. */
+/* The Pages tab keeps what the browser kept. The entry itself is the block in
+   the left column, so there is no second copy of it down here. */
+.kept-tab { width: 100%; }
+
 .diary-kept {
   margin: 0.9rem 0 0;
   font-size: var(--t-2);
