@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The camera's slot has a photograph under it now: one the crew actually took, with the label and the play mark over it. The player sits on top of that, so a blocked, slow or bot-checked player leaves a real picture of the station's view rather than a black rectangle, and the sentence above it already explains why the view can be dark.
+
 - The diary is a priority block now, not a footnote under the reading. It sits in the left column under the ask button, headed "Look what the ISS wrote in its diary today!", and its page is glass: the sky reads through it and the writing is white on the film. Measured against the pixels actually behind the writing, at both widths: 9.33 to 9.55 to 1 at the worst point of the text, 16 to 17 for the heading, against a 4.5 line. The full page inside the Read tab is still paper: the block is what he meets first, and the paper is the artifact behind it.
 
 - The buttons are glass now: a thin pane over the sky with a light edge, a sheen along the top, and a shadow that lifts them off the page. They lift a little on hover, press down when tapped, and hold still for anyone who asked for less motion. Nothing about them depends on hover: the edge, the radius and the fill already say they are controls, and the primary is the only filled one on the card. Measured against the actual pixels behind the labels: 4.74, 4.95 and 5.10 to 1, all above the 4.5 line for their size.

@@ -14,6 +14,8 @@
 //     is a black rectangle, and a black rectangle with no explanation is the
 //     failure this project exists to avoid.
 
+import { PHOTOS } from './stationphotos.js';
+
 const STREAM_ID = 'zY-ep8L9KGQ';
 const DURABLE = 'https://www.youtube.com/@NASA/live';
 
@@ -61,6 +63,10 @@ export function liveSlot(reading = null) {
   const slot = el('div', 'live-slot');
   const poster = el('button', 'live-poster');
   poster.type = 'button';
+  // A photograph the crew took, under everything: if the player is blocked or
+  // slow, the slot is a real picture of the station's view, not a dark hole.
+  const backdrop = PHOTOS && PHOTOS[0] ? PHOTOS[0].file : null;
+  if (backdrop) poster.style.backgroundImage = `linear-gradient(180deg, rgba(5, 7, 14, 0.25), rgba(5, 7, 14, 0.7)), url('${backdrop}')`;
   poster.append(el('span', 'live-play'), el('span', 'live-poster-text', "The station's cameras, live"));
   slot.append(poster);
 
@@ -112,7 +118,11 @@ export function liveSlot(reading = null) {
       clearTimeout(watchdog);
     });
 
-    poster.replaceWith(frame);
+    // The poster stays underneath: a player that never paints leaves the
+    // photograph and its label, never a bare black rectangle.
+    poster.classList.add('live-poster-behind');
+    poster.disabled = true;
+    slot.append(frame);
   };
 
   poster.addEventListener('click', load);

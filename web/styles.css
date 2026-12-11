@@ -1827,7 +1827,16 @@ img.sheet-thing {
   cursor: pointer;
 }
 
-.live-poster:hover { background: radial-gradient(120% 100% at 50% 0%, #182138 0%, #070a14 70%); }
+.live-poster {
+  background-size: cover;
+  background-position: center;
+}
+
+.live-poster:hover { filter: brightness(1.08); }
+
+/* The player sits over the photograph; the photograph is what is left if it
+   never paints. */
+.live-poster-behind { pointer-events: none; }
 .live-poster:focus-visible { outline: 2px solid var(--glow); outline-offset: -3px; }
 
 .live-play {
@@ -1850,8 +1859,14 @@ img.sheet-thing {
   border-color: transparent transparent transparent var(--glow);
 }
 
+.live-poster-text {
+  /* Over a photograph, so the label carries its own shadow. */
+  text-shadow: 0 1px 12px rgba(4, 6, 12, 0.9), 0 1px 3px rgba(4, 6, 12, 0.9);
+}
+
 .live-frame {
   position: absolute;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
