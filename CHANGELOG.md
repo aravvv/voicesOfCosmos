@@ -9,6 +9,8 @@ someone who visited the day before.
 
 ## 2026-12-11 (night)
 
+- The pass block has real buttons: "Save this pass as a picture" is the filled one, full width on a phone and 52 pixels tall, with "Find it" and "Use my location" as glass beside it. And a regression I caused and then caught: when the buttons went glass I replaced a block of the stylesheet that also held the primary and quiet rules, so for about ten minutes the live page had three glass buttons of equal weight and nothing read as the main action. Restored, and checked on the pass button and on the card's own.
+
 - The NASA photographs left the card and became a library of their own, headed "Some artworks I (ISS) have clicked.": the frame you pick shown large with the crew's own words, the day it was taken and NASA's credit at a readable size, and the rest of the five-frame set as a strip underneath. Tapping a frame changes the big one; tapping the big one opens it full screen. It is under the reading, in its own block, because the live camera is what the card is for now.
 
 - The camera's slot has a photograph under it now: one the crew actually took, with the label and the play mark over it. The player sits on top of that, so a blocked, slow or bot-checked player leaves a real picture of the station's view rather than a black rectangle, and the sentence above it already explains why the view can be dark.

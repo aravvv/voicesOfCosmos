@@ -117,7 +117,9 @@ export function mountPasses(root) {
   const change = el('button', 'link-btn', 'Change city');
   change.type = 'button';
   // A pass is only visible from somewhere, so the picture says where.
-  const picture = el('button', 'link-btn', 'Save this pass as a picture');
+  // The pass picture is the thing this block is for, so it is a real button:
+  // bigger, glass, the same craft as the rest of the page.
+  const picture = el('button', 'track-btn primary pass-action', 'Save this pass as a picture');
   picture.type = 'button';
   picture.hidden = true;
   const form = el('form', 'city-form');
@@ -127,9 +129,9 @@ export function mountPasses(root) {
   input.name = 'city';
   input.placeholder = 'A city';
   input.setAttribute('aria-label', 'City to work out passes for');
-  const find = el('button', 'track-btn', 'Find it');
+  const find = el('button', 'track-btn pass-action', 'Find it');
   find.type = 'submit';
-  const locate = el('button', 'track-btn', 'Use my location');
+  const locate = el('button', 'track-btn pass-action', 'Use my location');
   locate.type = 'button';
   form.append(input, find, locate);
 
