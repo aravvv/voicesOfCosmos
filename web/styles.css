@@ -2636,3 +2636,12 @@ img.sheet-thing {
 .sheet-figure {
   min-width: 0;
 }
+
+/* The card's four values are the last block on the page without the material's
+   edge, and they need no more than that: a hairline above them, in the same
+   colour as every other edge, so the numbers read as a band of the card rather
+   than as three more sentences of prose. No panel, no fill. */
+.facts {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--glass-edge);
+}
