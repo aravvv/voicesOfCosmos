@@ -2162,7 +2162,12 @@ img.sheet-thing {
   gap: 0.5rem;
   height: 3.25rem;
   padding: 0 clamp(1rem, 4vw, 2rem);
-  background: rgba(6, 9, 18, 0.66);
+  /* Nearly opaque on purpose. A 0.66 film looked like better glass but it let
+     a bright photograph through behind the wordmark: over white it measured
+     2.4:1, which is unreadable. At 0.88 the worst case is a white background
+     under it, and the wordmark still holds 6.4:1 there, 8.3:1 over the sky.
+     The blur stays, so content under it is still visibly moving, out of focus. */
+  background: rgba(6, 9, 18, 0.88);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   backdrop-filter: blur(18px) saturate(1.2);
   border-bottom: 1px solid rgba(244, 239, 230, 0.07);
