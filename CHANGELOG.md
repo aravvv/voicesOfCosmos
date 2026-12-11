@@ -3,6 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-11 (late)
+
+- The station's own camera is on the card now, live from NASA, in a slot that is the same size whether the player has arrived or not, so nothing on the page jumps. On a laptop it starts by itself, muted; on a phone on mobile data nothing loads until it is tapped. Above the picture, before anyone can mistake it for a broken page, it says that the view goes dark whenever the station is over the night side, about half of every ninety minutes, because that is what a camera on the outside of a spacecraft sees. If the player will not start or NASA moves the stream, the slot says so and the photograph below it stays where it is. The map keeps updating every forty-five seconds throughout; nothing on the page ever asks to be refreshed.
+
 ## 2026-12-11 (night)
 
 - The page has a sky now, instead of a gradient: three fields of stars at different distances, the far ones small and faint and slow, the near ones larger, brighter and quicker, so there is something in front of something. Nothing twinkles. The drift follows the station's own speed, so a faster station is a faster sky, and a warm glow sits where the Sun is actually overhead on the ground below, from the same reading the card shows. It is painted on a layer pinned to the window, which also ends the seam that used to cut across the page a screenful down. The stars fade out behind the column the words sit in, and every line of text was measured against the actual pixels behind it: the worst case is 4.95 to 1, most are between 6.5 and 17 to 1.

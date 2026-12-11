@@ -29,6 +29,7 @@ import { mountPasses } from './passcard.js';
 import { stationPhoto, photoImage } from './windowview.js';
 import { expandable } from './expand.js';
 import { mountSky } from './sky.js';
+import { liveSlot } from './liveview.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
@@ -1041,6 +1042,9 @@ function showMoment(state, { saved = false } = {}) {
   const tools = cardTools(state, update, map, { saved });
   // Beside the map, because that is what it moves.
   mapFoot.after(tools.watch);
+  // The cameras come after the map and before the still photograph: where the
+  // station is, what it is seeing now, what it saw on the day it was taken.
+  tools.watch.after(liveSlot().element);
   card.append(tools.foot);
   keepTodaysPage(state.iss, state.solar);
   const diary = diaryStrip(state.iss, state.solar);
