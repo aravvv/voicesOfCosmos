@@ -2725,3 +2725,10 @@ img.sheet-thing {
   color: rgba(186, 198, 224, 0.82);
   font-variant-numeric: tabular-nums;
 }
+
+.crew-expedition {
+  margin: -0.35rem 0 0.7rem;
+  font-size: var(--t-2);
+  line-height: 1.55;
+  color: rgba(186, 198, 224, 0.88);
+}

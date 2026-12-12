@@ -130,21 +130,38 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
           `${crew.length} ${crew.length === 1 ? 'person is' : 'people are'} on the station right now`
         )
       );
+      // The expedition, named and dated, with the record it comes from: the
+      // number is only useful if a reader can check it.
+      let expeditionLine = null;
+      if (expedition) {
+        expeditionLine = el('p', 'crew-expedition');
+        // The list dates the expedition itself, and its date is a day earlier
+        // than the record's own for the current one, so the sentence says whose
+        // date it is rather than asserting a day.
+        const began = Number.isFinite(payload.expedition_start_date)
+          ? `, which this list dates to ${dayText(payload.expedition_start_date)}`
+          : '';
+        expeditionLine.append(document.createTextNode(`Expedition ${expedition}${began}. `));
+        if (typeof payload.expedition_url === 'string' && payload.expedition_url.startsWith('https://')) {
+          const record = el('a', 'crew-link', 'The expedition record');
+          record.href = payload.expedition_url;
+          record.rel = 'noreferrer';
+          expeditionLine.append(record);
+        }
+      }
       const list = el('ul', 'crew-list');
       for (const person of crew) list.append(rowFor(person));
       const source = el('p', 'crew-source');
       source.append(
         document.createTextNode(
-          `${
-            expedition ? `Expedition ${expedition}. ` : ''
-          }Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
+          `Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
         )
       );
       const link = el('a', 'crew-link', 'The list itself');
       link.href = PEOPLE_URL;
       link.rel = 'noreferrer';
       source.append(link);
-      panel.replaceChildren(head, list, source);
+      panel.replaceChildren(head, ...(expeditionLine ? [expeditionLine] : []), list, source);
       loaded = true;
     } catch (error) {
       loaded = false;
