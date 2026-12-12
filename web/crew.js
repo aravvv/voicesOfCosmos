@@ -130,6 +130,19 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
           `${crew.length} ${crew.length === 1 ? 'person is' : 'people are'} on the station right now`
         )
       );
+      // Everyone else in space, so the station's seven are in proportion. The
+      // list carries a total for all of space; the difference is the crew of
+      // Tiangong, which this panel deliberately leaves out.
+      const inSpace = Number.isFinite(payload.number) ? payload.number : null;
+      const elsewhere = inSpace !== null ? inSpace - crew.length : null;
+      if (elsewhere > 0) {
+        head.append(
+          document.createTextNode(
+            ` ${inSpace} people are in space in all; the other ${elsewhere} are on Tiangong.`
+          )
+        );
+      }
+
       // The expedition, named and dated, with the record it comes from: the
       // number is only useful if a reader can check it.
       let expeditionLine = null;
