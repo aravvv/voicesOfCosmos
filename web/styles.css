@@ -2716,3 +2716,12 @@ img.sheet-thing {
 }
 
 .passes-links .passes-forget { margin-left: 0; }
+
+/* How long each of them has been up there, quieter than the role line above it. */
+.crew-days {
+  margin: 0.15rem 0 0;
+  font-size: var(--t-1);
+  letter-spacing: 0.02em;
+  color: rgba(186, 198, 224, 0.82);
+  font-variant-numeric: tabular-nums;
+}

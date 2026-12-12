@@ -53,6 +53,13 @@ export function crewFrom(payload) {
     }));
 }
 
+/** Whole days between the launch and now, or null if the date is unusable. */
+function daysSince(seconds) {
+  if (!Number.isFinite(seconds)) return null;
+  const days = Math.floor((Date.now() - seconds * 1000) / 86400000);
+  return days >= 0 ? days : null;
+}
+
 function rowFor(person) {
   const item = el('li', 'crew-row');
   const head = el('p', 'crew-name');
@@ -74,6 +81,15 @@ function rowFor(person) {
     parts.push(when ? `${person.spacecraft}, launched ${when}` : person.spacecraft);
   }
   item.append(el('p', 'crew-role', parts.join(' · ')));
+
+  // How long they have been up there, counted from the launch date in the same
+  // file. It says it is counted, because the file does not carry a day count
+  // that can be trusted: several of its own are zero.
+  const days = daysSince(person.launched);
+  if (days !== null) {
+    const label = days === 0 ? 'launched today' : `${days} day${days === 1 ? '' : 's'} in orbit, counted from the launch date`;
+    item.append(el('p', 'crew-days', label));
+  }
   return item;
 }
 
