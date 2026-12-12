@@ -1023,6 +1023,9 @@ function diaryStrip(iss, solar) {
   wrap.setAttribute('role', 'button');
   const date = el('p', 'diary-line-date');
   const text = el('p', 'diary-line-text');
+  // A page turn changes what is in here, so a screen reader is told rather than
+  // left to discover it. Polite: it waits its turn instead of interrupting.
+  text.setAttribute('aria-live', 'polite');
   const hint = el('p', 'diary-line-hint', 'tap to turn the page');
   wrap.append(date, text, hint);
 
