@@ -1017,6 +1017,10 @@ function diaryStrip(iss, solar) {
     if (!page) return;
     date.textContent = page.date;
     text.textContent = page.lines[Math.min(lineIndex, page.lines.length - 1)] ?? '';
+    // Where you are in the diary, so turning it is a known number of taps
+    // rather than a guess. One page reads "the only page so far".
+    const where = all.length > 1 ? `page ${Math.min(pageIndex, all.length - 1) + 1} of ${all.length}` : 'the only page so far';
+    hint.textContent = `tap to turn the page · ${where}`;
   };
 
   const turn = () => {
