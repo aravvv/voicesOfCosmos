@@ -2739,3 +2739,8 @@ img.sheet-thing {
   line-height: 1.6;
   color: rgba(186, 198, 224, 0.88);
 }
+
+.diary-forget {
+  margin-top: 0.3rem;
+  font-size: var(--t-2);
+}

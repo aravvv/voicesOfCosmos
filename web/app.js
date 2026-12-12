@@ -34,7 +34,7 @@ import { photoLibrary } from './photolibrary.js';
 import { crewBlock } from './crew.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
-import { dayKey, readEntries, keepEntry, browserStore } from './keepsake.js';
+import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 // NASA's shared demo key: not a secret, rate limited, and the page copes
@@ -997,7 +997,23 @@ function diaryBlock(iss, solar) {
   // Said next to the diary rather than in a footer: this is the one thing the
   // page keeps, it keeps it here, and clearing browser data takes it away.
   const kept = el('p', 'diary-privacy', 'Pages are kept in this browser only. Nothing about them is sent anywhere.');
-  block.append(head, diaryStrip(iss, solar), kept);
+  // If it is kept, it has to be forgettable. The button says what it does and
+  // asks once, in the same place, rather than opening a dialog over the page.
+  const forget = el('button', 'link-btn diary-forget', 'Forget the pages kept here');
+  forget.type = 'button';
+  let armed = false;
+  forget.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      forget.textContent = 'Tap again and they are gone';
+      return;
+    }
+    forgetEntries(browserStore());
+    armed = false;
+    forget.textContent = 'Forgotten. Today’s page stays on the page above.';
+    forget.disabled = true;
+  });
+  block.append(head, diaryStrip(iss, solar), kept, forget);
   return block;
 }
 
