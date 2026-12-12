@@ -455,6 +455,11 @@ function actionsBlock(state) {
     const drawWave = () => {
       const ctx = wave.getContext('2d');
       if (!ctx) return;
+      // Motion is a courtesy, not the content. With reduced motion asked for,
+      // the waveform is drawn once and then left alone: a still picture of the
+      // sound rather than a bar chart that flickers at someone who asked it not
+      // to.
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const bins = started.analyser ? new Uint8Array(started.analyser.frequencyBinCount) : null;
       const bars = 48;
       const step = () => {
@@ -487,9 +492,10 @@ function actionsBlock(state) {
           ctx.fillStyle = quiet ? 'rgba(169, 163, 184, 0.3)' : 'rgba(244, 239, 230, 0.85)';
           ctx.fillRect(x, h / 2 - half, barW, half * 2);
         }
-        if (musicPlayer && musicPlayer.started === started) requestAnimationFrame(step);
+        if (!still && musicPlayer && musicPlayer.started === started) requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      if (still) setTimeout(step, 500);
+      else requestAnimationFrame(step);
     };
     drawWave();
 
