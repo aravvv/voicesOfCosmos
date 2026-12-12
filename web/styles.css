@@ -2667,3 +2667,52 @@ img.sheet-thing {
 .passes-forget {
   font-size: var(--t-3);
 }
+
+/* --- the next few passes, under the next one ---------------------------- */
+.passes-next {
+  margin: 0.1rem 0 0.7rem;
+  padding: 0;
+  list-style: none;
+}
+
+.passes-next[hidden] { display: none; }
+
+.passes-next-head {
+  font-size: var(--t-1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(186, 198, 224, 0.88);
+  margin-bottom: 0.25rem;
+}
+
+.passes-next-row {
+  font-size: var(--t-3);
+  line-height: 1.6;
+  color: rgba(186, 198, 224, 0.92);
+  font-variant-numeric: tabular-nums;
+  padding-left: 0.85rem;
+  position: relative;
+}
+
+.passes-next-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(186, 198, 224, 0.5);
+}
+
+/* The two small controls, on one line: change the place, or forget it. */
+.passes-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  align-items: center;
+  margin: 0 0 0.55rem;
+  font-size: var(--t-3);
+}
+
+.passes-links .passes-forget { margin-left: 0; }

@@ -188,10 +188,19 @@ export function mountPasses(root) {
   const basisBody = el('div', 'passes-basis-body');
   basis.append(basisBody);
 
+  // The next few passes, not just the one: someone who misses tonight wants to
+  // know whether the week has another chance in it.
+  const upcoming = el('ul', 'passes-next');
+  upcoming.hidden = true;
+
   const actions = el('p', 'note-actions');
   actions.append(picture);
-  root.append(heading, when, where, change, forget, actions, form, locateNote, keepLocation, basis);
-  where.append(document.createTextNode(`Over ${city.name}. `), change);
+  // The two small controls sit on one line under the place, rather than
+  // stacking into a column of loose links above the list of passes.
+  const links = el('p', 'passes-links');
+  links.append(change, forget);
+  root.append(heading, when, where, links, upcoming, actions, form, locateNote, keepLocation, basis);
+  where.textContent = `Over ${city.name}.`;
 
   const setBusy = (busy) => {
     find.disabled = busy;
@@ -219,10 +228,27 @@ export function mountPasses(root) {
       );
     }
 
-    where.replaceChildren(
-      document.createTextNode(`Over ${result.city.name}. `),
-      change
-    );
+    // The rest of the visible passes, each on one line, in the same shape as
+    // the first so they can be compared at a glance.
+    const later = visible.slice(1, 4);
+    if (later.length) {
+      upcoming.replaceChildren(
+        el('li', 'passes-next-head', 'Also visible from there:'),
+        ...later.map((pass) =>
+          el(
+            'li',
+            'passes-next-row',
+            `${whenFormat.format(pass.start)} to ${timeFormat.format(pass.end)}, ${pass.maxElevation}° high, ${daysAway(pass)}`
+          )
+        )
+      );
+      upcoming.hidden = false;
+    } else {
+      upcoming.hidden = true;
+      upcoming.replaceChildren();
+    }
+
+    where.textContent = `Over ${result.city.name}.`;
 
     const ageText =
       hours < 1
