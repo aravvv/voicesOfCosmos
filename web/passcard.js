@@ -54,11 +54,36 @@ export function daysAway(pass, now = new Date()) {
 function readCity() {
   try {
     const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
+    // A device location is only ever remembered because the visitor asked for
+    // it to be, which is what `kept` records. One saved by an older version of
+    // this page, before that was true, has no `kept` and is dropped here rather
+    // than quietly reused.
+    if (saved && saved.fromDevice === true && saved.kept !== true) {
+      localStorage.removeItem(CITY_KEY);
+      return DEFAULT_CITY;
+    }
     if (saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude)) return saved;
   } catch (error) {
     // A browser with storage switched off still gets the default city.
   }
   return DEFAULT_CITY;
+}
+
+/** Is there a city in this browser's storage right now? */
+function cityIsSaved() {
+  try {
+    return Boolean(localStorage.getItem(CITY_KEY));
+  } catch (error) {
+    return false;
+  }
+}
+
+function forgetCity() {
+  try {
+    localStorage.removeItem(CITY_KEY);
+  } catch (error) {
+    // Nothing to forget if it could not be written in the first place.
+  }
 }
 
 function saveCity(city) {
@@ -133,7 +158,30 @@ export function mountPasses(root) {
   find.type = 'submit';
   const locate = el('button', 'track-btn pass-action', 'Use my location');
   locate.type = 'button';
-  form.append(input, find, locate);
+  // What typing a city actually does, said where the typing happens.
+  const formNote = el(
+    'p',
+    'passes-privacy',
+    'Typing a city sends that name to Open-Meteo, a public geocoder, to find its coordinates. The city you settle on is kept in this browser so the page opens where you left it.'
+  );
+  form.append(input, find, locate, formNote);
+
+  // What the location button actually does, said where the button is.
+  const locateNote = el(
+    'p',
+    'passes-privacy',
+    'Your own location is read by this browser, used here to work out the pass, and not kept unless you choose to keep it.'
+  );
+  const keepLocation = el('button', 'link-btn', 'Keep this location on this device');
+  keepLocation.type = 'button';
+  keepLocation.hidden = true;
+
+  // Forget what was saved, and go back to the default city.
+  const forget = el('button', 'link-btn passes-forget', 'Forget this place');
+  forget.type = 'button';
+  forget.hidden = !cityIsSaved();
+  // If what is saved is the visitor's own location, the control says so.
+  if (city.fromDevice === true) forget.textContent = 'Forget my location';
 
   const basis = el('details', 'passes-basis');
   basis.append(el('summary', 'how-summary', 'How this is worked out'));
@@ -142,7 +190,7 @@ export function mountPasses(root) {
 
   const actions = el('p', 'note-actions');
   actions.append(picture);
-  root.append(heading, when, where, change, actions, form, basis);
+  root.append(heading, when, where, change, forget, actions, form, locateNote, keepLocation, basis);
   where.append(document.createTextNode(`Over ${city.name}. `), change);
 
   const setBusy = (busy) => {
@@ -199,7 +247,7 @@ export function mountPasses(root) {
       el(
         'p',
         'passes-note',
-        'Accuracy is a few seconds close to now and a few minutes at ten days out. Nothing here is stored or sent anywhere.'
+        'Accuracy is a few seconds close to now and a few minutes at ten days out. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.'
       )
     );
   };
@@ -271,6 +319,8 @@ export function mountPasses(root) {
     try {
       city = await geocode(name);
       saveCity(city);
+      forget.textContent = 'Forget this place';
+      forget.hidden = !cityIsSaved();
       await load();
     } catch (error) {
       when.textContent = `Could not find a place called ${name}. Try a nearby town or city.`;
@@ -292,8 +342,11 @@ export function mountPasses(root) {
           latitude: Number(position.coords.latitude.toFixed(3)),
           longitude: Number(position.coords.longitude.toFixed(3)),
           height: position.coords.altitude ?? 0,
+          fromDevice: true,
         };
-        saveCity(city);
+        // Not saved here. The button below is the only way this location stays
+        // on the device, and it is a choice the visitor makes with a tap.
+        keepLocation.hidden = false;
         await load();
       },
       () => {
@@ -302,6 +355,28 @@ export function mountPasses(root) {
       },
       { maximumAge: 600000, timeout: 10000 }
     );
+  });
+
+  keepLocation.addEventListener('click', () => {
+    if (city.fromDevice !== true) return;
+    // The one place a device location is written to storage, and only because
+    // this button was pressed.
+    city = { ...city, kept: true };
+    saveCity(city);
+    forget.textContent = 'Forget my location';
+    forget.hidden = !cityIsSaved();
+    keepLocation.hidden = true;
+    locateNote.textContent = 'Kept in this browser only. Forget my location removes it.';
+  });
+
+  forget.addEventListener('click', () => {
+    forgetCity();
+    city = DEFAULT_CITY;
+    forget.hidden = true;
+    keepLocation.hidden = true;
+    locateNote.textContent =
+      'Your own location is read by this browser, used here to work out the pass, and not kept unless you choose to keep it.';
+    load();
   });
 
   // Let the page paint before the maths starts.

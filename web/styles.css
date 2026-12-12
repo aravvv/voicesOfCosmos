@@ -2645,3 +2645,25 @@ img.sheet-thing {
   padding-top: var(--s-3);
   border-top: 1px solid var(--glass-edge);
 }
+
+/* --- what the page keeps, said where it keeps it ------------------------- */
+/* Small print beside the control that does the thing, not a sweeping promise
+   at the bottom of the page. Same size as the other notes, one step quieter
+   than the text around it, and never below the contrast floor. */
+.passes-privacy,
+.diary-privacy {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-2);
+  line-height: 1.55;
+  color: rgba(186, 198, 224, 0.88);
+  max-width: 62ch;
+}
+
+.diary-privacy { margin-top: var(--s-2); }
+
+.passes-forget { margin-left: 0.6rem; }
+
+.note-actions .link-btn,
+.passes-forget {
+  font-size: var(--t-3);
+}

@@ -977,7 +977,10 @@ function startRefresh(state, update) {
 function diaryBlock(iss, solar) {
   const block = el('section', 'diary-block');
   const head = el('h2', 'diary-head', 'Look what the ISS wrote in its diary today!');
-  block.append(head, diaryStrip(iss, solar));
+  // Said next to the diary rather than in a footer: this is the one thing the
+  // page keeps, it keeps it here, and clearing browser data takes it away.
+  const kept = el('p', 'diary-privacy', 'Pages are kept in this browser only. Nothing about them is sent anywhere.');
+  block.append(head, diaryStrip(iss, solar), kept);
   return block;
 }
 
