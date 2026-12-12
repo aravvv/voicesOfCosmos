@@ -2732,3 +2732,10 @@ img.sheet-thing {
   line-height: 1.55;
   color: rgba(186, 198, 224, 0.88);
 }
+
+.orbit-route {
+  margin: -0.2rem 0 var(--s-3);
+  font-size: var(--t-2);
+  line-height: 1.6;
+  color: rgba(186, 198, 224, 0.88);
+}

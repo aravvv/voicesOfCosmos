@@ -694,9 +694,20 @@ function actionsBlock(state) {
     'orbit-lede',
     `One moment is a few seconds of music. This is the whole lap: about ${lapLength} minutes of the station\u2019s life, in ${lapCount} short chapters, with the map showing where it is as it plays.`
   );
+  // What the lap actually crosses, before you press anything: the same chapters
+  // the player will play, named.
+  const crossed = [...new Set(lapInfo.chapters.map((chapter) => chapter.region))];
+  const litShare = Math.round(
+    (lapInfo.chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / lapCount) * 100
+  );
+  const orbitRoute = el(
+    'p',
+    'orbit-route',
+    `This lap crosses ${crossed.join(', ')}. ${litShare}% of it is in daylight.`
+  );
   const orbitOffer = el('p', 'orbit-offer', 'That was one moment. The whole lap is below.');
   orbitOffer.hidden = true;
-  orbitBlock.append(orbitLede, orbitOffer);
+  orbitBlock.append(orbitLede, orbitRoute, orbitOffer);
   const orbitSlot = el('div', 'orbit-slot');
   const orbitStart = el('button', 'track-btn orbit-start', 'Play the whole lap');
   orbitStart.type = 'button';
