@@ -784,7 +784,11 @@ function cardTools(state, update, map, { saved = false } = {}) {
   button.type = 'button';
   const watchStatus = el('p', 'track-status');
   watchStatus.hidden = true;
-  wrap.append(button, watchStatus);
+  // The line the map draws while it follows has no label of its own, and an
+  // unexplained mark on a map is a puzzle. Said once, where the button is.
+  const trailNote = el('p', 'track-status track-trail-note', 'The faint line on the map is the path it walked.');
+  trailNote.hidden = true;
+  wrap.append(button, watchStatus, trailNote);
 
   const foot = el('div', 'track card-actions');
   const share = el('button', 'track-btn quiet', 'Copy a link to this moment');
@@ -887,6 +891,8 @@ function cardTools(state, update, map, { saved = false } = {}) {
     if (reason === 'done') {
       watchStatus.textContent = `One minute, ${whole.format(Math.round(travelled))} km. The line it drew is on the map.`;
     }
+    // The note stays while the line is on the map, and goes when the line does.
+    trailNote.hidden = false;
   };
 
   const tick = async () => {
@@ -923,6 +929,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
     watchStatus.textContent = `${WATCH_SECONDS}s left · 0 km so far`;
     button.textContent = 'Stop following';
     button.classList.add('on');
+    trailNote.hidden = false;
     holdGlide(true);
     zoomMap(map, state.iss.latitude, state.iss.longitude, 90);
     zoomOut.hidden = false;
