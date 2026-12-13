@@ -83,6 +83,7 @@ export function mountSpine(root) {
   let tle = null;
   let lap = null;
   let nextPass = null;
+  let passTotal = 0;
   let passCity = readCity();
   let passCheckedAt = 0;
 
@@ -158,7 +159,7 @@ export function mountSpine(root) {
     if (!nextPass) {
       passMark.hidden = true;
       passLine.textContent = passCity.name
-        ? `No pass you could see from ${passCity.name} in the next ten days: the rest fall in daylight, or while the station is in the Earth’s shadow.`
+        ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} cross ${passCity.name} in the next ten days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`
         : '';
       return;
     }
@@ -184,6 +185,7 @@ export function mountSpine(root) {
     passCity = readCity();
     const passes = findPassesCached(tle, passCity, { days: 10, minElevation: 10 });
     nextPass = passes.find((pass) => pass.visible) ?? null;
+    passTotal = passes.length;
     passCheckedAt = Date.now();
     drawPass();
   };

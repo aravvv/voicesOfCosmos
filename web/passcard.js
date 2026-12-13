@@ -221,7 +221,9 @@ export function mountPasses(root) {
       // "No visible pass" on its own reads as a broken page. It is the rule
       // being right: every pass in the window falls either in daylight or while
       // the station is in the Earth's shadow, and neither can be seen.
-      when.textContent = `No pass you could see from ${result.city.name} in the next ${SEARCH_DAYS} days. The rest fall in daylight, or while the station is in the Earth’s shadow.`;
+      when.textContent = `${passes.length} pass${passes.length === 1 ? '' : 'es'} cross ${
+        result.city.name
+      } in the next ${SEARCH_DAYS} days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`;
       when.classList.add('passes-none');
     } else {
       when.classList.remove('passes-none');
