@@ -88,6 +88,19 @@ export function photoLibrary() {
     strip.append(thumb);
   });
 
+  // Left and right walk the strip, the way a row of pictures should. The
+  // browser scrolls a focused thumb into view on its own, so this only has to
+  // move the choice and the focus.
+  strip.addEventListener('keydown', (event) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + PHOTOS.length) % PHOTOS.length;
+    index = next;
+    draw();
+    strip.children[next]?.focus();
+  });
+
   root.append(head, note, main, strip);
   draw();
   return root;
