@@ -621,7 +621,13 @@ function actionsBlock(state) {
     };
     requestAnimationFrame(readLevel);
 
+    let finished = false;
     toggle.addEventListener('click', () => {
+      if (finished) {
+        const fresh = buildOrbit();
+        view.replaceWith(fresh);
+        return;
+      }
       if (started.paused) {
         started.resume();
         toggle.textContent = 'Pause';
@@ -661,7 +667,14 @@ function actionsBlock(state) {
     started.done.then(() => {
       if (!orbitPlayer || orbitPlayer.started !== started) return;
       orbitPlayer = null;
+      finished = true;
       markTab('orbit', false);
+      // A lap that has finished is finished. Say it, and offer the lap again.
+      status.textContent = `· finished · ${clock(total)} of lap`;
+      toggle.textContent = 'Play the lap again';
+      stop.hidden = true;
+      progress.textContent = clock(total);
+      visual.paint(total);
     });
 
     orbitPlayer = { started, view };
