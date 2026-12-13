@@ -18,6 +18,15 @@
 <meta property="og:image:alt" content="A postcard of the station's last reading: the part of Earth it is over, a small map with a dot on it, the numbers, and one line of its diary.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- The four hosts this page talks to before it can show a reading. Opening the
+     connection while the stylesheet is still arriving takes a round trip off
+     every one of them; the player is included because the camera slot is on the
+     page from the first paint. -->
+<link rel="preconnect" href="https://api.wheretheiss.at" crossorigin>
+<link rel="preconnect" href="https://services.swpc.noaa.gov" crossorigin>
+<link rel="preconnect" href="https://api.nasa.gov" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
