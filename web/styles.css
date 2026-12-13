@@ -2746,3 +2746,35 @@ img.sheet-thing {
 }
 
 .crew-again { margin-top: 0.5rem; font-size: var(--t-2); }
+
+/* --- the way past the front of the page -------------------------------- */
+/* A keyboard reader should not have to tab through the masthead, the headline
+   and four controls to reach the reading. This is invisible until it is
+   focused, and then it is a real button at the top of the window. */
+.skip {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 60;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+  color: var(--ink);
+  font-size: var(--t-3);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 240ms var(--ease-glass);
+}
+
+.skip:focus-visible,
+.skip:focus {
+  transform: none;
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip { transition: none; }
+}
