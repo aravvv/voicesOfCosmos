@@ -2778,3 +2778,17 @@ img.sheet-thing {
 @media (prefers-reduced-motion: reduce) {
   .skip { transition: none; }
 }
+
+/* What the page says when the browser will not run it. */
+.noscript {
+  margin: var(--s-4) 0;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+  color: var(--ink);
+  font-size: var(--t-3);
+  line-height: 1.6;
+  max-width: 46ch;
+}
