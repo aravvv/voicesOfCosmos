@@ -7,7 +7,7 @@
 // set was used and how old it is, so a stale one cannot pass itself off as
 // current.
 
-import { parseTle, findPassesCached, ageHours, TLE_URL } from './passes.js';
+import { parseTle, findPassesCached, ageHours, compass, TLE_URL } from './passes.js';
 import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
@@ -222,9 +222,14 @@ export function mountPasses(root) {
       when.classList.add('passes-none');
     } else {
       when.classList.remove('passes-none');
+      const facing = compass(next.peakAzimuth);
       when.replaceChildren(
         document.createTextNode(`${whenFormat.format(next.start)} to ${timeFormat.format(next.end)}. `),
-        el('span', 'passes-soft', `${next.maxElevation}° high, ${duration(next.seconds)} long, ${daysAway(next)}.`)
+        el(
+          'span',
+          'passes-soft',
+          `${next.maxElevation}° high, ${duration(next.seconds)} long, ${daysAway(next)}${facing ? `, highest in the ${facing}` : ''}.`
+        )
       );
     }
 
@@ -234,13 +239,14 @@ export function mountPasses(root) {
     if (later.length) {
       upcoming.replaceChildren(
         el('li', 'passes-next-head', 'Also visible from there:'),
-        ...later.map((pass) =>
-          el(
+        ...later.map((pass) => {
+          const facing = compass(pass.peakAzimuth);
+          return el(
             'li',
             'passes-next-row',
-            `${whenFormat.format(pass.start)} to ${timeFormat.format(pass.end)}, ${pass.maxElevation}° high, ${daysAway(pass)}`
-          )
-        )
+            `${whenFormat.format(pass.start)} to ${timeFormat.format(pass.end)}, ${pass.maxElevation}° high${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
+          );
+        })
       );
       upcoming.hidden = false;
     } else {
