@@ -395,7 +395,16 @@ function actionsBlock(state) {
 
     view.append(line, wave, controls, how);
 
+    // The piece has an end, and a player that keeps saying "playing" after the
+    // last note is telling the reader something untrue. When it finishes the
+    // line says so and the button offers the piece again.
+    let finished = false;
     toggle.addEventListener('click', () => {
+      if (finished) {
+        const fresh = buildListen();
+        view.replaceWith(fresh);
+        return;
+      }
       if (started.paused) {
         started.resume();
         toggle.textContent = 'Pause';
@@ -520,7 +529,12 @@ function actionsBlock(state) {
     started.done.then(() => {
       if (!musicPlayer || musicPlayer.started !== started) return;
       musicPlayer = null;
+      finished = true;
       markTab('listen', false);
+      status.textContent = '· finished';
+      toggle.textContent = 'Play it again';
+      stop.hidden = true;
+      progress.textContent = clock(started.elapsed());
     });
 
     musicPlayer = { started, view };
