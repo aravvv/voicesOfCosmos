@@ -115,10 +115,15 @@ export function mountSpine(root) {
     const band = lap.bands.find((candidate) => elapsed >= candidate.from && elapsed <= candidate.to) ?? lap.bands[0];
     const where = band && band.lit ? 'In sunlight' : "In the Earth's shadow";
     const change = nextLightChange(lap, new Date());
-    const next = change
-      ? `${change.lit ? 'daylight' : 'the shadow'} ${minutesFromNow(change.seconds)}`
-      : 'until the lap ends';
-    nowLine.textContent = `${where} · ${next}`;
+    // Both halves of this line are about the station, not about the ground: it
+    // is in shadow now, and the shadow ends in 43 minutes. Written as a change
+    // with a verb, because "in the Earth's shadow · daylight now" reads as a
+    // contradiction when it means sunlight starts now. The ground below is a
+    // different fact and it is stated in the card, not here.
+    const starts = change
+      ? `${change.lit ? 'sunlight' : 'the shadow'} starts ${minutesFromNow(change.seconds)}`
+      : '';
+    nowLine.textContent = starts ? `${where} · ${starts}` : `${where} until the lap ends`;
     strip.setAttribute('aria-label', `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes: ${where.toLowerCase()}`);
   };
 
@@ -152,7 +157,9 @@ export function mountSpine(root) {
   const drawPass = () => {
     if (!nextPass) {
       passMark.hidden = true;
-      passLine.textContent = passCity.name ? `No visible pass over ${passCity.name} in the next ten days.` : '';
+      passLine.textContent = passCity.name
+        ? `No pass you could see from ${passCity.name} in the next ten days: the rest fall in daylight, or while the station is in the Earth’s shadow.`
+        : '';
       return;
     }
     // The pass is getting closer, so this one line is allowed to say so.
