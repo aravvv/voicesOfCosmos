@@ -174,7 +174,16 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
       link.href = PEOPLE_URL;
       link.rel = 'noreferrer';
       source.append(link);
-      panel.replaceChildren(head, ...(expeditionLine ? [expeditionLine] : []), list, source);
+      // The list is read once and kept for the visit, so it needs a way to be
+      // read again without reloading the page.
+      const again = el('button', 'link-btn crew-again', 'Read the list again');
+      again.type = 'button';
+      again.addEventListener('click', () => {
+        loaded = false;
+        load();
+      });
+
+      panel.replaceChildren(head, ...(expeditionLine ? [expeditionLine] : []), list, source, again);
       loaded = true;
     } catch (error) {
       loaded = false;
