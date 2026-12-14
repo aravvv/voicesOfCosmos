@@ -14,14 +14,15 @@
 // cannot make this fail, and a page that stops working cannot hide behind one.
 
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { NOT_PUBLISHED, stageSite } from '../../../tools/stage-site.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const site = resolve(here, '..', '..');
 
 // --- the reading every stub agrees on ------------------------------------
 // Fixed, not "now", so a run at 3am and a run at noon see the same page.
@@ -76,7 +77,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-function startServer() {
+function startServer(site) {
   const server = createServer(async (request, response) => {
     let path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (path.endsWith('/')) path += 'index.html';
@@ -293,7 +294,16 @@ async function main() {
     process.exit(2);
   }
 
-  const server = await startServer();
+  // The same staged copy the deploy uploads: web/ minus the checks. The check
+  // therefore reads the bytes a visitor would get, not the folder we edit.
+  const staged = await stageSite(await mkdtemp(join(tmpdir(), 'voc-site-')));
+  for (const name of NOT_PUBLISHED) {
+    const present = await stat(join(staged, name)).then(() => true, () => false);
+    check(`the copy that publishes leaves ${name}/ behind`, !present, present ? `${name}/ is in the staged copy` : 'left out');
+  }
+  check('the copy that publishes has a page in it', existsSync(join(staged, 'index.html')), staged);
+
+  const server = await startServer(staged);
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await puppeteer.launch({
     executablePath: chrome,
@@ -405,6 +415,7 @@ async function main() {
   } finally {
     await browser.close();
     await new Promise((done) => server.close(done));
+    await rm(staged, { recursive: true, force: true });
   }
 
   finish(hosts);
