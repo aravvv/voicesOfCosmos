@@ -105,11 +105,27 @@ Without an `OPENAI_API_KEY` the diary entry is written from templates filled wit
 
 ## Tests
 
+The Python pipeline:
+
 ```bash
 python -m pytest
 ```
 
-The tests need no network: they use a fixed snapshot and check the region lookup, the telemetry-to-music mapping and a full entry written to disk.
+Those tests need no network: they use a fixed snapshot and check the region lookup, the telemetry-to-music mapping and a full entry written to disk.
+
+The page, from the repo root:
+
+```bash
+npm ci                 # once: the one dev dependency, puppeteer-core
+npm test               # the unit tests in web/test/
+npm run test:browser   # one browser round trip over the real page
+```
+
+`npm test` imports what the page exports and checks the arithmetic: the region lookup, the music mapping, the moment encoder, the pass finder, the diary store.
+
+`npm run test:browser` does what a person does. It serves `web/`, stubs every upstream feed, opens the page in a real Chrome, presses "Copy a link to this moment", and opens the link the page produced in a browser that has never been to the page. It then requires the kept banner, the same reading in the same place, a listen control that actually makes sound, and the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The feeds are stubbed, so a quiet NOAA or an exhausted NASA key cannot make it pass or fail.
+
+Both run in the Pages workflow before anything is uploaded, so a page that cannot pass its checks does not publish. Chrome is either the one already on the machine or one downloaded with `@puppeteer/browsers`; `VOC_CHROME=/path/to/chrome` points the check at a specific browser.
 
 ## How the music is built
 
