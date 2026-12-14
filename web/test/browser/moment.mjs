@@ -239,6 +239,18 @@ const readCard = (page) =>
       value: row.querySelector('dd')?.textContent?.trim() ?? '',
     })),
     errorCard: Boolean(document.querySelector('.card-error')),
+    askButton: (() => {
+      const ask = document.getElementById('ask');
+      if (!ask) return null;
+      const box = ask.getBoundingClientRect();
+      return { display: getComputedStyle(ask).display, width: Math.round(box.width), height: Math.round(box.height) };
+    })(),
+    crewBox: (() => {
+      const crew = document.getElementById('crew');
+      if (!crew) return null;
+      const box = crew.getBoundingClientRect();
+      return { height: Math.round(box.height) };
+    })(),
     savedBanner: document.querySelector('.saved-kicker')?.textContent?.trim() ?? null,
     savedLine: document.querySelector('.saved-line')?.textContent?.trim() ?? null,
     liveCamera: Boolean(document.querySelector('#story .live, #story iframe, #story video')),
@@ -328,6 +340,15 @@ async function main() {
     const before = await readCard(live.page);
     check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
 
+    // The ask button is for the first reading. Once the card is there it has to
+    // be gone: it stayed on the page saying "Asking the station..." for days,
+    // because a display set in the stylesheet beat the browser's [hidden] rule.
+    check(
+      'the ask button is gone once the reading is there',
+      before.askButton && before.askButton.display === 'none' && before.askButton.height === 0,
+      JSON.stringify(before.askButton)
+    );
+
     // 2. The control a person presses, pressed for real.
     const shared = await tagButton(live.page, 'Copy a link to this moment', 'voc-share');
     check('the share control is on the card', shared, 'Copy a link to this moment');
@@ -392,6 +413,7 @@ async function main() {
     check('the kept card is not the error card', !after.errorCard, 'card-error present: ' + after.errorCard);
     check('no live camera inside a kept moment', !after.liveCamera, 'a .live figure or a video/iframe in the story');
     check('no crew list claiming to be about now', after.crewHidden === true && after.crewRows === 0, `hidden=${after.crewHidden} rows=${after.crewRows}`);
+    check('and no empty gap where the crew was', after.crewBox?.height === 0, JSON.stringify(after.crewBox));
 
     // 4. The listen control on the kept page makes sound, and the same piece.
     const savedListen = await pressListen(saved.page, 'voc-listen-saved');
