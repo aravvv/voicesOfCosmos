@@ -44,6 +44,11 @@ export function expandable(element, what, options = {}) {
     closeSheet();
 
     const sheet = el('div', 'sheet');
+    // It is a dialog over the page, so it says so, and the page behind it is
+    // not reachable while it is open.
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', `${what}, bigger`);
     const body = el('div', 'sheet-body');
     const copy = element.cloneNode(true);
     copy.removeAttribute('role');
@@ -92,6 +97,13 @@ export function expandable(element, what, options = {}) {
     close.addEventListener('click', (event) => {
       event.stopPropagation();
       closeSheet();
+    });
+    // Tab stays inside: the sheet has one control, so Tab and Shift-Tab keep
+    // the focus on it rather than walking off into a page nobody can see.
+    sheet.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      event.preventDefault();
+      close.focus({ preventScroll: true });
     });
     open = { sheet, restoreFocus: element };
     close.focus({ preventScroll: true });
