@@ -80,7 +80,9 @@ export function liveSlot(reading = null) {
   link.target = '_blank';
   link.rel = 'noreferrer';
   foot.append(
-    document.createTextNode('If the player will not start, or says the stream is unavailable, watch it at NASA: '),
+    document.createTextNode(
+      'If the player will not start, or asks you to prove you are not a robot, that is YouTube\u2019s check rather than this page\u2019s, and the stream is always at NASA: '
+    ),
     link
   );
 
