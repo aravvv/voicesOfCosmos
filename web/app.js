@@ -1159,6 +1159,9 @@ function showMoment(state, { saved = false } = {}) {
   // after the ask button, before the reading.
   const actions = actionsBlock(state);
   aside.replaceChildren(diaryBlock(state.iss, state.solar), actions.listenBlock, actions.orbitBlock);
+  // The crew list is the one block that would be about now rather than about
+  // the moment being shown, and the banner above says nothing here is live.
+  crew.hidden = saved;
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else {
