@@ -15,7 +15,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing publishes until this job is green. It runs the unit tests, then one
+  # browser round trip over the page a visitor actually gets: a reading, the
+  # share control, and the link it hands out, opened in a browser that has never
+  # been to the page. The day a shared link opened to nothing, every unit test
+  # was green, so the check that would have caught it has to be in here.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install what the checks need
+        run: npm ci
+
+      - name: The unit tests
+        run: npm test
+
+      - name: A Chrome to open the page with
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "using $(command -v google-chrome)"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "using $(command -v chromium)"
+          else
+            echo "no browser on this machine; downloading one"
+            npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/.cache/puppeteer"
+          fi
+
+      - name: A browser opens the page, presses share, and opens the link
+        run: npm run test:browser
+
   deploy:
+    needs: check
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
