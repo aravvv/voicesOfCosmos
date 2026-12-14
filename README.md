@@ -127,6 +127,8 @@ npm run test:browser   # one browser round trip over the real page
 
 Both run in the Pages workflow before anything is uploaded, so a page that cannot pass its checks does not publish. Chrome is either the one already on the machine or one downloaded with `@puppeteer/browsers`; `VOC_CHROME=/path/to/chrome` points the check at a specific browser.
 
+What publishes is not `web/` itself but a staged copy of it with the checks left out: `node tools/stage-site.mjs dist` builds it, the deploy uploads `dist/`, and the browser check serves that same staged copy. So the page does not ship its own test file, and the bytes that were checked are the bytes that were uploaded.
+
 ## How the music is built
 
 | Reading | Musical decision |

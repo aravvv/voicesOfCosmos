@@ -9,6 +9,8 @@ someone who visited the day before.
 
 - Nothing publishes until those checks pass. The Pages workflow runs the unit tests and then that browser round trip, and only a page that passes both is uploaded.
 
+- The page no longer ships its own test file. What publishes is a staged copy of the page with the checks left out, and the browser check serves that same copy, so the thing that was checked and the thing that was uploaded are the same.
+
 ## 2026-12-14
 
 - Shared moments work again. Opening a kept link threw and rendered nothing at all, so every "Copy a link to this moment" link the page had ever handed out was dead; the saved path returned a different shape than the page read, and the exception took the rest of the page with it.
