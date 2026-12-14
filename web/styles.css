@@ -176,6 +176,14 @@ html, body {
   color: var(--ink-soft);
 }
 
+/* Anything the page hides stays hidden.
+   The browser's own `[hidden] { display: none }` rule loses to any display the
+   page sets on the element, because a page's styles beat the browser's. So the
+   ask button stayed on the page under the pass line, still saying "Asking the
+   station..." after the station had answered, and the crew list left a gap in a
+   kept moment. Said once here instead of patching each component. */
+[hidden] { display: none !important; }
+
 .ask {
   display: inline-flex;
   align-items: center;

@@ -11,6 +11,12 @@ someone who visited the day before.
 
 - The page no longer ships its own test file. What publishes is a staged copy of the page with the checks left out, and the browser check serves that same copy, so the thing that was checked and the thing that was uploaded are the same.
 
+- The ask button no longer sits under the pass line saying "Asking the station..." after the station has answered. It was hidden with an attribute the page's own stylesheet overrode, so hidden meant nothing on the elements that set their own display: every visitor got a dead pill where a button used to be. Hidden now means hidden everywhere, which also closes the gap a kept moment left where the crew list goes.
+
+- The card says what it actually does instead of inviting a tap that is not there: it asks the station again every forty-five seconds, and the dot keeps moving between answers. A kept moment says the opposite, because nothing in it is asking.
+
+- The browser check looks at what a person can see, not only at what is in the page: the ask button has to be gone once the reading is there, and a kept moment has to leave no gap where the crew list was. The first one fails on the old stylesheet, which is how the dead pill was found.
+
 ## 2026-12-14
 
 - Shared moments work again. Opening a kept link threw and rendered nothing at all, so every "Copy a link to this moment" link the page had ever handed out was dead; the saved path returned a different shape than the page read, and the exception took the rest of the page with it.
