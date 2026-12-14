@@ -41,6 +41,10 @@ export const PHOTOS = [
   {
     id: 'iss075e0103110',
     file: 'photos/iss075e0103110.jpg',
+    // The same frame at 640 wide, for phones: the full one is 1280 and 48 to
+    // 133 kB, which is a lot of bytes for a 380 pixel screen.
+    small: 'photos/iss075e0103110-640.jpg',
+    mid: 'photos/iss075e0103110-900.jpg',
     date: '2026-09-09T00:00:00Z',
     credit: 'NASA/Jessica Meir',
     title: 'The sun illuminating a cloudy Pacific Ocean',
@@ -50,6 +54,10 @@ export const PHOTOS = [
   {
     id: 'iss075e0102764',
     file: 'photos/iss075e0102764.jpg',
+    // The same frame at 640 wide, for phones: the full one is 1280 and 48 to
+    // 133 kB, which is a lot of bytes for a 380 pixel screen.
+    small: 'photos/iss075e0102764-640.jpg',
+    mid: 'photos/iss075e0102764-900.jpg',
     date: '2026-09-08T00:00:00Z',
     credit: 'NASA/Jessica Meir',
     title: 'Nighttime view of the United States from the International Space Station',
@@ -59,6 +67,10 @@ export const PHOTOS = [
   {
     id: 'iss074e0796136',
     file: 'photos/iss074e0796136.jpg',
+    // The same frame at 640 wide, for phones: the full one is 1280 and 48 to
+    // 133 kB, which is a lot of bytes for a 380 pixel screen.
+    small: 'photos/iss074e0796136-640.jpg',
+    mid: 'photos/iss074e0796136-900.jpg',
     date: '2026-07-06T00:00:00Z',
     credit: 'NASA/Chris Williams',
     title: 'Noctilucent clouds pictured above far western Kazakhstan',
@@ -68,6 +80,10 @@ export const PHOTOS = [
   {
     id: 'iss074e0791058',
     file: 'photos/iss074e0791058.jpg',
+    // The same frame at 640 wide, for phones: the full one is 1280 and 48 to
+    // 133 kB, which is a lot of bytes for a 380 pixel screen.
+    small: 'photos/iss074e0791058-640.jpg',
+    mid: 'photos/iss074e0791058-900.jpg',
     date: '2026-07-01T00:00:00Z',
     credit: 'ESA/Sophie Adenot',
     title: 'Clouds surround the rugged peaks of the Andes mountain range',
@@ -77,6 +93,10 @@ export const PHOTOS = [
   {
     id: 'iss074e0556690',
     file: 'photos/iss074e0556690.jpg',
+    // The same frame at 640 wide, for phones: the full one is 1280 and 48 to
+    // 133 kB, which is a lot of bytes for a 380 pixel screen.
+    small: 'photos/iss074e0556690-640.jpg',
+    mid: 'photos/iss074e0556690-900.jpg',
     date: '2026-05-05T00:00:00Z',
     credit: 'NASA/Jessica Meir',
     title: "The last rays of an orbital sunset illuminate Earth's atmosphere and the cloud tops",

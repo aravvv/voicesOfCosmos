@@ -65,7 +65,11 @@ export function liveSlot(reading = null) {
   poster.type = 'button';
   // A photograph the crew took, under everything: if the player is blocked or
   // slow, the slot is a real picture of the station's view, not a dark hole.
-  const backdrop = PHOTOS && PHOTOS[0] ? PHOTOS[0].file : null;
+  // The 900 wide cut, not the 1280: this sits under a dark gradient at the
+  // size of the slot, and a background image cannot offer the browser a choice
+  // of widths, so the smaller one is the only way not to send phones the full
+  // frame.
+  const backdrop = PHOTOS && PHOTOS[0] ? PHOTOS[0].mid || PHOTOS[0].file : null;
   if (backdrop) poster.style.backgroundImage = `linear-gradient(180deg, rgba(5, 7, 14, 0.25), rgba(5, 7, 14, 0.7)), url('${backdrop}')`;
   poster.append(el('span', 'live-play'), el('span', 'live-poster-text', "The station's cameras, live"));
   slot.append(poster);

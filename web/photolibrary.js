@@ -53,7 +53,18 @@ export function photoLibrary() {
   const draw = () => {
     const photo = PHOTOS[index];
     if (!photo) return;
-    image.src = photo.file;
+    // Two sizes, so a phone downloads the 640 version and a laptop the full
+    // one. The full frame is still the fallback for anything without srcset.
+    image.src = photo.small || photo.file;
+    if (photo.small) {
+      // Three widths, and the browser picks the smallest that covers its own
+      // pixels: a 380 pixel phone at double density asks for about 760, so it
+      // takes the 900 file rather than the 1280 one.
+      image.srcset = `${photo.small} 640w, ${photo.mid || photo.file} 900w, ${photo.file} 1280w`;
+      image.sizes = '(max-width: 520px) calc(100vw - 48px), min(1160px, 92vw)';
+    } else {
+      image.removeAttribute('srcset');
+    }
     image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
     title.textContent = photo.title || '';
     caption.textContent = photo.caption || '';
@@ -76,7 +87,13 @@ export function photoLibrary() {
     thumb.setAttribute('role', 'listitem');
     thumb.setAttribute('aria-label', photo.title || `Photograph ${i + 1}`);
     const img = el('img');
-    img.src = photo.file;
+    // A thumb is 83 pixels wide: the 640 file is already more than enough at
+    // twice that density, so the strip never pulls the full frame.
+    img.src = photo.small || photo.file;
+    if (photo.small) {
+      img.srcset = `${photo.small} 640w, ${photo.mid || photo.file} 900w`;
+      img.sizes = '84px';
+    }
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
