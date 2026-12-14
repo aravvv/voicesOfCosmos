@@ -158,7 +158,20 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // at the foot of it, where it explains what the station saw on the day the
   // picture was taken rather than competing with what it is seeing now.
   card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
-  card.append(el('p', 'note', 'The numbers never sit still. Ask again in a minute and it will be somewhere else.'));
+  // The card asks again on its own, so the sentence says that rather than
+  // pointing at a button that is not there. In a kept moment there is nothing
+  // asking at all, and the sentence says that instead.
+  card.append(
+    el(
+      'p',
+      'note',
+      saved
+        ? 'These are the numbers from that moment. Nothing here is asking the station again.'
+        : `The numbers never sit still. This card asks the station again every ${Math.round(
+            REFRESH_MS / 1000
+          )} seconds, and the dot keeps moving in between.`
+    )
+  );
 
   // The two numbers that move between readings travel from the old value to the
   // new one, so a change is something you can see rather than a jump. Everything
