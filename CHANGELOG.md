@@ -3,6 +3,48 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-15
+
+- The page is checked the way a visitor meets it before anything is published. A browser opens the page, presses "Copy a link to this moment", and opens the link it made in a browser that has never been to the page; the check then requires the kept banner, the same reading in the same place, and a listen control that makes sound and plays the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The station and NASA are stubbed, so a quiet feed cannot make it fail. This is the check that was missing when every unit test was green and every shared link was dead.
+
+- Nothing publishes until those checks pass. The Pages workflow runs the unit tests and then that browser round trip, and only a page that passes both is uploaded.
+
+## 2026-12-14
+
+- Shared moments work again. Opening a kept link threw and rendered nothing at all, so every "Copy a link to this moment" link the page had ever handed out was dead; the saved path returned a different shape than the page read, and the exception took the rest of the page with it.
+
+- A kept moment no longer carries today's crew list. Everything else in it is the moment someone kept; a list of who is up there now was the one thing that was not.
+
+- The share preview is the card the page draws: 1200 by 630, with the reading on it, so a link pasted into a chat looks like the page instead of a blank frame.
+
+- The page can be kept on a home screen: a manifest, a name, the sky's own colours, and an icon drawn from the same sky rather than a screenshot.
+
+- When the station is not answering, the card says which feed failed, what is missing because of it, and offers to ask again, instead of an empty card.
+
+- The crew list says where each of them is from, beside the days each has been up there.
+
+- The diary says it keeps one page a day, and that clearing browser data takes it away. Said next to the pages, not in a footer.
+
+- The robot check is named before it happens to someone: if NASA's image search refuses, the block says so in a sentence rather than going quiet.
+
+- The diary sheet is a dialog now: the keyboard goes into it, the rest of the page goes quiet for a screen reader, and Escape closes it.
+
+- The photographs are fetched at the size they are shown rather than the size they were saved, which takes a phone's library from about 1.4 MB to about a third of that.
+
+## 2026-12-13
+
+- Two status lines said two things at once. The light line under the orbit strip now says which fact it is about ("sunlight starts in 43 min", "in the Earth's shadow until the lap ends"), and the pass line gives the count: 26 passes cross the city in ten days and none can be seen, because each one falls in daylight or while the station is in shadow.
+
+- The page says why it needs JavaScript, the footer points at the code, the player stops saying "playing" when the piece has ended, the lap says when it is over, the line on the map says what it is, the crew list can be read again without reloading, arrow keys walk the photograph strip, and there is a way past the front of the page for keyboard readers.
+
+## 2026-12-12
+
+- The diary says which page you are on, tells a screen reader when it turns, and can be forgotten with one button that asks once.
+- The crew list says how long each of them has been up there, which expedition it is, and who it leaves out.
+- The pass block shows the next few passes, not just the one, and says which way to face.
+- The orbit says what it will cross before you press play, and the waveform holds still for anyone who asked for less motion.
+- The page says what it actually keeps, beside the thing that keeps it.
+
 ## 2026-12-11 (late)
 
 - The station's own camera is on the card now, live from NASA, in a slot that is the same size whether the player has arrived or not, so nothing on the page jumps. On a laptop it starts by itself, muted; on a phone on mobile data nothing loads until it is tapped. Above the picture, before anyone can mistake it for a broken page, it says that the view goes dark whenever the station is over the night side, about half of every ninety minutes, because that is what a camera on the outside of a spacecraft sees. If the player will not start or NASA moves the stream, the slot says so and the photograph below it stays where it is. The map keeps updating every forty-five seconds throughout; nothing on the page ever asks to be refreshed.
