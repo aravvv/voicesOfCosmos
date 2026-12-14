@@ -49,6 +49,7 @@ export function crewFrom(payload) {
       position: person.position || '',
       spacecraft: person.spacecraft || '',
       launched: Number.isFinite(person.launched) ? person.launched : null,
+      country: typeof person.country === 'string' ? person.country : '',
       url: typeof person.url === 'string' ? person.url : '',
     }));
 }
@@ -75,7 +76,10 @@ function rowFor(person) {
 
   const parts = [];
   if (person.position) parts.push(person.position);
-  if (person.agency) parts.push(person.agency);
+  // The agency says who sent them; the country says where they are from, and
+  // the two are not the same thing for an astronaut flying someone else's ship.
+  const from = person.agency && person.country ? `${person.agency}, ${person.country}` : person.agency || person.country;
+  if (from) parts.push(from);
   if (person.spacecraft) {
     const when = dayText(person.launched);
     parts.push(when ? `${person.spacecraft}, launched ${when}` : person.spacecraft);
