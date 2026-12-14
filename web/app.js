@@ -862,8 +862,12 @@ function cardTools(state, update, map, { saved = false } = {}) {
   });
 
   if (saved) {
+    // A kept moment has nothing to follow and nothing live in it, so the
+    // follow control goes. It still returns the same shape: this used to return
+    // the element alone, and showMoment read .watch off it and threw, which
+    // took the whole page with it for anyone who opened a shared link.
     button.hidden = true;
-    return wrap;
+    return { watch: wrap, foot };
   }
 
   // The map already moves on its own. This is the deliberate version: ask the
@@ -1145,7 +1149,9 @@ function showMoment(state, { saved = false } = {}) {
   mapFoot.after(tools.watch);
   // The cameras come after the map and before the still photograph: where the
   // station is, what it is seeing now, what it saw on the day it was taken.
-  tools.watch.after(liveSlot(state.iss).element);
+  // Not in a kept moment: a live camera inside a reading labelled "as it was"
+  // would be the page showing the present under a picture of the past.
+  if (!saved) tools.watch.after(liveSlot(state.iss).element);
   card.append(tools.foot);
   keepTodaysPage(state.iss, state.solar);
   // The diary is a priority block, not a footnote under the card: it sits in
