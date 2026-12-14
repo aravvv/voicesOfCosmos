@@ -1,0 +1,14 @@
+{
+  "name": "voices-of-cosmos",
+  "private": true,
+  "type": "module",
+  "description": "The checks that run before the page is published: the unit tests, and one browser round trip over the real page.",
+  "scripts": {
+    "test": "node --test web/test/*.test.mjs",
+    "test:browser": "node web/test/browser/moment.mjs",
+    "check": "npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

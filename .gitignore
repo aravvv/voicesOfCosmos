@@ -208,3 +208,6 @@ __marimo__/
 
 # rendered audio, regenerate with src/audio_renderer.py
 entries/audio/*.wav
+
+# node_modules for the checks that run before a deploy
+node_modules/

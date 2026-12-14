@@ -1,0 +1,444 @@
+// One browser round trip over the real page, not over its functions.
+//
+// The unit tests import what the page exports. That is why they were all green
+// on the morning a shared moment link opened to a blank page: nothing in them
+// presses a button, copies a link, or loads a URL. This check does the thing a
+// person does - reads the card, presses "Copy a link to this moment", opens the
+// link it produced in a browser that has never been to the page - and requires
+// what makes the link worth sending: the banner saying it is a kept moment, the
+// same reading, and a listen control that actually makes sound. It also fails
+// on any page error, on a live camera inside a kept moment, and on a crew list
+// that claims to be about now.
+//
+// The upstream feeds are stubbed, so a quiet NOAA or a rate-limited NASA key
+// cannot make this fail, and a page that stops working cannot hide behind one.
+
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = resolve(here, '..', '..');
+
+// --- the reading every stub agrees on ------------------------------------
+// Fixed, not "now", so a run at 3am and a run at noon see the same page.
+
+const READING = {
+  latitude: 12.418,
+  longitude: 77.611,
+  altitude: 421.3,
+  velocity: 27586,
+  visibility: 'daylight',
+  timestamp: 1765800000,
+};
+
+const TLE = {
+  line1: '1 25544U 98067A   26348.90453227  .00007782  00000+0  14493-3 0  9999',
+  line2: '2 25544  51.6308 140.5419 0007170 119.4032 240.7674 15.49842334599303',
+};
+
+const CREW = {
+  number: 10,
+  iss_expedition: 75,
+  expedition_start_date: '2026-09-27',
+  people: [
+    { name: 'Stub Commander', agency: 'NASA', position: 'Commander', spacecraft: 'Crew-12', launched: 1760000000, country: 'USA', iss: true },
+    { name: 'Stub Flight Engineer', agency: 'ESA', position: 'Flight Engineer', spacecraft: 'Crew-12', launched: 1760000000, country: 'Denmark', iss: true },
+  ],
+};
+
+// A 1x1 transparent PNG, so an image the page asks for is answered rather than
+// aborted: an aborted image logs a console error that would be noise, not a bug.
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+// --- a static server for the folder Pages publishes ----------------------
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+function startServer() {
+  const server = createServer(async (request, response) => {
+    let path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const file = join(site, path);
+    if (!file.startsWith(site + sep)) {
+      response.writeHead(403).end('outside the site');
+      return;
+    }
+    try {
+      const body = await readFile(file);
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+    } catch (error) {
+      response.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
+    }
+  });
+  return new Promise((ready) => server.listen(0, '127.0.0.1', () => ready(server)));
+}
+
+// --- the browser on this machine ----------------------------------------
+
+function findChrome() {
+  const candidates = [
+    process.env.VOC_CHROME,
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  for (const path of candidates) {
+    if (existsSync(path)) return path;
+  }
+  // A Chrome that @puppeteer/browsers downloaded for this job.
+  const cache = join(process.env.HOME ?? '', '.cache', 'puppeteer', 'chrome');
+  if (existsSync(cache)) {
+    for (const version of readdirSync(cache)) {
+      for (const inner of ['chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing']) {
+        const path = join(cache, version, inner);
+        if (existsSync(path)) return path;
+      }
+    }
+  }
+  return null;
+}
+
+// --- the stubs ----------------------------------------------------------
+
+function stubRequest(request, seen) {
+  const url = request.url();
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+  const json = (body) =>
+    request.respond({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
+  const text = (body) => request.respond({ status: 200, contentType: 'text/plain', headers: cors, body });
+  const image = () => request.respond({ status: 200, contentType: 'image/png', headers: cors, body: PIXEL });
+
+  if (url.startsWith('http://127.0.0.1')) return request.continue();
+
+  const host = new URL(url).host;
+  seen.add(host);
+
+  // The element set on the station's own feed is JSON; Celestrak's copy of the
+  // same two lines is the text the page also has to read.
+  if (url.includes('api.wheretheiss.at') && url.includes('/tles')) return json(TLE);
+  if (url.includes('api.wheretheiss.at')) return json(READING);
+  if (url.includes('celestrak.org')) return text(`ISS (ZARYA)\n${TLE.line1}\n${TLE.line2}\n`);
+  if (url.includes('services.swpc.noaa.gov')) {
+    return json([{ product_id: 'ALTEF3', issue_datetime: '2026-12-15 00:00:00.000', message: 'stub alert' }]);
+  }
+  if (url.includes('api.nasa.gov')) return json([]);
+  if (url.includes('corquaid.github.io')) return json(CREW);
+  if (url.includes('geocoding-api.open-meteo.com')) return json({ results: [] });
+  if (url.includes('gibs.earthdata.nasa.gov')) return image();
+
+  // Nothing else should be needed. Answering it as empty rather than letting it
+  // out keeps the check offline, and the host is printed so a new dependency on
+  // a feed shows up here instead of in production.
+  return request.abort();
+}
+
+// --- the checks ---------------------------------------------------------
+
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: Boolean(ok), detail });
+}
+
+const same = (a, b) => typeof a === 'string' && a.trim() !== '' && a === b;
+
+async function openPage(context) {
+  const page = await context.newPage();
+  await page.setViewport({ width: 430, height: 932, deviceScaleFactor: 1 });
+  const errors = [];
+  const seen = new Set();
+  page.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    const text = message.text();
+    // A blocked third-party request is reported here as a resource failure; it
+    // is not the page failing, and every host is printed at the end anyway.
+    if (/Failed to load resource|net::ERR_/.test(text)) return;
+    errors.push(`console: ${text}`);
+  });
+  await page.setRequestInterception(true);
+  page.on('request', (request) => stubRequest(request, seen));
+
+  // The audio the page makes, so "a playable listen control" means sound
+  // reached the speakers rather than a button that was merely clickable.
+  await page.evaluateOnNewDocument(() => {
+    window.__vocAudio = { contexts: [] };
+    const Real = window.AudioContext || window.webkitAudioContext;
+    if (!Real) return;
+    window.AudioContext = class extends Real {
+      constructor(...args) {
+        super(...args);
+        window.__vocAudio.contexts.push(this);
+      }
+    };
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (target, ...rest) {
+      const out = connect.call(this, target, ...rest);
+      try {
+        if (target instanceof AudioDestinationNode && !this.context.__vocAnalyser) {
+          const analyser = this.context.createAnalyser();
+          analyser.fftSize = 2048;
+          connect.call(this, analyser);
+          this.context.__vocAnalyser = analyser;
+        }
+      } catch (error) {
+        /* a node that cannot be tapped is not a failure of the page */
+      }
+      return out;
+    };
+  });
+
+  return { page, errors, seen };
+}
+
+const tagButton = (page, label, id) =>
+  page.evaluate(
+    (text, tag) => {
+      const button = [...document.querySelectorAll('button')].find((candidate) =>
+        new RegExp(text, 'i').test(candidate.textContent || '')
+      );
+      if (!button) return false;
+      button.id = tag;
+      return true;
+    },
+    label,
+    id
+  );
+
+/** What the page is showing, read from the page itself. */
+const readCard = (page) =>
+  page.evaluate(() => ({
+    kicker: document.querySelector('.card .kicker')?.textContent?.trim() ?? null,
+    big: document.querySelector('.card .big')?.textContent?.trim() ?? null,
+    facts: [...document.querySelectorAll('.card .facts .fact')].map((row) => ({
+      label: row.querySelector('dt')?.textContent?.trim() ?? '',
+      value: row.querySelector('dd')?.textContent?.trim() ?? '',
+    })),
+    errorCard: Boolean(document.querySelector('.card-error')),
+    savedBanner: document.querySelector('.saved-kicker')?.textContent?.trim() ?? null,
+    savedLine: document.querySelector('.saved-line')?.textContent?.trim() ?? null,
+    liveCamera: Boolean(document.querySelector('#story .live, #story iframe, #story video')),
+    crewHidden: document.getElementById('crew')?.hidden ?? null,
+    crewRows: document.querySelectorAll('#crew .crew-row').length,
+    title: document.title,
+  }));
+
+/** Press listen and report what came out of the speakers. */
+async function pressListen(page, id) {
+  const tagged = await tagButton(page, '^Play this moment$', id);
+  if (!tagged) return { played: false, reason: 'no listen control' };
+  await page.click(`#${id}`);
+  try {
+    await page.waitForSelector('.player', { timeout: 8000 });
+  } catch (error) {
+    return { played: false, reason: 'the player never appeared' };
+  }
+  const sound = await page.evaluate(async () => {
+    const started = performance.now();
+    let peak = 0;
+    let running = null;
+    while (performance.now() - started < 2500) {
+      const context = (window.__vocAudio?.contexts ?? []).find((candidate) => candidate.state === 'running');
+      if (context?.__vocAnalyser) {
+        running = context;
+        const buffer = new Float32Array(context.__vocAnalyser.fftSize);
+        context.__vocAnalyser.getFloatTimeDomainData(buffer);
+        let sum = 0;
+        for (const sample of buffer) sum += sample * sample;
+        peak = Math.max(peak, Math.sqrt(sum / buffer.length));
+        if (peak > 0.001) break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    return {
+      state: running?.state ?? (window.__vocAudio?.contexts ?? [])[0]?.state ?? null,
+      time: running ? Number(running.currentTime.toFixed(2)) : 0,
+      rms: Number(peak.toFixed(4)),
+      stateLine: document.querySelector('.player .act-state')?.textContent?.trim() ?? null,
+      mapping: document.querySelector('.player .player-line')?.firstChild?.textContent?.trim() ?? null,
+    };
+  });
+  return { played: true, ...sound };
+}
+
+// --- the round trip -----------------------------------------------------
+
+async function main() {
+  const chrome = findChrome();
+  if (!chrome) {
+    console.error('No Chrome on this machine. Set VOC_CHROME to one, or install @puppeteer/browsers.');
+    process.exit(2);
+  }
+
+  const server = await startServer();
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await puppeteer.launch({
+    executablePath: chrome,
+    headless: 'new',
+    args: [
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--mute-audio',
+      '--autoplay-policy=document-user-activation-required',
+    ],
+  });
+  const hosts = new Set();
+
+  try {
+    const context = await browser.defaultBrowserContext();
+    await context.overridePermissions(base, ['clipboard-read', 'clipboard-write']);
+
+    // 1. The page as a visitor first meets it, with the station answering.
+    const live = await openPage(context);
+    await live.page.goto(base, { waitUntil: 'networkidle2', timeout: 60000 });
+    const liveDrew = await waitForReading(live.page);
+    const before = await readCard(live.page);
+    check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
+
+    // 2. The control a person presses, pressed for real.
+    const shared = await tagButton(live.page, 'Copy a link to this moment', 'voc-share');
+    check('the share control is on the card', shared, 'Copy a link to this moment');
+    let link = '';
+    let from = 'nothing';
+    if (shared) {
+      await live.page.bringToFront();
+      await live.page.click('#voc-share');
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const copied = await live.page.evaluate(async () => {
+        try {
+          return { text: await navigator.clipboard.readText(), from: 'the clipboard' };
+        } catch (error) {
+          // No clipboard permission in this browser. The page then shows the
+          // link itself, which is the same link, so the check reads that.
+          return { text: '', from: 'the page' };
+        }
+      });
+      link = copied.text;
+      from = copied.from;
+      if (!link) {
+        link = await live.page.evaluate(
+          () => document.querySelector('.card-actions .track-status')?.textContent?.trim() ?? ''
+        );
+        from = 'the page, because the clipboard was not available';
+      }
+    }
+    check(
+      'pressing it hands out a link to this moment',
+      /^http:\/\/127\.0\.0\.1:\d+\/#moment=\d/.test(link),
+      `${link.slice(0, 120) || 'no link'} (from ${from})`
+    );
+
+    // The piece this reading makes, to compare with the piece the link makes.
+    const liveListen = await pressListen(live.page, 'voc-listen-live');
+    check('the live page plays the reading', liveListen.played && liveListen.rms > 0.001, JSON.stringify(liveListen));
+
+    // 3. A browser that has never been to the page, opening the link.
+    if (!/^http:\/\/127\.0\.0\.1:\d+\/#moment=\d/.test(link)) {
+      // Without a link there is nothing to open, and the checks below would be
+      // reading a page that was never asked for. Said once, plainly.
+      check('the link opens the page', false, 'the page never handed out a link');
+      return finish(hosts);
+    }
+    const stranger = await (browser.createBrowserContext
+      ? browser.createBrowserContext()
+      : browser.createIncognitoBrowserContext());
+    const saved = await openPage(stranger);
+    await saved.page.goto(link, { waitUntil: 'networkidle2', timeout: 60000 });
+    const savedDrew = await waitForReading(saved.page);
+    const after = await readCard(saved.page);
+    check('the link opens the page', savedDrew, savedDrew ? 'a card with a reading' : saved.errors.join(' | ') || 'no card appeared');
+
+    check('a kept moment says so', /moment someone kept/i.test(after.savedBanner ?? ''), after.savedBanner);
+    check(
+      'the banner says nothing here is live',
+      /nothing here is live/i.test(after.savedLine ?? ''),
+      after.savedLine
+    );
+    check('it is the same reading, in the same place', same(after.big, before.big), `${before.big} -> ${after.big}`);
+    check('the card still carries its numbers', after.facts.length >= 3 && after.facts.every((fact) => fact.value), JSON.stringify(after.facts));
+    check('the kept card is not the error card', !after.errorCard, 'card-error present: ' + after.errorCard);
+    check('no live camera inside a kept moment', !after.liveCamera, 'a .live figure or a video/iframe in the story');
+    check('no crew list claiming to be about now', after.crewHidden === true && after.crewRows === 0, `hidden=${after.crewHidden} rows=${after.crewRows}`);
+
+    // 4. The listen control on the kept page makes sound, and the same piece.
+    const savedListen = await pressListen(saved.page, 'voc-listen-saved');
+    check('the kept moment has a playable listen control', savedListen.played, JSON.stringify(savedListen));
+    check(
+      'pressing it makes sound',
+      savedListen.state === 'running' && savedListen.time > 0.2 && savedListen.rms > 0.001,
+      JSON.stringify(savedListen)
+    );
+    check(
+      'and it is the same piece the link was cut from',
+      same(savedListen.mapping, liveListen.mapping),
+      `${liveListen.mapping} -> ${savedListen.mapping}`
+    );
+
+    check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
+    check('the page it was cut from had no page error', live.errors.length === 0, live.errors.join(' | '));
+
+    for (const host of [...live.seen, ...saved.seen]) hosts.add(host);
+    await stranger.close();
+  } finally {
+    await browser.close();
+    await new Promise((done) => server.close(done));
+  }
+
+  finish(hosts);
+}
+
+/** Print what happened, and fail the job on anything that did not. */
+function finish(hosts) {
+  const failed = results.filter((result) => !result.ok);
+  for (const result of results) {
+    console.log(`${result.ok ? 'ok  ' : 'FAIL'}  ${result.name}${result.detail ? `  (${String(result.detail).slice(0, 200)})` : ''}`);
+  }
+  if (hosts?.size) console.log(`hosts the page asked for: ${[...hosts].sort().join(', ')}`);
+  console.log(failed.length ? `${failed.length} of ${results.length} checks failed` : `all ${results.length} checks passed`);
+  if (failed.length) {
+    console.error(failed.map((result) => `- ${result.name}: ${result.detail}`).join('\n'));
+    process.exitCode = 1;
+  }
+}
+
+/** Wait for the card to say where the station is, or give up without throwing. */
+async function waitForReading(page) {
+  try {
+    await page.waitForSelector('.card .big', { timeout: 20000 });
+    await page.waitForFunction(
+      () => /^Over \S/.test(document.querySelector('.card .big')?.textContent ?? ''),
+      { timeout: 20000 }
+    );
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+main().catch((error) => {
+  console.error(error?.stack ?? String(error));
+  process.exitCode = 1;
+});
