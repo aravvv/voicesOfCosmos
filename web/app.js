@@ -1232,6 +1232,17 @@ function showError() {
   row.append(retry);
   card.append(row);
   story.replaceChildren(card);
+
+  // The left column would otherwise be the headline and a button, with nothing
+  // saying why the rest of the page is missing. Everything that is missing is
+  // worked out from the reading, so one line explains all of it.
+  aside.replaceChildren(
+    el(
+      'p',
+      'aside-missing',
+      'The diary, the music and the orbit are all worked out from that reading, so they are not here either. When the station answers, they come back with it.'
+    )
+  );
 }
 
 async function askStation() {

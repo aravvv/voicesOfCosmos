@@ -2792,3 +2792,17 @@ img.sheet-thing {
   line-height: 1.6;
   max-width: 46ch;
 }
+
+/* What is missing, and why, when the reading itself is missing. */
+.aside-missing {
+  margin: var(--s-4) 0 var(--s-5);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  background: var(--glass-film), var(--glass-tint);
+  box-shadow: var(--glass-sheen), var(--glass-lift-2);
+  color: var(--ink-soft);
+  font-size: var(--t-3);
+  line-height: 1.6;
+  max-width: 44ch;
+}
