@@ -65,10 +65,24 @@ jobs:
         uses: actions/configure-pages@v4
         with:
           enablement: true
-      - name: Upload the web folder
+      # The page is edited in web/, but web/ also holds the checks, and a page
+      # should not ship its own test file. What publishes is the staged copy:
+      # the same one the browser check served.
+      - name: Stage the folder that publishes
+        run: node tools/stage-site.mjs dist
+
+      - name: The folder that publishes has no tests in it
+        run: |
+          if [ -e dist/test ]; then
+            echo "dist/test exists: the checks would be published with the page"
+            exit 1
+          fi
+          echo "no test folder in the artifact"
+
+      - name: Upload the site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './web'
+          path: './dist'
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
