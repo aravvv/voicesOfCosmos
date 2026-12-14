@@ -18,6 +18,10 @@
 <meta property="og:image:alt" content="A postcard of the station's last reading: the part of Earth it is over, a small map with a dot on it, the numbers, and one line of its diary.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- So the page can be kept on a phone's home screen and opens without the
+     browser's chrome. Nothing here needs a network connection to describe. -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <!-- The four hosts this page talks to before it can show a reading. Opening the
      connection while the stylesheet is still arriving takes a round trip off
      every one of them; the player is included because the camera slot is on the
