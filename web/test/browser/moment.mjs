@@ -566,6 +566,16 @@ async function main() {
     check('it is the same reading, in the same place', same(after.big, before.big), `${before.big} -> ${after.big}`);
     check('the card still carries its numbers', after.facts.length >= 3 && after.facts.every((fact) => fact.value), JSON.stringify(after.facts));
     check('the kept card is not the error card', !after.errorCard, 'card-error present: ' + after.errorCard);
+    // A counter belongs to a page watching something live. Measured twice, four
+    // seconds apart: the kept stamp must read the same both times.
+    const stampFirst = await saved.page.evaluate(() => document.querySelector('.card .stamp')?.textContent?.trim() ?? null);
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    const stampSecond = await saved.page.evaluate(() => document.querySelector('.card .stamp')?.textContent?.trim() ?? null);
+    check(
+      'the kept stamp does not tick',
+      stampFirst !== null && stampFirst === stampSecond && !/ago\b/.test(stampFirst),
+      `${stampFirst} -> ${stampSecond}`
+    );
     check(
       'the map legend says the star is where the sun was, not where it is',
       /at this moment/i.test(after.legend ?? '') && !/right now/i.test(after.legend ?? ''),

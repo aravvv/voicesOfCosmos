@@ -225,12 +225,19 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
     light.textContent = next.visibility === 'daylight' ? 'in daylight' : 'in the dark';
     stamp.textContent = stampFor(next);
-    stamp.append(' · ', age);
+    // The age is a counter, and a counter belongs to a page that is watching
+    // something live. In a kept moment the line above already says when it was
+    // kept, and "Read at ... 61 s ago" was doing two jobs badly.
+    if (saved) {
+      age.remove();
+    } else {
+      stamp.append(' · ', age);
+    }
     const chain = provenanceLine(next.source, next.elementAge);
     provenance.textContent = chain;
     provenance.hidden = !chain;
     if (typeof window.__spineUpdate === 'function') window.__spineUpdate();
-    startAge(age, next.timestamp);
+    if (!saved) startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
     // The ground sentence and the station's own light are two different facts;
     // when they seem to contradict, one line says how both can be true.
