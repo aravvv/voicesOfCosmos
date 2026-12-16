@@ -786,6 +786,19 @@ const TRAIL_EVERY = 8000;   // one trail dot every eight seconds
 const WATCH_SECONDS = 60;
 const WATCH_EVERY = 3000;
 
+/** A link in a field that selects itself, for a browser that will not copy it. */
+function copyField(text) {
+  const field = el('input', 'copy-field');
+  field.type = 'text';
+  field.readOnly = true;
+  field.spellcheck = false;
+  field.value = text;
+  field.setAttribute('aria-label', 'The link to this moment');
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('click', () => field.select());
+  return field;
+}
+
 function cardTools(state, update, map, { saved = false } = {}) {
   // The watch button acts on the map, so it sits with the map. The two that
   // hand the moment to someone else stay at the foot of the card, quieter.
@@ -819,14 +832,20 @@ function cardTools(state, update, map, { saved = false } = {}) {
       await navigator.clipboard.writeText(link);
       share.textContent = 'Link copied';
       status.textContent = 'Anyone who opens it sees this same moment, and hears the same piece.';
+      setTimeout(() => {
+        share.textContent = 'Copy a link to this moment';
+      }, 4000);
     } catch (error) {
-      // No clipboard permission: show the link so it can be copied by hand.
+      // The browser would not let the page copy. Hand the link over in a field
+      // that selects itself, because a long-press on a paragraph of URL is a
+      // fiddle on a phone, and leave the button alone: it has not copied.
       console.warn('Could not copy the link', error);
-      status.textContent = link;
+      share.textContent = 'Copy the link below';
+      status.replaceChildren(
+        document.createTextNode('This browser would not let the page copy it. Tap the link to select it, then copy:'),
+        copyField(link)
+      );
     }
-    setTimeout(() => {
-      share.textContent = 'Copy a link to this moment';
-    }, 4000);
   });
 
   picture.addEventListener('click', async () => {

@@ -9,6 +9,8 @@ someone who visited the day before.
 
 - A moment link that arrived cut short now says so. Chat apps break long links, and half a moment used to fall back to the live reading without a word, so the person who opened it saw a card labelled "Right now" and had no way to tell that the moment they were sent was gone. One line above the card now says it was cut short, that this is the station right now, and that the card below will make a fresh link.
 
+- When a browser will not let the page copy the link, the link arrives in a field that selects itself with one tap, and a line says why it is there. It used to be dumped as a paragraph of URL, which on a phone means long-pressing and dragging handles over a wall of text. The button also stops claiming it copied when it did not.
+
 ## 2026-12-15
 
 - The page is checked the way a visitor meets it before anything is published. A browser opens the page, presses "Copy a link to this moment", and opens the link it made in a browser that has never been to the page; the check then requires the kept banner, the same reading in the same place, and a listen control that makes sound and plays the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The station and NASA are stubbed, so a quiet feed cannot make it fail. This is the check that was missing when every unit test was green and every shared link was dead.

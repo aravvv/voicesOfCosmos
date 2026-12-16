@@ -422,20 +422,41 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 400));
       const copied = await live.page.evaluate(async () => {
         try {
-          return { text: await navigator.clipboard.readText(), from: 'the clipboard' };
+          const text = await navigator.clipboard.readText();
+          if (text) return { text, from: 'the clipboard' };
         } catch (error) {
-          // No clipboard permission in this browser. The page then shows the
-          // link itself, which is the same link, so the check reads that.
-          return { text: '', from: 'the page' };
+          // No clipboard permission in this browser: read what the page offers
+          // instead, which is the same link.
         }
+        const field = document.querySelector('.card-actions .copy-field');
+        if (field) {
+          // Tapping the field is what selects the whole link; do what a thumb
+          // does and then read the selection back.
+          field.focus();
+          field.click();
+          const selected =
+            typeof field.selectionStart === 'number' &&
+            field.selectionStart === 0 &&
+            field.selectionEnd === field.value.length;
+          return { text: field.value, from: 'the field the page offers', selected };
+        }
+        return {
+          text: document.querySelector('.card-actions .track-status')?.textContent?.trim() ?? '',
+          from: 'the page',
+        };
       });
       link = copied.text;
       from = copied.from;
-      if (!link) {
-        link = await live.page.evaluate(
+      if (copied.from === 'the field the page offers') {
+        check(
+          'when the browser will not copy, the link is in a field that selects itself',
+          copied.selected === true && /^http:\/\/127\.0\.0\.1:\d+\/#moment=\d/.test(copied.text),
+          `selected=${copied.selected} value=${String(copied.text).slice(0, 60)}`
+        );
+        const why = await live.page.evaluate(
           () => document.querySelector('.card-actions .track-status')?.textContent?.trim() ?? ''
         );
-        from = 'the page, because the clipboard was not available';
+        check('and the page says why it is there', /would not let the page copy/i.test(why), why.slice(0, 90));
       }
     }
     check(

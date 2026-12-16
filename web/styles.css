@@ -186,6 +186,24 @@ html, body {
 
 /* A link that arrived cut short. One line, above the card, in the same voice as
    the page's other notes: nothing here is an error, the page still works. */
+/* The link, when the browser will not let the page copy it: a field rather than
+   a paragraph, because tapping it selects the whole thing in one go. */
+.copy-field {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-2);
+}
+
+.copy-field:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
 .cut-link {
   max-width: 46ch;
   margin: 0 0 var(--s-3);
