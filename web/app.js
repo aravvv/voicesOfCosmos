@@ -54,6 +54,7 @@ const story = document.querySelector('#story');
 const aside = document.querySelector('#aside');
 const library = document.querySelector('#library');
 const crew = document.querySelector('#crew');
+const passes = document.querySelector('#passes');
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -1228,9 +1229,12 @@ function showMoment(state, { saved = false } = {}) {
   // after the ask button, before the reading.
   const actions = actionsBlock(state);
   aside.replaceChildren(diaryBlock(state.iss, state.solar, { saved }), actions.listenBlock, actions.orbitBlock);
-  // The crew list is the one block that would be about now rather than about
-  // the moment being shown, and the banner above says nothing here is live.
+  // Two blocks would be about now rather than about the moment being shown:
+  // the crew list, and the pass finder, which counts down to a pass tonight
+  // from a city the visitor picked. The banner above says nothing here is live,
+  // so neither is here.
   crew.hidden = saved;
+  passes.hidden = saved;
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else if (cutLink) {

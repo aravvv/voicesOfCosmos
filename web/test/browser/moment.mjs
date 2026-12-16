@@ -251,6 +251,12 @@ const readCard = (page) =>
       const box = crew.getBoundingClientRect();
       return { height: Math.round(box.height) };
     })(),
+    passesBox: (() => {
+      const block = document.getElementById('passes');
+      if (!block) return null;
+      const box = block.getBoundingClientRect();
+      return { height: Math.round(box.height), display: getComputedStyle(block).display };
+    })(),
     savedBanner: document.querySelector('.saved-kicker')?.textContent?.trim() ?? null,
     savedLine: document.querySelector('.saved-line')?.textContent?.trim() ?? null,
     liveCamera: Boolean(document.querySelector('#story .live, #story iframe, #story video')),
@@ -523,6 +529,11 @@ async function main() {
     check('no live camera inside a kept moment', !after.liveCamera, 'a .live figure or a video/iframe in the story');
     check('no crew list claiming to be about now', after.crewHidden === true && after.crewRows === 0, `hidden=${after.crewHidden} rows=${after.crewRows}`);
     check('and no empty gap where the crew was', after.crewBox?.height === 0, JSON.stringify(after.crewBox));
+    check(
+      'and no pass finder counting down to tonight',
+      after.passesBox?.height === 0 && after.passesBox?.display === 'none',
+      JSON.stringify(after.passesBox)
+    );
 
     await checkHidden(saved.page, 'kept moment, phone');
     await saved.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
