@@ -384,6 +384,18 @@ async function main() {
     const before = await readCard(live.page);
     check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
 
+    // The same strip on the live page is the opposite: it counts, and it names
+    // the next pass.
+    const spineLive = await live.page.evaluate(() => ({
+      now: document.querySelector('.spine-now')?.textContent?.trim() ?? null,
+      next: document.querySelector('.spine-next')?.textContent?.trim() ?? null,
+    }));
+    check(
+      'the live strip counts, and names the next pass',
+      spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
+      `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
+    );
+
     // The ask button is for the first reading. Once the card is there it has to
     // be gone: it stayed on the page saying "Asking the station..." for days,
     // because a display set in the stylesheet beat the browser's [hidden] rule.
@@ -556,6 +568,31 @@ async function main() {
       JSON.stringify(cutRead.visible) + ' kicker: ' + cutRead.kicker
     );
     check('a cut link opens without a page error', cut.errors.length === 0, cut.errors.join(' | '));
+
+    // The orbit strip at the top is the page's live instrument. In a kept
+    // moment it has to be the moment's lap, frozen, with no countdown and no
+    // pass to go and watch.
+    const spineFrozen = await saved.page.evaluate(async () => {
+      const read = () => ({
+        now: document.querySelector('.spine-now')?.textContent?.trim() ?? null,
+        next: document.querySelector('.spine-next')?.textContent?.trim() ?? null,
+        head: document.querySelector('.spine-head')?.style?.left ?? null,
+      });
+      const first = read();
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      const second = read();
+      return { first, second };
+    });
+    check(
+      'the kept moment strip is the moment, not tonight',
+      /at this moment/i.test(spineFrozen.first.now ?? '') && !spineFrozen.first.next,
+      `now: ${spineFrozen.first.now} | next: ${spineFrozen.first.next}`
+    );
+    check(
+      'and its head does not move',
+      spineFrozen.first.head !== null && spineFrozen.first.head === spineFrozen.second.head,
+      `${spineFrozen.first.head} -> ${spineFrozen.second.head}`
+    );
 
     // The diary inside a kept moment is the moment's page, not the visitor's.
     const diary = await saved.page.evaluate(() => ({

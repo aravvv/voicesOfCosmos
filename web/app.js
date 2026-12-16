@@ -1389,7 +1389,11 @@ if (!savedMoment) {
   showMoment({ iss: savedMoment.iss, solar }, { saved: true });
 }
 
-const spine = mountSpine(document.getElementById('spine'));
+// A kept moment gets the lap it was in, frozen where the station was then.
+const spine = mountSpine(
+  document.getElementById('spine'),
+  savedMoment ? { at: savedMoment.iss.timestamp * 1000 } : {}
+);
 window.__spineUpdate = () => spine.update();
 mountPasses(document.getElementById('passes'));
 crew.replaceChildren(crewBlock());

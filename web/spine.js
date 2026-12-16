@@ -68,8 +68,13 @@ export function passWords(start, now = Date.now()) {
   return days === 1 ? 'tomorrow' : `in ${days}${NBSP}days`;
 }
 
-export function mountSpine(root) {
+export function mountSpine(root, { at = null } = {}) {
   if (!root) return { update() {} };
+  // A kept moment is a point in the past, so its strip is that point: the lap
+  // the station was in, the head where it was, and no countdown, because a
+  // countdown to a moment that has already happened is not a fact about now.
+  const frozen = Number.isFinite(at) ? at : null;
+  const nowMs = () => (frozen ?? Date.now());
 
   const strip = el('div', 'spine-strip');
   const head = el('span', 'spine-head');
@@ -102,8 +107,8 @@ export function mountSpine(root) {
 
   const drawHead = () => {
     if (!lap) return;
-    const seconds = (Date.now() - lap.start.getTime()) / 1000;
-    if (seconds > lap.totalSeconds) {
+    const seconds = (nowMs() - lap.start.getTime()) / 1000;
+    if (seconds > lap.totalSeconds && !frozen) {
       // A new lap has begun: redraw rather than let the head run off the end.
       lap = lapAt(tle, new Date());
       drawBands();
@@ -112,9 +117,19 @@ export function mountSpine(root) {
     head.style.left = `${phase * 100}%`;
 
     // What the head is standing in, and when that changes.
-    const elapsed = Math.max(0, Math.min(lap.totalSeconds, (Date.now() - lap.start.getTime()) / 1000));
+    const elapsed = Math.max(0, Math.min(lap.totalSeconds, (nowMs() - lap.start.getTime()) / 1000));
     const band = lap.bands.find((candidate) => elapsed >= candidate.from && elapsed <= candidate.to) ?? lap.bands[0];
     const where = band && band.lit ? 'In sunlight' : "In the Earth's shadow";
+    if (frozen) {
+      // The moment's own lap, stated as a place on the lap rather than as a
+      // countdown: nothing in a kept moment is counting.
+      nowLine.textContent = `${where} at this moment`;
+      strip.setAttribute(
+        'aria-label',
+        `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes, at the moment in the link: ${where.toLowerCase()}`
+      );
+      return;
+    }
     const change = nextLightChange(lap, new Date());
     // Both halves of this line are about the station, not about the ground: it
     // is in shadow now, and the shadow ends in 43 minutes. Written as a change
@@ -156,6 +171,12 @@ export function mountSpine(root) {
   }
 
   const drawPass = () => {
+    if (frozen) {
+      // A pass that has already happened is not a pass you can go and watch.
+      passMark.hidden = true;
+      passLine.textContent = '';
+      return;
+    }
     if (!nextPass) {
       passMark.hidden = true;
       passLine.textContent = passCity.name
@@ -193,7 +214,7 @@ export function mountSpine(root) {
   const start = async () => {
     try {
       tle = await fetchElementSet();
-      lap = lapAt(tle, new Date());
+      lap = lapAt(tle, new Date(nowMs()));
       drawBands();
       drawHead();
       await refreshPass();
@@ -204,12 +225,12 @@ export function mountSpine(root) {
     }
   };
 
-  setInterval(drawHead, 1000);
+  if (!frozen) setInterval(drawHead, 1000);
   start();
 
   return {
     update() {
-      if (!tle) return;
+      if (!tle || frozen) return;
       lap = lapAt(tle, new Date());
       drawBands();
       drawHead();

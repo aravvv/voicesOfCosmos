@@ -13,6 +13,8 @@ someone who visited the day before.
 
 - A kept moment now shows the diary page that moment writes, under "What the ISS wrote about this moment", instead of whatever page the visitor's own diary happened to be on. It also stops writing the sender's reading into the visitor's diary: opening someone's link used to add a page for today, so a link someone sent you quietly filled your diary. The privacy line and the forget button stay with the visitor's own diary, where they belong.
 
+- The orbit strip at the top of a kept moment is now that moment's lap, with the head where the station was, and no countdown. It used to be tonight's lap with a live "sunlight starts in 2 min" under it and the next visible pass named, which is the one thing a page that says "nothing here is live" should not be doing.
+
 ## 2026-12-15
 
 - The page is checked the way a visitor meets it before anything is published. A browser opens the page, presses "Copy a link to this moment", and opens the link it made in a browser that has never been to the page; the check then requires the kept banner, the same reading in the same place, and a listen control that makes sound and plays the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The station and NASA are stubbed, so a quiet feed cannot make it fail. This is the check that was missing when every unit test was green and every shared link was dead.
