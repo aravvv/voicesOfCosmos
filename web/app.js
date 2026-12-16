@@ -1153,6 +1153,24 @@ function keepTodaysPage(iss, solar) {
   });
 }
 
+/**
+ * A moment link that arrived cut short.
+ *
+ * Chat apps break long links, and a link with half a moment in it used to fall
+ * back to the live reading without a word, so the person who opened it saw a
+ * card labelled "Right now" and had no way to tell that the moment they were
+ * sent was gone. Said once, above the card, in the same voice as the other
+ * notes: nothing is broken, the page simply cannot show what was not in the
+ * link.
+ */
+function cutLinkNotice() {
+  return el(
+    'p',
+    'cut-link',
+    'The link you opened was cut short, so the moment it carried is not in it. This is the station right now, and the card below will make a fresh link.'
+  );
+}
+
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
   document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
@@ -1177,6 +1195,10 @@ function showMoment(state, { saved = false } = {}) {
   crew.hidden = saved;
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
+  } else if (cutLink) {
+    // Said once: asking again is a new reading, not a broken link.
+    cutLink = false;
+    story.replaceChildren(cutLinkNotice(), card, factsPane(state));
   } else {
     story.replaceChildren(card, factsPane(state));
   }
@@ -1315,6 +1337,9 @@ function momentFromHash() {
 }
 
 const savedMoment = momentFromHash();
+// A link that says it carries a moment but does not: cut short by a chat app,
+// or a moment from a version of the page that encoded it differently.
+let cutLink = /^#?moment=/.test(location.hash) && !savedMoment;
 if (!savedMoment) {
   // Live at first paint: the station is asked for before anyone clicks.
   askStation();

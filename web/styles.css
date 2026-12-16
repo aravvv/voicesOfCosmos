@@ -184,6 +184,18 @@ html, body {
    kept moment. Said once here instead of patching each component. */
 [hidden] { display: none !important; }
 
+/* A link that arrived cut short. One line, above the card, in the same voice as
+   the page's other notes: nothing here is an error, the page still works. */
+.cut-link {
+  max-width: 46ch;
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2) 0 var(--s-2) var(--s-3);
+  border-left: 2px solid var(--glow);
+  color: var(--ink-soft);
+  font-size: var(--t-2);
+  line-height: 1.65;
+}
+
 .ask {
   display: inline-flex;
   align-items: center;

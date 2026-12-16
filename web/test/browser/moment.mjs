@@ -498,6 +498,30 @@ async function main() {
       `${liveListen.mapping} -> ${savedListen.mapping}`
     );
 
+    // A link that was cut before it carried a whole moment: the page has to say
+    // so, because the alternative is a live card labelled "Right now" that the
+    // person who opened it believes is the moment they were sent.
+    const cut = await openPage(context);
+    await cut.page.goto(`${base}#moment=12.418,77.611`, { waitUntil: 'networkidle2', timeout: 60000 });
+    const cutDrew = await waitForReading(cut.page);
+    const cutRead = await cut.page.evaluate(() => ({
+      notice: document.querySelector('.cut-link')?.textContent?.trim() ?? null,
+      kicker: document.querySelector('.card .kicker')?.textContent?.trim() ?? null,
+      visible: (() => {
+        const note = document.querySelector('.cut-link');
+        if (!note) return null;
+        const box = note.getBoundingClientRect();
+        return { display: getComputedStyle(note).display, height: Math.round(box.height) };
+      })(),
+    }));
+    check('a link that was cut short says so', cutDrew && /cut short/.test(cutRead.notice ?? ''), cutRead.notice ?? 'no notice');
+    check(
+      'and it says so where a person can see it',
+      cutRead.visible?.display !== 'none' && cutRead.visible?.height > 0 && cutRead.kicker === 'Right now',
+      JSON.stringify(cutRead.visible) + ' kicker: ' + cutRead.kicker
+    );
+    check('a cut link opens without a page error', cut.errors.length === 0, cut.errors.join(' | '));
+
     check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
     check('the page it was cut from had no page error', live.errors.length === 0, live.errors.join(' | '));
 
