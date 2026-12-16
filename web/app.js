@@ -1427,6 +1427,20 @@ if (!savedMoment) {
   showMoment({ iss: savedMoment.iss, solar }, { saved: true });
 }
 
+/**
+ * The headline is the page's one present-tense claim, and a kept moment is not
+ * the present. It keeps the voice and the rhythm and loses the claim: the same
+ * small house, in the past.
+ */
+function headlineForMoment() {
+  const headline = document.querySelector('.headline');
+  if (!headline) return;
+  const soft = el('span', 'soft', 'It had been moving all night.');
+  headline.replaceChildren(document.createTextNode('There was a small house above your head. '), soft);
+}
+
+if (savedMoment) headlineForMoment();
+
 // A kept moment gets the lap it was in, frozen where the station was then.
 const spine = mountSpine(
   document.getElementById('spine'),

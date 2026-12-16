@@ -391,6 +391,12 @@ async function main() {
     const before = await readCard(live.page);
     check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
     check('and its legend is about now', /right now/i.test(before.legend ?? ''), before.legend);
+    const liveHeadline = await live.page.evaluate(() => document.querySelector('.headline')?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
+    check(
+      'the live page keeps the present tense',
+      /^There is a small house above your head\./.test(liveHeadline ?? '') && /has been moving/i.test(liveHeadline ?? ''),
+      liveHeadline
+    );
 
     // The same strip on the live page is the opposite: it counts, and it names
     // the next pass.
@@ -546,6 +552,15 @@ async function main() {
         viewportHeight: window.innerHeight,
       };
     });
+    const headline = await saved.page.evaluate(() => document.querySelector('.headline')?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
+    check(
+      'the headline is about then, in the same voice',
+      /^There was a small house above your head\./.test(headline ?? '') &&
+        /had been moving all night/i.test(headline ?? '') &&
+        !/There is /.test(headline ?? ''),
+      headline
+    );
+
     check(
       'the banner is the first thing a phone shows',
       whereBanner.slotShown && whereBanner.slotTop !== null && whereBanner.slotTop < whereBanner.headlineTop && whereBanner.slotTop < whereBanner.viewportHeight,
