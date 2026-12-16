@@ -145,7 +145,15 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
   // One line, because a second marker on the map reads as a second station
   // until something says what it is.
-  const legend = el('p', 'map-legend', 'Warm dot: the station. Pale star: the sun, straight overhead right now.');
+  // The star is where the Sun was overhead at the reading, which in a kept
+  // moment is not now. The legend says which of the two it means.
+  const legend = el(
+    'p',
+    'map-legend',
+    saved
+      ? 'Warm dot: the station. Pale star: the sun, straight overhead at this moment.'
+      : 'Warm dot: the station. Pale star: the sun, straight overhead right now.'
+  );
   // The ground itself, when NASA has a picture of it: never called live, always
   // with the day it was taken.
   const groundLine = el('p', 'ground-line');

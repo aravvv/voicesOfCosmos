@@ -50,7 +50,9 @@ function drawSun(group, timestamp) {
     })
   );
   const title = document.createElementNS(SVG, 'title');
-  title.textContent = 'The sun, overhead here right now';
+  // The map is drawn for one timestamp, so the tooltip does not claim a tense it
+  // cannot know: a kept moment draws the star where the Sun was overhead then.
+  title.textContent = 'The sun, overhead here at the time of this map';
   star.append(title);
   const words = svgEl('text', { class: 'map-sun-words', x: 0, y: -7.4, 'text-anchor': 'middle' });
   words.textContent = 'the sun, overhead here';

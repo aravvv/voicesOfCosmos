@@ -257,6 +257,7 @@ const readCard = (page) =>
       const box = block.getBoundingClientRect();
       return { height: Math.round(box.height), display: getComputedStyle(block).display };
     })(),
+    legend: document.querySelector('.card .map-legend')?.textContent?.trim() ?? null,
     savedBanner: document.querySelector('.saved-kicker')?.textContent?.trim() ?? null,
     savedLine: document.querySelector('.saved-line')?.textContent?.trim() ?? null,
     liveCamera: Boolean(document.querySelector('#story .live, #story iframe, #story video')),
@@ -389,6 +390,7 @@ async function main() {
     const liveDrew = await waitForReading(live.page);
     const before = await readCard(live.page);
     check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
+    check('and its legend is about now', /right now/i.test(before.legend ?? ''), before.legend);
 
     // The same strip on the live page is the opposite: it counts, and it names
     // the next pass.
@@ -526,6 +528,11 @@ async function main() {
     check('it is the same reading, in the same place', same(after.big, before.big), `${before.big} -> ${after.big}`);
     check('the card still carries its numbers', after.facts.length >= 3 && after.facts.every((fact) => fact.value), JSON.stringify(after.facts));
     check('the kept card is not the error card', !after.errorCard, 'card-error present: ' + after.errorCard);
+    check(
+      'the map legend says the star is where the sun was, not where it is',
+      /at this moment/i.test(after.legend ?? '') && !/right now/i.test(after.legend ?? ''),
+      after.legend
+    );
     check('no live camera inside a kept moment', !after.liveCamera, 'a .live figure or a video/iframe in the story');
     check('no crew list claiming to be about now', after.crewHidden === true && after.crewRows === 0, `hidden=${after.crewHidden} rows=${after.crewRows}`);
     check('and no empty gap where the crew was', after.crewBox?.height === 0, JSON.stringify(after.crewBox));
