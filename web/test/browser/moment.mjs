@@ -259,6 +259,50 @@ const readCard = (page) =>
     title: document.title,
   }));
 
+/**
+ * Every element the page marks hidden, measured as a box.
+ *
+ * `hidden` is an attribute, and an attribute is a promise the page makes to a
+ * visitor: this is not here. The page's own display rules beat the browser's
+ * `[hidden]` rule, so a hidden element can sit on screen taking up room while
+ * the attribute says it is gone. That is how a dead "Asking the station..."
+ * button stayed under the pass line for days. This measures instead of
+ * trusting: anything marked hidden that has a box, or a display other than
+ * none, is named.
+ */
+const auditHidden = (page) =>
+  page.evaluate(() => {
+    const offenders = [];
+    let marked = 0;
+    for (const element of document.querySelectorAll('[hidden]')) {
+      marked += 1;
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      if (style.display === 'none') continue;
+      offenders.push({
+        element: element.tagName.toLowerCase() + (element.id ? `#${element.id}` : '') +
+          (typeof element.className === 'string' && element.className ? `.${element.className.trim().split(/\s+/).join('.')}` : ''),
+        display: style.display,
+        box: `${Math.round(box.width)}x${Math.round(box.height)}`,
+        says: (element.textContent || '').trim().slice(0, 40),
+      });
+    }
+    return { marked, offenders };
+  });
+
+/** Every hidden element, at this width, has to be gone. */
+async function checkHidden(page, label) {
+  const audit = await auditHidden(page);
+  check(
+    `every hidden element is gone, ${label}`,
+    audit.offenders.length === 0,
+    audit.offenders.length
+      ? audit.offenders.map((o) => `${o.element} is ${o.display} at ${o.box} saying "${o.says}"`).join('; ')
+      : `${audit.marked} hidden elements, none on screen`
+  );
+  return audit;
+}
+
 /** Press listen and report what came out of the speakers. */
 async function pressListen(page, id) {
   const tagged = await tagButton(page, '^Play this moment$', id);
@@ -349,6 +393,24 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    await checkHidden(live.page, 'live page, phone');
+    await live.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await checkHidden(live.page, 'live page, wide');
+    await live.page.setViewport({ width: 430, height: 932, deviceScaleFactor: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    // A panel that opens and shuts is where a hidden element is most likely to
+    // be left behind: measure it after the round trip, not only at rest.
+    const churned = await tagButton(live.page, 'See who', 'voc-crew');
+    if (churned) {
+      await live.page.click('#voc-crew');
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await live.page.click('#voc-crew');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    await checkHidden(live.page, 'live page, after the crew list opens and shuts');
+
     // 2. The control a person presses, pressed for real.
     const shared = await tagButton(live.page, 'Copy a link to this moment', 'voc-share');
     check('the share control is on the card', shared, 'Copy a link to this moment');
@@ -414,6 +476,13 @@ async function main() {
     check('no live camera inside a kept moment', !after.liveCamera, 'a .live figure or a video/iframe in the story');
     check('no crew list claiming to be about now', after.crewHidden === true && after.crewRows === 0, `hidden=${after.crewHidden} rows=${after.crewRows}`);
     check('and no empty gap where the crew was', after.crewBox?.height === 0, JSON.stringify(after.crewBox));
+
+    await checkHidden(saved.page, 'kept moment, phone');
+    await saved.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await checkHidden(saved.page, 'kept moment, wide');
+    await saved.page.setViewport({ width: 430, height: 932, deviceScaleFactor: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
     // 4. The listen control on the kept page makes sound, and the same piece.
     const savedListen = await pressListen(saved.page, 'voc-listen-saved');
