@@ -642,6 +642,31 @@ async function main() {
     );
     check('and no forget button for a diary it is not showing', diary.forget === false, String(diary.forget));
 
+    // And the way back out of a moment has to work, and land somewhere useful.
+    const asked = await tagButton(saved.page, '^Ask for right now$', 'voc-ask-now');
+    let backToNow = null;
+    if (asked) {
+      await saved.page.click('#voc-ask-now');
+      await waitForReading(saved.page);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      backToNow = await saved.page.evaluate(() => ({
+        kicker: document.querySelector('.card .kicker')?.textContent?.trim() ?? null,
+        banner: Boolean(document.querySelector('.saved-kicker')),
+        focus: document.activeElement?.className ?? document.activeElement?.tagName ?? null,
+        focusedText: document.activeElement?.textContent?.trim()?.slice(0, 40) ?? null,
+      }));
+    }
+    check(
+      'asking for right now leaves the moment and shows a live reading',
+      Boolean(backToNow) && backToNow.kicker === 'Right now' && backToNow.banner === false,
+      JSON.stringify(backToNow)
+    );
+    check(
+      'and puts the reader at the reading, not at the top of the page',
+      /card.*big|\bbig\b/.test(backToNow?.focus ?? '') && /^Over /.test(backToNow?.focusedText ?? ''),
+      `${backToNow?.focus} / ${backToNow?.focusedText}`
+    );
+
     check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
     check('the page it was cut from had no page error', live.errors.length === 0, live.errors.join(' | '));
 

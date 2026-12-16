@@ -1033,7 +1033,17 @@ function savedBanner(state) {
   );
   const now = el('button', 'track-btn', 'Ask for right now');
   now.type = 'button';
-  now.addEventListener('click', () => askStation());
+  // Asking for now throws the moment away and builds the page again, so the
+  // button that was pressed no longer exists. Put the reader at the reading
+  // rather than back at the top of the page: a keyboard that was on the banner
+  // would otherwise be on nothing at all.
+  now.addEventListener('click', async () => {
+    await askStation();
+    const reading = story.querySelector('.card .big');
+    if (!reading) return;
+    reading.tabIndex = -1;
+    reading.focus();
+  });
   wrap.append(now);
   return wrap;
 }
