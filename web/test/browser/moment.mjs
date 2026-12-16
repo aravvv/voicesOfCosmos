@@ -571,6 +571,13 @@ async function main() {
     const stampFirst = await saved.page.evaluate(() => document.querySelector('.card .stamp')?.textContent?.trim() ?? null);
     await new Promise((resolve) => setTimeout(resolve, 4000));
     const stampSecond = await saved.page.evaluate(() => document.querySelector('.card .stamp')?.textContent?.trim() ?? null);
+    const foot = await saved.page.evaluate(() => document.querySelector('.foot')?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
+    check(
+      'the footer does not call the numbers live on a kept page',
+      foot !== null && !/live numbers/i.test(foot) && /come from/i.test(foot),
+      String(foot).slice(0, 80)
+    );
+
     check(
       'the kept stamp does not tick',
       stampFirst !== null && stampFirst === stampSecond && !/ago\b/.test(stampFirst),

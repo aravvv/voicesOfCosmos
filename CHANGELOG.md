@@ -9,6 +9,8 @@ someone who visited the day before.
 
 - The card in a kept moment no longer counts. It said "Read at 05:30 PM on December 15, your time · 61 s ago", and four seconds later "· 65 s ago": a live counter on the page that says nothing here is live, and two jobs in one line. The age is gone in a kept moment; the line says when it was read and stops there.
 
+- The footer begins "The numbers come from Where the ISS at?" instead of "Live numbers from". It was describing the sources, but on a page whose banner says nothing here is live, the first word was doing the opposite.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.
