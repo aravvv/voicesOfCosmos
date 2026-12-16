@@ -310,8 +310,11 @@ export function solarLabel(solar) {
   }
 
   const count = solar.count ?? 0;
+  // A count on its own says nothing about what is being counted or who says so,
+  // and this is the one number on the card that is not NASA's: it is NOAA's
+  // space weather alerts.
   return {
-    value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'}`,
+    value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'} from NOAA`,
     note: '',
   };
 }
@@ -353,7 +356,7 @@ export function mappingRows(iss, solarEvents = 0) {
       value:
         solarEvents === null || solarEvents === undefined
           ? 'not asked'
-          : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'}`,
+          : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
       decision: music.complexity > 0.5 ? 'a thicker harmony, and sparkles on top' : 'a thin, plain texture',
     },
     {

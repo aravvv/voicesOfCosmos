@@ -17,6 +17,8 @@ someone who visited the day before.
 
 - The pass finder stays out of a kept moment too. It counts down to a pass from a city the visitor picked, which is about tonight, and it was sitting under a page that says nothing here is live. Same rule as the crew list, said in the same place.
 
+- The Sun row on the card says "1 notice from NOAA" instead of "1 notice". It is the only number on the card that is not NASA's own, and a count with no noun and no source is the kind of number a reader has to take on trust. The rulebook row says the same thing.
+
 ## 2026-12-15
 
 - The page is checked the way a visitor meets it before anything is published. A browser opens the page, presses "Copy a link to this moment", and opens the link it made in a browser that has never been to the page; the check then requires the kept banner, the same reading in the same place, and a listen control that makes sound and plays the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The station and NASA are stubbed, so a quiet feed cannot make it fail. This is the check that was missing when every unit test was green and every shared link was dead.
