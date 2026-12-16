@@ -3,6 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-17
+
+- A kept moment says what it is before anything else loads. On a phone the reading column comes after the diary and the players, so the one sentence saying "nothing here is live" sat a screen and a half down, and a cold visitor's first screen looked live: the headline, the strip, a button offering right now. The banner is now the first thing under the wordmark on a phone, above the headline, where a shared link is opened. On a laptop it stays at the top of the reading column. The page's own ask button goes in a kept moment, so there is one way back to now instead of two.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.

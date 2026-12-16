@@ -525,6 +525,39 @@ async function main() {
       /nothing here is live/i.test(after.savedLine ?? ''),
       after.savedLine
     );
+    // A shared link is opened on a phone, and the banner has to be the first
+    // thing on it: the reading column comes after the diary and the players.
+    const whereBanner = await saved.page.evaluate(() => {
+      const top = document.querySelector('.kept-slot .saved-kicker');
+      const headline = document.querySelector('.headline');
+      const inStory = document.querySelector('.story > .saved');
+      const box = (node) => (node ? Math.round(node.getBoundingClientRect().top + window.scrollY) : null);
+      const shown = (node) => {
+        if (!node) return false;
+        const style = getComputedStyle(node);
+        const rect = node.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.height > 0;
+      };
+      return {
+        slotShown: shown(document.querySelector('.kept-slot')),
+        slotTop: box(top),
+        headlineTop: box(headline),
+        storyShown: shown(inStory),
+        viewportHeight: window.innerHeight,
+      };
+    });
+    check(
+      'the banner is the first thing a phone shows',
+      whereBanner.slotShown && whereBanner.slotTop !== null && whereBanner.slotTop < whereBanner.headlineTop && whereBanner.slotTop < whereBanner.viewportHeight,
+      JSON.stringify(whereBanner)
+    );
+    check('and the reading column does not say it twice', whereBanner.storyShown === false, String(whereBanner.storyShown));
+    check(
+      'and only one button offers the way back to now',
+      after.askButton?.display === 'none' && after.askButton?.height === 0,
+      JSON.stringify(after.askButton)
+    );
+
     check(
       'and the time it gives is the reader own clock',
       /your time/i.test(after.savedLine ?? ''),
@@ -551,6 +584,22 @@ async function main() {
     await saved.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await new Promise((resolve) => setTimeout(resolve, 300));
     await checkHidden(saved.page, 'kept moment, wide');
+    const wideBanner = await saved.page.evaluate(() => {
+      const shown = (node) => {
+        if (!node) return false;
+        const style = getComputedStyle(node);
+        return style.display !== 'none' && node.getBoundingClientRect().height > 0;
+      };
+      return {
+        slot: shown(document.querySelector('.kept-slot')),
+        story: shown(document.querySelector('.story > .saved')),
+      };
+    });
+    check(
+      'on a laptop the banner is the top of the reading column, once',
+      wideBanner.slot === false && wideBanner.story === true,
+      JSON.stringify(wideBanner)
+    );
     await saved.page.setViewport({ width: 430, height: 932, deviceScaleFactor: 1 });
     await new Promise((resolve) => setTimeout(resolve, 300));
 

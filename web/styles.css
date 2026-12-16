@@ -214,6 +214,16 @@ html, body {
   line-height: 1.65;
 }
 
+/* The kept banner is the first thing a phone shows: a shared link is opened on
+   a phone, and the page has to say what it is before anything loads. On a
+   laptop it stays at the top of the reading column, where it already was. */
+.kept-slot { display: none; }
+
+@media (max-width: 1079px) {
+  .kept-slot:not(:empty) { display: block; width: 100%; margin: 0 0 var(--s-4); }
+  .story > .saved { display: none; }
+}
+
 .ask {
   display: inline-flex;
   align-items: center;

@@ -55,6 +55,7 @@ const aside = document.querySelector('#aside');
 const library = document.querySelector('#library');
 const crew = document.querySelector('#crew');
 const passes = document.querySelector('#passes');
+const keptSlot = document.querySelector('#kept');
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -1256,6 +1257,10 @@ function showMoment(state, { saved = false } = {}) {
   // so neither is here.
   crew.hidden = saved;
   passes.hidden = saved;
+  // Two copies of the banner, one per layout: this one is the phone's, at the
+  // top of the page, and the story's is the laptop's, above the reading. CSS
+  // shows one of them.
+  keptSlot.replaceChildren(...(saved ? [savedBanner(state)] : []));
   if (saved) {
     story.replaceChildren(savedBanner(state), card, factsPane(state));
   } else if (cutLink) {
@@ -1270,8 +1275,9 @@ function showMoment(state, { saved = false } = {}) {
   library.replaceChildren(photoLibrary());
   if (saved) {
     clearInterval(refreshTimer);
-    askLabel.textContent = 'Ask for right now';
-    ask.hidden = false;
+    // The banner at the top of the page already offers the way back to now, and
+    // on a phone both buttons sit in the same two screens. One of them.
+    ask.hidden = true;
   } else {
     // The answer is already on the screen, so there is nothing to ask for.
     ask.hidden = true;
