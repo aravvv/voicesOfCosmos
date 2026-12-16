@@ -70,7 +70,10 @@ function stampFor(iss, { saved = false } = {}) {
   const when = new Date(iss.timestamp * 1000);
   const time = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const date = when.toLocaleDateString([], { day: 'numeric', month: 'long' });
-  return `${saved ? 'Kept' : 'Read'} at ${time} on ${date}`;
+  // The time is the reader's own clock, not the clock at the place the card
+  // names. Said, because a moment over the Pacific read in India would
+  // otherwise look like a time over the Pacific.
+  return `${saved ? 'Kept' : 'Read'} at ${time} on ${date}, your time`;
 }
 
 function latitude(value) {

@@ -525,6 +525,11 @@ async function main() {
       /nothing here is live/i.test(after.savedLine ?? ''),
       after.savedLine
     );
+    check(
+      'and the time it gives is the reader own clock',
+      /your time/i.test(after.savedLine ?? ''),
+      after.savedLine
+    );
     check('it is the same reading, in the same place', same(after.big, before.big), `${before.big} -> ${after.big}`);
     check('the card still carries its numbers', after.facts.length >= 3 && after.facts.every((fact) => fact.value), JSON.stringify(after.facts));
     check('the kept card is not the error card', !after.errorCard, 'card-error present: ' + after.errorCard);

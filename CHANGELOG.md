@@ -21,6 +21,8 @@ someone who visited the day before.
 
 - The line under the map in a kept moment says the star is where the Sun was overhead at that moment, not "right now". The map's own tooltip drops the tense altogether, since a map is drawn for one timestamp and cannot know which.
 
+- The kept line says whose clock the time is on: "Kept at 05:30 PM on December 15, your time." A moment over the Pacific read in India was showing the reader's own clock with nothing saying so, which reads as a time over the Pacific.
+
 ## 2026-12-15
 
 - The page is checked the way a visitor meets it before anything is published. A browser opens the page, presses "Copy a link to this moment", and opens the link it made in a browser that has never been to the page; the check then requires the kept banner, the same reading in the same place, and a listen control that makes sound and plays the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The station and NASA are stubbed, so a quiet feed cannot make it fail. This is the check that was missing when every unit test was green and every shared link was dead.
