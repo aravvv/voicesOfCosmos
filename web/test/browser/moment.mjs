@@ -480,6 +480,20 @@ async function main() {
       ? browser.createBrowserContext()
       : browser.createIncognitoBrowserContext());
     const saved = await openPage(stranger);
+    // A visitor with a diary of their own, on another day. A kept moment must
+    // show the page this reading writes, not their page, and must not write
+    // itself into their diary either.
+    const seeded = 'This seeded page belongs to the visitor and is not the moment.';
+    await saved.page.evaluateOnNewDocument((entry) => {
+      try {
+        localStorage.setItem(
+          'voc.diary',
+          JSON.stringify([{ day: '2026-12-01', date: 'December 1, 2026', title: 'Seeded', entry }])
+        );
+      } catch (error) {
+        /* a browser with storage off: the check below still reads what is shown */
+      }
+    }, seeded);
     await saved.page.goto(link, { waitUntil: 'networkidle2', timeout: 60000 });
     const savedDrew = await waitForReading(saved.page);
     const after = await readCard(saved.page);
@@ -542,6 +556,31 @@ async function main() {
       JSON.stringify(cutRead.visible) + ' kicker: ' + cutRead.kicker
     );
     check('a cut link opens without a page error', cut.errors.length === 0, cut.errors.join(' | '));
+
+    // The diary inside a kept moment is the moment's page, not the visitor's.
+    const diary = await saved.page.evaluate(() => ({
+      heading: document.querySelector('.diary-head')?.textContent?.trim() ?? null,
+      line: document.querySelector('.diary-line-text')?.textContent?.trim() ?? null,
+      forget: Boolean(document.querySelector('.diary-forget')),
+      kept: (() => {
+        try {
+          return JSON.parse(localStorage.getItem('voc.diary') || '[]').map((entry) => entry.day);
+        } catch (error) {
+          return null;
+        }
+      })(),
+    }));
+    check(
+      'the kept moment shows the page this reading writes',
+      diary.line && !diary.line.includes('seeded') && /about this moment/i.test(diary.heading ?? ''),
+      `heading: ${diary.heading} | line: ${String(diary.line).slice(0, 70)}`
+    );
+    check(
+      'and it does not write itself into the visitor diary',
+      Array.isArray(diary.kept) && diary.kept.length === 1 && diary.kept[0] === '2026-12-01',
+      JSON.stringify(diary.kept)
+    );
+    check('and no forget button for a diary it is not showing', diary.forget === false, String(diary.forget));
 
     check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
     check('the page it was cut from had no page error', live.errors.length === 0, live.errors.join(' | '));

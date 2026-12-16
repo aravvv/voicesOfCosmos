@@ -1061,9 +1061,16 @@ function startRefresh(state, update) {
  * page. The full entry lives in the diary itself.
  */
 /** The diary as a block: its own heading, then the page you can turn. */
-function diaryBlock(iss, solar) {
+function diaryBlock(iss, solar, { saved = false } = {}) {
   const block = el('section', 'diary-block');
-  const head = el('h2', 'diary-head', 'Look what the ISS wrote in its diary today!');
+  // In a kept moment the page is the one this reading writes, not the page a
+  // visitor's own diary happens to be on: the heading says so, because "today"
+  // is not what a moment from Tuesday is.
+  const head = el(
+    'h2',
+    'diary-head',
+    saved ? 'What the ISS wrote about this moment' : 'Look what the ISS wrote in its diary today!'
+  );
   // Said next to the diary rather than in a footer: this is the one thing the
   // page keeps, it keeps it here, and clearing browser data takes it away.
   // One page a day is a rule a reader cannot guess from turning the pages, so
@@ -1089,11 +1096,14 @@ function diaryBlock(iss, solar) {
     forget.textContent = 'Forgotten. Today’s page stays on the page above.';
     forget.disabled = true;
   });
-  block.append(head, diaryStrip(iss, solar), kept, forget);
+  block.append(head, diaryStrip(iss, solar, { saved }));
+  // The privacy note and the forget button are about the visitor's own diary.
+  // A kept moment is not showing that diary, so they are not here.
+  if (!saved) block.append(kept, forget);
   return block;
 }
 
-function diaryStrip(iss, solar) {
+function diaryStrip(iss, solar, { saved = false } = {}) {
   const wrap = el('article', 'diary-line');
   wrap.tabIndex = 0;
   wrap.setAttribute('role', 'button');
@@ -1108,6 +1118,13 @@ function diaryStrip(iss, solar) {
   const lines = (entry) => entry.split(/(?<=[.!?])\s+/).filter((line) => line.trim().length > 0);
 
   const pages = () => {
+    if (saved) {
+      // The reading in the link, and the page it writes. The visitor's own kept
+      // pages are theirs; showing them inside someone else's moment would make
+      // the banner's promise ("the reading they sent you") untrue.
+      const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
+      return [{ date: diaryDate(iss), lines: lines(diary.entry) }];
+    }
     const kept = readEntries();
     if (kept.length) {
       return kept
@@ -1203,12 +1220,14 @@ function showMoment(state, { saved = false } = {}) {
   // would be the page showing the present under a picture of the past.
   if (!saved) tools.watch.after(liveSlot(state.iss).element);
   card.append(tools.foot);
-  keepTodaysPage(state.iss, state.solar);
+  // Opening someone's moment is not a reading of the visitor's own: it must not
+  // become the page their diary keeps for today.
+  if (!saved) keepTodaysPage(state.iss, state.solar);
   // The diary is a priority block, not a footnote under the card: it sits in
   // the left column under the ask button, and on a phone that means directly
   // after the ask button, before the reading.
   const actions = actionsBlock(state);
-  aside.replaceChildren(diaryBlock(state.iss, state.solar), actions.listenBlock, actions.orbitBlock);
+  aside.replaceChildren(diaryBlock(state.iss, state.solar, { saved }), actions.listenBlock, actions.orbitBlock);
   // The crew list is the one block that would be about now rather than about
   // the moment being shown, and the banner above says nothing here is live.
   crew.hidden = saved;
