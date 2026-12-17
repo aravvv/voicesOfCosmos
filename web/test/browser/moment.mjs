@@ -623,6 +623,11 @@ async function main() {
       picture = await waiting;
     }
     check(
+      'and the file is named after the moment, not after today',
+      picture !== null && /2025-12-15/.test(picture.name),
+      picture?.name
+    );
+    check(
       'the kept moment draws its picture',
       picture !== null && picture.size > 20000 && picture.head.slice(0, 4).join(',') === '137,80,78,71',
       picture ? `${picture.name} ${picture.size} bytes` : 'no download'

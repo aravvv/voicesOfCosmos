@@ -98,6 +98,17 @@ let ageTimer = 0;
 // else" is about the station, not about this particular card.
 let lastRegion = null;
 
+/**
+ * The day a saved file belongs to: the reading's own day, not the day it was
+ * opened. A picture of a moment from Tuesday, saved on Friday, is a picture of
+ * Tuesday, and the name is the only thing about it that says so.
+ */
+function fileDay(iss) {
+  const when = iss && iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`;
+}
+
 /** How old the reading is, counting, so a stale card cannot look fresh. */
 function startAge(node, timestamp) {
   clearInterval(ageTimer);
@@ -477,7 +488,7 @@ function actionsBlock(state) {
         const url = URL.createObjectURL(blob);
         const link = el('a');
         link.href = url;
-        link.download = `space-music-${new Date().toISOString().slice(0, 10)}.wav`;
+        link.download = `space-music-${fileDay(state.iss)}.wav`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         save.textContent = 'Saved';
@@ -898,7 +909,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
       const url = URL.createObjectURL(blob);
       const link = el('a');
       link.href = url;
-      link.download = `voices-of-cosmos-${new Date().toISOString().slice(0, 10)}.png`;
+      link.download = `voices-of-cosmos-${fileDay(state.iss)}.png`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       picture.textContent = 'Saved as a picture';
