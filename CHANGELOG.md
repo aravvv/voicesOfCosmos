@@ -23,6 +23,8 @@ someone who visited the day before.
 
 - The picture and the sound a moment saves are named after the moment, not after the day you saved them: a kept moment from the 15th now downloads as voices-of-cosmos-2025-12-15.png and space-music-2025-12-15.wav. The date in the name is the only thing in the file that says which moment it is.
 
+- The postcard says which clock its time is on: "read at 5:30 PM GMT+5:30 on December 15, 2025". A bare "5:30 PM" on a picture someone sent you is a time in a place you cannot know, and the postcard is the part of this page that travels furthest from it.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.

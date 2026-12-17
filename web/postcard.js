@@ -208,11 +208,15 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
   context.fillStyle = 'rgba(169, 163, 184, 0.95)';
   context.font = `400 20px ${FONT}`;
   const when = iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
+  // The card is passed around as a picture, so its time says which clock it is
+  // on: a bare "5:30 PM" on a picture someone sent you is a time in a place you
+  // cannot know.
   const stamp = `${Math.abs(iss.latitude).toFixed(2)}° ${iss.latitude >= 0 ? 'N' : 'S'}, ${Math.abs(
     iss.longitude
   ).toFixed(2)}° ${iss.longitude >= 0 ? 'E' : 'W'}  ·  read at ${when.toLocaleTimeString([], {
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
+    timeZoneName: 'short',
   })} on ${when.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}`;
   context.fillText(stamp, pad, afterPlace + 46);
 
