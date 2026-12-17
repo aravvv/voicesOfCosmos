@@ -19,6 +19,8 @@ someone who visited the day before.
 
 - The diary hint under a single page says "tap for the next line · the only page so far", because with one page a tap moves to the next line, not to another page. It was promising a turn that could not happen, in a kept moment where there is only ever one page.
 
+- The browser check now reads the files a shared link offers, not just the buttons: it presses "Save it as a picture" on a kept moment and checks the PNG that arrives (1.0 MB, a real PNG header), then presses "Save it as a .wav" inside the player and checks the sound that arrives (5.5 MB, RIFF/WAVE). Both are caught in the page rather than written to disk, so the check stays offline.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.

@@ -212,7 +212,41 @@ async function openPage(context) {
     };
   });
 
+  // Downloads, caught instead of written to disk: the page makes its picture and
+  // its sound as blobs behind an <a download>, and what a visitor gets is the
+  // file, so the check reads the file rather than trusting the button.
+  await page.evaluateOnNewDocument(() => {
+    window.__downloads = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download) {
+        window.__downloads.push({ name: this.download, href: this.href });
+        return undefined;
+      }
+      return click.call(this);
+    };
+  });
+
   return { page, errors, seen };
+}
+
+/** Wait for the next download the page makes, and read its first bytes. */
+async function nextDownload(page, timeout = 20000) {
+  const started = await page.evaluate(() => (window.__downloads ? window.__downloads.length : 0));
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const made = await page.evaluate(() => (window.__downloads ? window.__downloads.length : 0));
+    if (made > started) {
+      return page.evaluate(async (index) => {
+        const file = window.__downloads[index];
+        const response = await fetch(file.href);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        return { name: file.name, size: bytes.length, head: Array.from(bytes.slice(0, 12)) };
+      }, started);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return null;
 }
 
 const tagButton = (page, label, id) =>
@@ -580,6 +614,20 @@ async function main() {
       JSON.stringify(whereBanner)
     );
     check('and the reading column does not say it twice', whereBanner.storyShown === false, String(whereBanner.storyShown));
+    // The picture a shared link offers: press the real button and read the file.
+    const pictureButton = await tagButton(saved.page, '^Save it as a picture$', 'voc-picture');
+    let picture = null;
+    if (pictureButton) {
+      const waiting = nextDownload(saved.page);
+      await saved.page.click('#voc-picture');
+      picture = await waiting;
+    }
+    check(
+      'the kept moment draws its picture',
+      picture !== null && picture.size > 20000 && picture.head.slice(0, 4).join(',') === '137,80,78,71',
+      picture ? `${picture.name} ${picture.size} bytes` : 'no download'
+    );
+
     check(
       'and only one button offers the way back to now',
       after.askButton?.display === 'none' && after.askButton?.height === 0,
@@ -740,6 +788,22 @@ async function main() {
       'the one-page hint does not promise a page turn',
       /next line/i.test(hint ?? '') && !/turn the page/i.test(hint ?? ''),
       hint
+    );
+
+    // The sound a shared link offers, saved as a file: the player renders a WAV
+    // in the page, so the check presses the real button and reads the header.
+    const saveWav = await tagButton(saved.page, 'Save it as a .wav', 'voc-wav');
+    let wav = null;
+    if (saveWav) {
+      const waiting = nextDownload(saved.page, 30000);
+      await saved.page.click('#voc-wav');
+      wav = await waiting;
+    }
+    const tag = (file, from, to) => (file ? String.fromCharCode(...file.head.slice(from, to)) : '');
+    check(
+      'the kept moment saves the sound it plays',
+      wav !== null && wav.size > 10000 && tag(wav, 0, 4) === 'RIFF' && tag(wav, 8, 12) === 'WAVE',
+      wav ? `${wav.name} ${wav.size} bytes ${tag(wav, 0, 4)}/${tag(wav, 8, 12)}` : 'no download'
     );
 
     // And the way back out of a moment has to work, and land somewhere useful.
