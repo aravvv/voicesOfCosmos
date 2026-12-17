@@ -17,6 +17,8 @@ someone who visited the day before.
 
 - The kept line reads "Kept at 5:30 PM", not "05:30 PM". The leading zero belongs on a clock face, not in a sentence, and it was the first number a reader meets on a shared link.
 
+- The diary hint under a single page says "tap for the next line · the only page so far", because with one page a tap moves to the next line, not to another page. It was promising a turn that could not happen, in a kept moment where there is only ever one page.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.

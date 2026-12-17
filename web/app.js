@@ -1180,8 +1180,11 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
     text.textContent = page.lines[Math.min(lineIndex, page.lines.length - 1)] ?? '';
     // Where you are in the diary, so turning it is a known number of taps
     // rather than a guess. One page reads "the only page so far".
+    // With one page there is no page to turn: a tap moves to the next line of
+    // the page you are on, and the hint says that instead of promising a turn
+    // that will not happen.
     const where = all.length > 1 ? `page ${Math.min(pageIndex, all.length - 1) + 1} of ${all.length}` : 'the only page so far';
-    hint.textContent = `tap to turn the page · ${where}`;
+    hint.textContent = all.length > 1 ? `tap to turn the page · ${where}` : `tap for the next line · ${where}`;
   };
 
   const turn = () => {

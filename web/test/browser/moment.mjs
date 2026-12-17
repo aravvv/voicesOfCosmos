@@ -735,6 +735,12 @@ async function main() {
       JSON.stringify(diary.kept)
     );
     check('and no forget button for a diary it is not showing', diary.forget === false, String(diary.forget));
+    const hint = await saved.page.evaluate(() => document.querySelector('.diary-line-hint')?.textContent?.trim() ?? null);
+    check(
+      'the one-page hint does not promise a page turn',
+      /next line/i.test(hint ?? '') && !/turn the page/i.test(hint ?? ''),
+      hint
+    );
 
     // And the way back out of a moment has to work, and land somewhere useful.
     const asked = await tagButton(saved.page, '^Ask for right now$', 'voc-ask-now');
