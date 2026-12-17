@@ -1257,7 +1257,14 @@ function showMoment(state, { saved = false } = {}) {
   // the left column under the ask button, and on a phone that means directly
   // after the ask button, before the reading.
   const actions = actionsBlock(state);
-  aside.replaceChildren(diaryBlock(state.iss, state.solar, { saved }), actions.listenBlock, actions.orbitBlock);
+  // A kept moment is sent to be heard: the sound goes above the diary there, so
+  // the one button the sender meant is nearer the top of the page. On the live
+  // page the diary stays first, because the page is about what the station
+  // wrote today.
+  const diary = diaryBlock(state.iss, state.solar, { saved });
+  aside.replaceChildren(
+    ...(saved ? [actions.listenBlock, diary, actions.orbitBlock] : [diary, actions.listenBlock, actions.orbitBlock])
+  );
   // Two blocks would be about now rather than about the moment being shown:
   // the crew list, and the pass finder, which counts down to a pass tonight
   // from a city the visitor picked. The banner above says nothing here is live,

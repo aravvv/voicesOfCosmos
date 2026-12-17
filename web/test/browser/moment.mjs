@@ -561,6 +561,19 @@ async function main() {
       headline
     );
 
+    const order = await saved.page.evaluate(() => {
+      const top = (sel) => {
+        const node = document.querySelector(sel);
+        return node ? Math.round(node.getBoundingClientRect().top + window.scrollY) : null;
+      };
+      return { listen: top('.listen-start'), diary: top('.diary-head') };
+    });
+    check(
+      'the sound is above the diary in a kept moment',
+      order.listen !== null && order.diary !== null && order.listen < order.diary,
+      JSON.stringify(order)
+    );
+
     check(
       'the banner is the first thing a phone shows',
       whereBanner.slotShown && whereBanner.slotTop !== null && whereBanner.slotTop < whereBanner.headlineTop && whereBanner.slotTop < whereBanner.viewportHeight,
