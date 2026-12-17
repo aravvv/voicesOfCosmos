@@ -69,7 +69,9 @@ function el(tag, className, text) {
 function stampFor(iss, { saved = false } = {}) {
   if (!iss.timestamp) return '';
   const when = new Date(iss.timestamp * 1000);
-  const time = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // "5:22 AM", not "05:22 AM": the leading zero is a clock-face habit, and a
+  // sentence is not a clock face.
+  const time = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const date = when.toLocaleDateString([], { day: 'numeric', month: 'long' });
   // The time is the reader's own clock, not the clock at the place the card
   // names. Said, because a moment over the Pacific read in India would

@@ -588,7 +588,7 @@ async function main() {
 
     check(
       'and the time it gives is the reader own clock',
-      /your time/i.test(after.savedLine ?? ''),
+      /your time/i.test(after.savedLine ?? '') && !/\b0\d:\d\d/.test(after.savedLine ?? ''),
       after.savedLine
     );
     check('it is the same reading, in the same place', same(after.big, before.big), `${before.big} -> ${after.big}`);

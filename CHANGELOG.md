@@ -15,6 +15,8 @@ someone who visited the day before.
 
 - In a kept moment the sound comes before the diary: someone who sends a link wants you to hear the piece, so its block sits above the page the station wrote. On the live page the diary stays first, because that page is about what the station wrote today.
 
+- The kept line reads "Kept at 5:30 PM", not "05:30 PM". The leading zero belongs on a clock face, not in a sentence, and it was the first number a reader meets on a shared link.
+
 ## 2026-12-16
 
 - The check now measures every element the page marks hidden instead of trusting the attribute: at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. It names what it finds, with the box it occupies and the words it is showing. With the rule that makes hiding work taken out, it finds the dead ask button and a second one beside it ("Live from the station", 345 by 17) that nobody had noticed.
