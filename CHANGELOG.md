@@ -15,6 +15,8 @@ someone who visited the day before.
 
 - The diary says how long the entry is: "tap for the next line · line 1 of 5". With one page there was no way to know how many taps the page would take before it ended, which matters most in a kept moment, where there is only ever one page.
 
+- A link that arrives mangled now lands on the site's own page instead of GitHub's 404: the same wordmark, one line saying there is no page at that address, and a way back to the station. It is the other half of the cut-link message: one covers a moment cut short inside the link, this one covers a link cut short before it.
+
 ## 2026-12-17
 
 - A kept moment says what it is before anything else loads. On a phone the reading column comes after the diary and the players, so the one sentence saying "nothing here is live" sat a screen and a half down, and a cold visitor's first screen looked live: the headline, the strip, a button offering right now. The banner is now the first thing under the wordmark on a phone, above the headline, where a shared link is opened. On a laptop it stays at the top of the reading column. The page's own ask button goes in a kept moment, so there is one way back to now instead of two.
