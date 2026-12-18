@@ -813,8 +813,12 @@ html, body {
 
 /* --- the diary --- */
 
+/* The family name has to be written out here: a custom property is not a valid
+   font-family descriptor inside @font-face, so the whole rule was dropped and
+   the handwriting never loaded. The diary has been set in whatever the reader's
+   system calls "cursive" all along. */
 @font-face {
-  font-family: var(--font-hand);
+  font-family: 'Kalam';
   src: url('fonts/kalam.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;

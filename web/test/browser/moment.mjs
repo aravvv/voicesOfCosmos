@@ -835,6 +835,25 @@ async function main() {
     );
     check('and no forget button for a diary it is not showing', diary.forget === false, String(diary.forget));
     const hint = await saved.page.evaluate(() => document.querySelector('.diary-line-hint')?.textContent?.trim() ?? null);
+    // The handwriting is the diary's whole voice, and it was never loading: the
+    // @font-face named its family with a custom property, which is not a valid
+    // descriptor, so the rule was dropped and the diary fell back to whatever
+    // the system calls cursive.
+    const hand = await saved.page.evaluate(async () => {
+      await document.fonts.ready;
+      const face = [...document.fonts].find((candidate) => /kalam/i.test(candidate.family));
+      const text = document.querySelector('.diary-line-text');
+      return {
+        face: face ? { family: face.family, status: face.status } : null,
+        used: text ? getComputedStyle(text).fontFamily : null,
+      };
+    });
+    check(
+      'the handwriting font actually loads',
+      hand.face !== null && hand.face.status === 'loaded' && /kalam/i.test(hand.used ?? ''),
+      JSON.stringify(hand)
+    );
+
     check(
       'the one-page hint does not promise a page turn',
       /next line/i.test(hint ?? '') && !/turn the page/i.test(hint ?? ''),
