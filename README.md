@@ -123,7 +123,15 @@ npm run test:browser   # one browser round trip over the real page
 
 `npm test` imports what the page exports and checks the arithmetic: the region lookup, the music mapping, the moment encoder, the pass finder, the diary store.
 
-`npm run test:browser` does what a person does. It serves `web/`, stubs every upstream feed, opens the page in a real Chrome, presses "Copy a link to this moment", and opens the link the page produced in a browser that has never been to the page. It then requires the kept banner, the same reading in the same place, a listen control that actually makes sound, and the same piece. It fails on any page error, on a live camera inside a kept moment, and on a crew list claiming to be about now. The feeds are stubbed, so a quiet NOAA or an exhausted NASA key cannot make it pass or fail.
+`npm run test:browser` does what a person does, and it is the check that has found the real bugs. It serves the staged copy of the site, stubs every upstream feed, opens the page in a real Chrome, presses "Copy a link to this moment", and opens the link it produced in a browser that has never been to the page. Sixty-five checks, in five kinds:
+
+- the round trip: the kept banner, the same reading in the same place, the same piece, no page error;
+- what a person can see: every element the page marks hidden is measured as a box, at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. That is how a dead "Asking the station..." button was caught after sitting on the page for days;
+- the files: it presses "Save it as a picture" and "Save it as a .wav" and reads what arrives, a PNG and a RIFF/WAVE, rather than trusting the buttons;
+- the kept moment telling the truth: no live camera, no crew list, no pass finder, no ticking age, a strip frozen where the station was, a headline in the past tense, and a diary page from the reading rather than from the visitor's own diary;
+- the small things that break quietly: the handwriting font actually loads, the players announce their state, a cut link says it was cut.
+
+The feeds are stubbed, so a quiet NOAA or an exhausted NASA key cannot make it pass or fail.
 
 Both run in the Pages workflow before anything is uploaded, so a page that cannot pass its checks does not publish. Chrome is either the one already on the machine or one downloaded with `@puppeteer/browsers`; `VOC_CHROME=/path/to/chrome` points the check at a specific browser.
 
