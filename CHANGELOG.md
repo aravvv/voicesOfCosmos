@@ -11,6 +11,8 @@ someone who visited the day before.
 
 - The diary is in the handwriting it was always meant to be in. The font file has been shipped since the beginning and never applied: the rule that declares it named its family with a variable, which is not something that rule allows, so the browser dropped it and the diary fell back to whatever the reader's system calls "cursive" - a serif, on most of them. Fixed, and the file now starts loading with the page instead of after the stylesheet.
 
+- The site stopped shipping a font it never used: 22 KB of Lora italic and its licence sat in the published folder with nothing referring to them. The page's type system is a grotesk, a monospace and the handwriting, and Lora was none of them.
+
 ## 2026-12-17
 
 - A kept moment says what it is before anything else loads. On a phone the reading column comes after the diary and the players, so the one sentence saying "nothing here is live" sat a screen and a half down, and a cold visitor's first screen looked live: the headline, the strip, a button offering right now. The banner is now the first thing under the wordmark on a phone, above the headline, where a shared link is opened. On a laptop it stays at the top of the reading column. The page's own ask button goes in a kept moment, so there is one way back to now instead of two.
