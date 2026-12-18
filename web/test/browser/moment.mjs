@@ -425,6 +425,11 @@ async function main() {
     const before = await readCard(live.page);
     check('the page shows a reading', liveDrew && !before.errorCard, before.big ?? live.errors.join(' | '));
     check('and its legend is about now', /right now/i.test(before.legend ?? ''), before.legend);
+    check(
+      'the tab says what the page answers',
+      /where is the space station right now/i.test(before.title ?? ''),
+      before.title
+    );
     const liveHeadline = await live.page.evaluate(() => document.querySelector('.headline')?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
     check(
       'the live page keeps the present tense',
@@ -560,6 +565,7 @@ async function main() {
     check('the link opens the page', savedDrew, savedDrew ? 'a card with a reading' : saved.errors.join(' | ') || 'no card appeared');
 
     check('a kept moment says so', /moment someone kept/i.test(after.savedBanner ?? ''), after.savedBanner);
+    check('and its tab says which moment', /, kept · voices of cosmos$/i.test(after.title ?? ''), after.title);
     check(
       'the banner says nothing here is live',
       /nothing here is live/i.test(after.savedLine ?? ''),

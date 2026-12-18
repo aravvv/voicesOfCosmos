@@ -1255,7 +1255,11 @@ function cutLinkNotice() {
 
 function showMoment(state, { saved = false } = {}) {
   const place = regionPhrase(regionFor(state.iss.latitude, state.iss.longitude));
-  document.title = saved ? `Over ${place}, kept · voices of cosmos` : 'voices of cosmos';
+  // A tab, a bookmark and a search result all get this line, so it says what
+  // the page answers rather than the name it already shows at the top.
+  document.title = saved
+    ? `Over ${place}, kept · voices of cosmos`
+    : 'Where is the space station right now · voices of cosmos';
   const { card, update, map, mapFoot } = positionCard(state.iss, state.solar, { saved });
   const tools = cardTools(state, update, map, { saved });
   // Beside the map, because that is what it moves.
