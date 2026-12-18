@@ -757,6 +757,16 @@ async function main() {
     // 4. The listen control on the kept page makes sound, and the same piece.
     const savedListen = await pressListen(saved.page, 'voc-listen-saved');
     check('the kept moment has a playable listen control', savedListen.played, JSON.stringify(savedListen));
+    const announced = await saved.page.evaluate(() => {
+      const state = document.querySelector('.player .act-state');
+      return state ? { live: state.getAttribute('aria-live'), text: state.textContent.trim() } : null;
+    });
+    check(
+      'and the player says out loud that it is playing',
+      announced?.live === 'polite' && /playing/i.test(announced?.text ?? ''),
+      JSON.stringify(announced)
+    );
+
     check(
       'pressing it makes sound',
       savedListen.state === 'running' && savedListen.time > 0.2 && savedListen.rms > 0.001,

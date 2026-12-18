@@ -382,7 +382,10 @@ function actionsBlock(state) {
     const view = el('div', 'player');
 
     const progress = el('span', 'progress', '0:00');
+    // Said out loud, not only written: the player lives in the aside, which is
+    // not a live region, so a screen reader that presses Play heard nothing.
     const status = el('span', 'act-state', '· playing');
+    status.setAttribute('aria-live', 'polite');
     const why = el('span', 'act-why', soundReason(piece, { solarEvents: state.solar?.count ?? null }));
     const line = el('p', 'player-line');
     line.append(document.createTextNode(`${mappingLine(piece)}. `), why, document.createTextNode(' '), progress, status);
@@ -611,7 +614,10 @@ function actionsBlock(state) {
     const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
     const places = [...new Set(chapters.map((chapter) => chapter.region))];
     const progress = el('span', 'progress', '0:00');
+    // Said out loud, not only written: the player lives in the aside, which is
+    // not a live region, so a screen reader that presses Play heard nothing.
     const status = el('span', 'act-state', '· playing');
+    status.setAttribute('aria-live', 'polite');
     const line = el('p', 'player-line');
     line.append(
       document.createTextNode(
