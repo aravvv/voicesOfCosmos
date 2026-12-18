@@ -702,6 +702,26 @@ async function main() {
       JSON.stringify(after.passesBox)
     );
 
+    // Back to a phone after the laptop: the reading has to come up again, which
+    // is what the placeholder and the width listener are for.
+    const backOnPhone = await saved.page.evaluate(() => {
+      const top = (sel) => {
+        const node = document.querySelector(sel);
+        return node ? Math.round(node.getBoundingClientRect().top + window.scrollY) : null;
+      };
+      return {
+        card: top('.card'),
+        listen: top('.listen-start'),
+        storyParent: document.querySelector('#story')?.parentElement?.className ?? null,
+        width: window.innerWidth,
+      };
+    });
+    check(
+      'and back on a phone the reading comes up again',
+      backOnPhone.storyParent === 'stage-words' && backOnPhone.card < backOnPhone.listen,
+      JSON.stringify(backOnPhone)
+    );
+
     await checkHidden(saved.page, 'kept moment, phone');
     await saved.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await new Promise((resolve) => setTimeout(resolve, 300));
