@@ -1054,6 +1054,9 @@ function savedBanner(state) {
   wrap.append(
     el('p', 'saved-line', `${stampFor(state.iss, { saved: true })}. Nothing here is live; it is the reading they sent you.`)
   );
+  // Where the moment actually lives, said where someone who wants to keep it is
+  // looking. There is no server holding a copy, so losing the link loses it.
+  wrap.append(el('p', 'saved-where', 'The moment is in the link itself, and this is the only copy of it.'));
   const now = el('button', 'track-btn', 'Ask for right now');
   now.type = 'button';
   // Asking for now throws the moment away and builds the page again, so the

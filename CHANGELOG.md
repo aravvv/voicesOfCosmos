@@ -17,6 +17,8 @@ someone who visited the day before.
 
 - A link that arrives mangled now lands on the site's own page instead of GitHub's 404: the same wordmark, one line saying there is no page at that address, and a way back to the station. It is the other half of the cut-link message: one covers a moment cut short inside the link, this one covers a link cut short before it.
 
+- A kept moment says where it lives: "The moment is in the link itself, and this is the only copy of it." There is no server holding one, so a reader who wants to keep the moment needs to know that the link is the whole of it.
+
 ## 2026-12-17
 
 - A kept moment says what it is before anything else loads. On a phone the reading column comes after the diary and the players, so the one sentence saying "nothing here is live" sat a screen and a half down, and a cold visitor's first screen looked live: the headline, the strip, a button offering right now. The banner is now the first thing under the wordmark on a phone, above the headline, where a shared link is opened. On a laptop it stays at the top of the reading column. The page's own ask button goes in a kept moment, so there is one way back to now instead of two.

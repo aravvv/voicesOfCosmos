@@ -663,6 +663,13 @@ async function main() {
       JSON.stringify(after.askButton)
     );
 
+    const whereItLives = await saved.page.evaluate(() => document.querySelector('.saved-where')?.textContent?.trim() ?? null);
+    check(
+      'and the banner says the moment lives in the link',
+      /only copy/i.test(whereItLives ?? ''),
+      whereItLives
+    );
+
     check(
       'and the time it gives is the reader own clock',
       /your time/i.test(after.savedLine ?? '') && !/\b0\d:\d\d/.test(after.savedLine ?? ''),

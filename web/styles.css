@@ -188,6 +188,15 @@ html, body {
    the page's other notes: nothing here is an error, the page still works. */
 /* The link, when the browser will not let the page copy it: a field rather than
    a paragraph, because tapping it selects the whole thing in one go. */
+/* Where a kept moment actually lives, under the line that says nothing here is
+   live: there is no server holding a copy, so losing the link loses it. */
+.saved-where {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--t-2);
+  line-height: 1.6;
+}
+
 .copy-field {
   display: block;
   width: 100%;
