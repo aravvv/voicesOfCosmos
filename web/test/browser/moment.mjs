@@ -859,6 +859,7 @@ async function main() {
       /next line/i.test(hint ?? '') && !/turn the page/i.test(hint ?? ''),
       hint
     );
+    check('and it says how many lines the page has', /line 1 of [2-9]/.test(hint ?? ''), hint);
 
     // The sound a shared link offers, saved as a file: the player renders a WAV
     // in the page, so the check presses the real button and reads the header.
