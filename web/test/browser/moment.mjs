@@ -608,6 +608,24 @@ async function main() {
       };
       return { listen: top('.listen-start'), diary: top('.diary-head') };
     });
+    // The reading is what was sent, so on a phone it comes before the players.
+    const readingFirst = await saved.page.evaluate(() => {
+      const top = (sel) => {
+        const node = document.querySelector(sel);
+        return node ? Math.round(node.getBoundingClientRect().top + window.scrollY) : null;
+      };
+      return {
+        card: top('.card'),
+        listen: top('.listen-start'),
+        storyParent: document.querySelector('#story')?.parentElement?.className ?? null,
+      };
+    });
+    check(
+      'the reading comes before the players in a kept moment',
+      readingFirst.card !== null && readingFirst.listen !== null && readingFirst.card < readingFirst.listen,
+      JSON.stringify(readingFirst)
+    );
+
     check(
       'the sound is above the diary in a kept moment',
       order.listen !== null && order.diary !== null && order.listen < order.diary,
@@ -699,6 +717,8 @@ async function main() {
         story: shown(document.querySelector('.story > .saved')),
       };
     });
+    const wideStory = await saved.page.evaluate(() => document.querySelector('#story')?.parentElement?.className ?? null);
+    check('and on a laptop the reading is back in its own column', wideStory === 'stage', String(wideStory));
     check(
       'on a laptop the banner is the top of the reading column, once',
       wideBanner.slot === false && wideBanner.story === true,

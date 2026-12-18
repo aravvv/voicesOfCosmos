@@ -52,6 +52,8 @@ const REFRESH_MS = 45000;
 const askLabel = ask.querySelector('.ask-label');
 const story = document.querySelector('#story');
 const aside = document.querySelector('#aside');
+const stageWords = document.querySelector('.stage-words');
+const spineStrip = document.getElementById('spine');
 const library = document.querySelector('#library');
 const crew = document.querySelector('#crew');
 const passes = document.querySelector('#passes');
@@ -1467,6 +1469,37 @@ function headlineForMoment() {
 }
 
 if (savedMoment) headlineForMoment();
+
+/**
+ * Where the reading sits in a kept moment.
+ *
+ * A shared link is opened to see the moment someone sent, so on a phone the
+ * reading comes straight after the orbit strip and before the players. On a
+ * laptop the two columns already put it at the top of the right one, so there
+ * it stays in its own column. The placeholder remembers where it came from.
+ */
+const storyHome = document.createElement('span');
+storyHome.id = 'story-home';
+storyHome.hidden = true;
+story.parentElement.insertBefore(storyHome, story);
+
+function placeStory(saved) {
+  if (!saved) {
+    if (story.parentElement !== storyHome.parentElement) storyHome.after(story);
+    return;
+  }
+  const narrow = window.matchMedia('(max-width: 1079px)').matches;
+  if (narrow) {
+    if (story.previousElementSibling !== spineStrip) spineStrip.after(story);
+  } else if (story.parentElement !== storyHome.parentElement) {
+    storyHome.after(story);
+  }
+}
+
+if (savedMoment) {
+  placeStory(true);
+  window.matchMedia('(max-width: 1079px)').addEventListener('change', () => placeStory(true));
+}
 
 // A kept moment gets the lap it was in, frozen where the station was then.
 const spine = mountSpine(

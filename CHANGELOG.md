@@ -7,6 +7,8 @@ someone who visited the day before.
 
 - The tab, the bookmark and the search result say what the page answers: "Where is the space station right now · voices of cosmos". They said "voices of cosmos", which is the name already written at the top of the page and not the question anyone typed. A kept moment still names its place: "Over Asia, kept · voices of cosmos".
 
+- On a phone, a kept moment now puts the reading straight after the orbit strip, before the players: it is the thing someone sent you, and it was below the diary, the listen block and the orbit block, 1421 pixels down. Measured now at 707 with the players at 1916. On a laptop nothing moves: the reading keeps its own column, and the page puts it back if the window changes width.
+
 ## 2026-12-17
 
 - A kept moment says what it is before anything else loads. On a phone the reading column comes after the diary and the players, so the one sentence saying "nothing here is live" sat a screen and a half down, and a cold visitor's first screen looked live: the headline, the strip, a button offering right now. The banner is now the first thing under the wordmark on a phone, above the headline, where a shared link is opened. On a laptop it stays at the top of the reading column. The page's own ask button goes in a kept moment, so there is one way back to now instead of two.
