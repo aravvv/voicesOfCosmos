@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- "When can I see it?" now answers past its own window. When none of the passes in the next ten days can be seen, the block looks further ahead and names the first one that can: "The first one you could see is Sun, Jan 3, 7:53 PM to 8:00 PM, 15 days away. 78.7° high, highest in the south-east." It says the time is rougher than one this week, because the look ahead runs in one-minute steps rather than twenty-second ones. The search runs after the page is drawn, and not at all in a kept moment, where the block is hidden.
+
 - "Read at 9:37 PM on December 19, your time · 6 s ago" broke after the number on a phone, leaving "s ago" alone on the next line - two halves of one fact, reading like a stray unit. The age is one piece now, and the dot travels with it, so the line breaks before "time" instead.
 
 - The hidden-element sweep now proves it can still see. Before it trusts a clean result it plants a hidden element that is on screen - and has to beat the page's own `[hidden] { display: none !important }` rule to do it - then requires the sweep to name it. A sweep that quietly stopped measuring would have passed over the exact bug it was written for. It also counts a hidden element inside a hidden parent as gone, which is what a visitor sees, rather than naming every child of a closed panel.

@@ -12,6 +12,11 @@ import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
 const SEARCH_DAYS = 10;
+// When nothing in the ten-day window can be seen, the question "when can I see
+// it?" still has an answer, further out. That look ahead is coarser and runs
+// after the page is drawn: it is worth a second of nobody's first paint.
+const LOOK_AHEAD_DAYS = 40;
+const LOOK_AHEAD_STEP_SECONDS = 60;
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 
 export const DEFAULT_CITY = { name: 'Bengaluru', latitude: 12.9716, longitude: 77.5946, height: 920 };
@@ -138,6 +143,9 @@ export function mountPasses(root) {
 
   const heading = el('h2', 'passes-title', 'When can I see it?');
   const when = el('p', 'passes-when', 'Working out the next pass...');
+  // The answer past the window, when the window has none.
+  const further = el('p', 'passes-further');
+  further.hidden = true;
   const where = el('p', 'passes-where');
   const change = el('button', 'link-btn', 'Change city');
   change.type = 'button';
@@ -199,7 +207,7 @@ export function mountPasses(root) {
   // stacking into a column of loose links above the list of passes.
   const links = el('p', 'passes-links');
   links.append(change, forget);
-  root.append(heading, when, where, links, upcoming, actions, form, locateNote, keepLocation, basis);
+  root.append(heading, when, further, where, links, upcoming, actions, form, locateNote, keepLocation, basis);
   where.textContent = `Over ${city.name}.`;
 
   const setBusy = (busy) => {
@@ -284,17 +292,67 @@ export function mountPasses(root) {
       el(
         'p',
         'passes-note',
-        'Accuracy is a few seconds close to now and a few minutes at ten days out. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.'
+        `Accuracy is a few seconds close to now and a few minutes at ten days out; the look past ten days is in one-minute steps, so it is rougher still. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.`
       )
     );
+
+    return { city: result.city, noVisible: !next };
   };
+
+  // Look past the window for the first pass that can actually be seen. Coarser
+  // steps than the window itself: enough to find the night, not enough to claim
+  // a second-accurate time, which is what the sentence says.
+  let furtherToken = 0;
+  async function lookFurther(place) {
+    const token = ++furtherToken;
+    further.hidden = false;
+    further.textContent = 'Looking further ahead...';
+    try {
+      const tle = await lastElementSet();
+      const later = findPassesCached(tle, place, {
+        days: LOOK_AHEAD_DAYS,
+        minElevation: 10,
+        stepSeconds: LOOK_AHEAD_STEP_SECONDS,
+      });
+      if (token !== furtherToken) return;
+      const first = later.find((pass) => pass.visible) ?? null;
+      if (!first) {
+        further.textContent = `Nothing visible from ${place.name} in the next ${LOOK_AHEAD_DAYS} days either.`;
+        return;
+      }
+      const facing = compass(first.peakAzimuth);
+      further.replaceChildren(
+        document.createTextNode(
+          `The first one you could see is ${whenFormat.format(first.start)} to ${timeFormat.format(first.end)}, ${daysAway(first)}. `
+        ),
+        el(
+          'span',
+          'passes-soft',
+          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Worked out the same way, from the same orbit and further ahead, so the time is rougher than one this week.`
+        )
+      );
+    } catch (error) {
+      if (token !== furtherToken) return;
+      further.textContent = 'Could not look past the next ten days just now.';
+      console.error(error);
+    }
+  }
 
   const load = async () => {
     setBusy(true);
+    furtherToken += 1;
+    further.hidden = true;
+    further.replaceChildren();
     when.classList.remove('passes-none');
     when.textContent = 'Working out the next pass...';
     try {
-      render(await passFor(city));
+      const result = render(await passFor(city));
+      // Only when there is nothing to see, and only on a page that is showing
+      // this block: a kept moment hides it, and a search nobody can read is
+      // just battery.
+      if (result?.noVisible && !root.hidden && root.offsetParent !== null) {
+        lookFurther(result.city);
+      }
     } catch (error) {
       when.textContent = 'Could not work out the next pass just now.';
       basisBody.replaceChildren(

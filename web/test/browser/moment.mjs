@@ -490,6 +490,25 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    // Nothing visible in the ten-day window is half an answer. The block looks
+    // past it and names the first pass that can actually be seen.
+    const furtherPass = await live.page
+      .waitForFunction(
+        () => {
+          const node = document.querySelector('.passes-further');
+          const text = node && !node.hidden ? node.textContent.trim() : '';
+          return text && !/Looking further ahead/.test(text) ? text : false;
+        },
+        { timeout: 20000 }
+      )
+      .then((handle) => handle.jsonValue())
+      .catch(() => null);
+    check(
+      'the pass block answers past a window with nothing visible in it',
+      Boolean(furtherPass) && /first one you could see/i.test(furtherPass) && /\d/.test(furtherPass),
+      String(furtherPass).slice(0, 140)
+    );
+
     // "Read at ... · 6 s ago" broke after the number, leaving "s ago" on a
     // line of its own: two halves of one fact. The age is one piece now, and
     // the dot travels with it.

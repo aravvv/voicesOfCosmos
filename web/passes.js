@@ -232,7 +232,13 @@ export function orbitSamples(tle, from, { minutes = 95, stepSeconds = 30 } = {})
 const passCache = new Map();
 
 export function findPassesCached(tle, observer, options = {}) {
-  const key = `${observer.latitude.toFixed(2)},${observer.longitude.toFixed(2)},${Math.floor(Date.now() / 3600000)}`;
+  // The window is part of the key: a longer look ahead asks the same sky for
+  // more days, and answering it with the ten-day answer would be a wrong pass
+  // presented as a found one.
+  const { days = 10, stepSeconds = 20, minElevation = 10 } = options;
+  const key = `${observer.latitude.toFixed(2)},${observer.longitude.toFixed(2)},${Math.floor(
+    Date.now() / 3600000
+  )},${days},${stepSeconds},${minElevation}`;
   if (!passCache.has(key)) passCache.set(key, findPasses(tle, observer, options));
   return passCache.get(key);
 }

@@ -988,6 +988,17 @@ html, body {
   color: rgba(226, 200, 160, 0.92);
 }
 
+/* The answer past the ten-day window: a second sentence to the same question,
+   so it reads as part of it rather than as a footnote. */
+.passes-further {
+  font-family: var(--font-ui);
+  font-size: var(--t-3);
+  line-height: 1.45;
+  margin: 0 0 0.5rem;
+  color: #eef2fb;
+  font-variant-numeric: tabular-nums;
+}
+
 .passes-where {
   margin: 0 0 0.5rem;
   font-size: var(--t-3);
