@@ -501,10 +501,18 @@ async function main() {
     // Tapping a thumbnail emptied the frame until the new file arrived, which
     // on a phone is the better part of a second of nothing where a photograph
     // was. The frame has to hold a picture at every moment.
-    const swap = await live.page.evaluate(() => {
+    const swap = await live.page.evaluate(async () => {
       const image = document.querySelector('.library-image');
       const thumbs = [...document.querySelectorAll('.library-thumb')];
       if (!image || thumbs.length < 3) return null;
+      // The frame is lazy, so it has to be looked at before it holds anything.
+      image.scrollIntoView({ block: 'center' });
+      if (!image.naturalWidth) {
+        await new Promise((resolve) => {
+          image.addEventListener('load', resolve, { once: true });
+          setTimeout(resolve, 8000);
+        });
+      }
       const before = image.naturalWidth;
       thumbs[2].click();
       return { before, immediately: image.naturalWidth, src: image.currentSrc.split('/').pop() };
