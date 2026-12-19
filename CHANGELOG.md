@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- The line under a photograph carries that photograph's own altitude, converted from the miles NASA published in its caption: 423 km under the Pacific frame, 430 under the noctilucent clouds, 415 under the orbital sunset. It said "about 400 km up" for all five, which is 248 miles, and sat under captions that said 263, 267 and 258 - two numbers for one thing, disagreeing, on the same screen. (This went out inside the commit that stopped the frame going blank.)
+
 - The page for a link that does not exist now works from the deep paths it was built for. Its stylesheet, its icon and its way back were written relative to the address, so a mangled link two folders deep asked for the stylesheet two folders deep, got this same page back, and showed it unstyled: white background, system font, and a link that returned to the same dead address. All three are written from the site root now, checked at /moment/xyz, where the stylesheet is a 404 relative to the page and a 200 from the root.
 
 - Choosing a photograph is now said out loud, not only shown. The title, the caption and the picture all changed in silence for anyone using a screen reader. One line, read and not shown, says which photograph is in the frame: "Photograph 3 of 5: Noctilucent clouds pictured above far western Kazakhstan, taken 6 July 2026."

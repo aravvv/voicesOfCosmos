@@ -36,7 +36,7 @@ It is a static site in `web/`, hosted free on GitHub Pages. There is no server, 
 | `web/keepsake.js` | the diary that accumulates: one page a day, kept in the browser only |
 | `web/orbitview.js` | the picture that runs with the whole-orbit piece: the lap, the dot moved by the sound, and a mark at every change |
 | `web/rules.js` | the rulebook: every rule that turns a reading into music, with its input, mapping, result and honesty label |
-| `web/stationphotos.js` | photographs of Earth taken from the station, from NASA's public image library: the search, the filter that keeps only views of Earth, and the date and credit each one carries |
+| `web/stationphotos.js` | photographs of Earth taken from the station, from NASA's public image library: the search, the filter that keeps only views of Earth, and the date, credit and altitude each one carries |
 | `web/windowview.js` | the photograph beside the live reading, and the same photograph fetched as an image the postcard can draw |
 | `web/cities.js` | the nearest city to the ground point, from GeoNames (CC BY 4.0), cut to cities over three hundred thousand people |
 | `web/spine.js` | the orbit strip between the opening lines and the reading: day and night bands, the head, the next pass |
