@@ -180,7 +180,7 @@ export function mountSpine(root, { at = null } = {}) {
     if (!nextPass) {
       passMark.hidden = true;
       passLine.textContent = passCity.name
-        ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} cross ${passCity.name} in the next ten days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`
+        ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} over ${passCity.name} in the next ten days, none you could see.`
         : '';
       return;
     }

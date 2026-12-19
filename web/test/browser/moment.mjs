@@ -480,6 +480,14 @@ async function main() {
       spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
       `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
     );
+    // The strip is a strip: two short lines under the orbit. It used to carry
+    // the whole explanation for a week with no visible pass, which the pass
+    // block below also carried, so the page said the same sentence twice.
+    check(
+      'the strip line stays a strip line',
+      String(spineLive.next ?? '').length <= 90 && !/Earth’s shadow/.test(String(spineLive.next ?? '')),
+      `${String(spineLive.next ?? '').length} characters: ${spineLive.next}`
+    );
 
     // The ask button is for the first reading. Once the card is there it has to
     // be gone: it stayed on the page saying "Asking the station..." for days,

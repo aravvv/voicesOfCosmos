@@ -15,6 +15,9 @@ const SEARCH_DAYS = 10;
 // When nothing in the ten-day window can be seen, the question "when can I see
 // it?" still has an answer, further out. That look ahead is coarser and runs
 // after the page is drawn: it is worth a second of nobody's first paint.
+// The number of days as the sentence says it. A count of days reads as a word
+// in prose, and the page says "ten" everywhere else it means this window.
+const SEARCH_DAYS_WORD = SEARCH_DAYS === 10 ? 'ten' : String(SEARCH_DAYS);
 const LOOK_AHEAD_DAYS = 40;
 const LOOK_AHEAD_STEP_SECONDS = 60;
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -229,9 +232,10 @@ export function mountPasses(root) {
       // "No visible pass" on its own reads as a broken page. It is the rule
       // being right: every pass in the window falls either in daylight or while
       // the station is in the Earth's shadow, and neither can be seen.
+      // The strip above says the count and stops; the reason belongs here, once.
       when.textContent = `${passes.length} pass${passes.length === 1 ? '' : 'es'} cross ${
         result.city.name
-      } in the next ${SEARCH_DAYS} days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`;
+      } in the next ${SEARCH_DAYS_WORD} days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`;
       when.classList.add('passes-none');
     } else {
       when.classList.remove('passes-none');
