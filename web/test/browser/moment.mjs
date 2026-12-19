@@ -490,6 +490,30 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    // "Read at ... · 6 s ago" broke after the number, leaving "s ago" on a
+    // line of its own: two halves of one fact. The age is one piece now, and
+    // the dot travels with it.
+    const ageLine = await live.page.evaluate(() => {
+      const stamp = document.querySelector('.stamp');
+      const age = document.querySelector('.stamp-age');
+      if (!stamp || !age) return null;
+      const before = age.textContent;
+      const measure = (text) => {
+        age.textContent = text;
+        const lines = age.getClientRects().length;
+        return lines;
+      };
+      // The longest age the card can show, at the width it is read at.
+      const worst = measure('59 min ago');
+      measure(before);
+      return { worst, glued: stamp.textContent.includes('\u00a0·\u00a0'), text: stamp.textContent.trim() };
+    });
+    check(
+      'the age stays in one piece, and the dot goes with it',
+      ageLine && ageLine.worst === 1 && ageLine.glued,
+      JSON.stringify(ageLine)
+    );
+
     // Before the sweep is trusted at any width, it has to prove it can still
     // see a dead element. Then the real page gets swept.
     await sweepStillSees(live.page);

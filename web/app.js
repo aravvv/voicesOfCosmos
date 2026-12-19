@@ -246,7 +246,10 @@ function positionCard(iss, solar, { saved = false } = {}) {
     if (saved) {
       age.remove();
     } else {
-      stamp.append(' · ', age);
+      // A no-break space on both sides of the dot keeps "· 6 s ago" together:
+      // a line that ends on the dot, or splits the number from its unit, reads
+      // like two facts rather than one.
+      stamp.append('\u00a0·\u00a0', age);
     }
     const chain = provenanceLine(next.source, next.elementAge);
     provenance.textContent = chain;

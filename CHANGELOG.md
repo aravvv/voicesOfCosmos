@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- "Read at 9:37 PM on December 19, your time · 6 s ago" broke after the number on a phone, leaving "s ago" alone on the next line - two halves of one fact, reading like a stray unit. The age is one piece now, and the dot travels with it, so the line breaks before "time" instead.
+
 - The hidden-element sweep now proves it can still see. Before it trusts a clean result it plants a hidden element that is on screen - and has to beat the page's own `[hidden] { display: none !important }` rule to do it - then requires the sweep to name it. A sweep that quietly stopped measuring would have passed over the exact bug it was written for. It also counts a hidden element inside a hidden parent as gone, which is what a visitor sees, rather than naming every child of a closed panel.
 
 ## 2026-12-18

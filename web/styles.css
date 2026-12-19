@@ -1501,6 +1501,9 @@ html, body {
 
 .stamp-age {
   color: rgba(150, 168, 200, 0.8);
+  /* "6 s ago" is one fact. Broken across a line it reads as a stray "s" on
+     its own line, which is how it looked on a phone at every width. */
+  white-space: nowrap;
 }
 
 .passes-title::before,
