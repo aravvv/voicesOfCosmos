@@ -579,7 +579,13 @@ async function main() {
       .catch(() => null);
     check(
       'the pass block answers past a window with nothing visible in it',
-      Boolean(furtherPass) && /first one you could see/i.test(furtherPass) && /\d/.test(furtherPass),
+      Boolean(furtherPass) &&
+        /first one you could see/i.test(furtherPass) &&
+        /\d/.test(furtherPass) &&
+        // A date weeks out is tentative, and the page says so, with the day the
+        // orbit it came from was written down.
+        /tentative/i.test(furtherPass) &&
+        /written down on \d+ \w+ \d{4}/.test(furtherPass),
       String(furtherPass).slice(0, 140)
     );
 

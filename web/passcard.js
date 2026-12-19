@@ -39,6 +39,32 @@ const whenFormat = new Intl.DateTimeFormat(undefined, {
   minute: '2-digit',
 });
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** A day in the page's own order: 9 September 2026, not September 9, 2026. */
+function dayWords(date) {
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** How old the element set is, in words: the reason a distant pass can move. */
+function elementAge(hours) {
+  if (hours < 1) return 'less than an hour ago';
+  if (hours < 48) return `${Math.round(hours)} hours ago`;
+  return `${Math.round(hours / 24)} days ago`;
+}
 
 function duration(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -332,7 +358,10 @@ export function mountPasses(root) {
         el(
           'span',
           'passes-soft',
-          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Worked out the same way, from the same orbit and further ahead, so the time is rougher than one this week.`
+          // A date this far out is not only coarser: the orbit itself moves.
+          // Saying which orbit and how old it is gives the reader the reason
+          // without a made-up margin of error.
+          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Treat it as tentative: the orbit it comes from was written down on ${dayWords(tle.epoch)}, ${elementAge(ageHours(tle))}, and the station is reboosted now and then, which moves every pass after it. Check it again nearer the day.`
         )
       );
     } catch (error) {

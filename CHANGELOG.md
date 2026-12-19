@@ -3,7 +3,9 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
-## 2026-12-19
+## 2026-12-20
+
+- The date past the ten-day window now says why it can move. It named a minute and a height as if they were settled; a pass a fortnight out is tentative for a reason the coarser search has nothing to do with - the orbit it is worked out from was written down on a given day, and the station is reboosted now and then, which moves every pass after it. It says which day that orbit was written down, how old it is, and to check again nearer the day. No error figure, because there is not one to quote.
 
 - The line under a photograph carries that photograph's own altitude, converted from the miles NASA published in its caption: 423 km under the Pacific frame, 430 under the noctilucent clouds, 415 under the orbital sunset. It said "about 400 km up" for all five, which is 248 miles, and sat under captions that said 263, 267 and 258 - two numbers for one thing, disagreeing, on the same screen. (This went out inside the commit that stopped the frame going blank.)
 
