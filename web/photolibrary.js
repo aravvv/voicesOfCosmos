@@ -45,8 +45,7 @@ export function photoLibrary() {
   meta.append(title, caption, taken);
   main.append(frame, meta);
 
-  const strip = el('div', 'library-strip');
-  strip.setAttribute('role', 'list');
+  const strip = el('ul', 'library-strip');
 
   let index = 0;
 
@@ -81,7 +80,7 @@ export function photoLibrary() {
       source
     );
     source.href = photo.page || 'https://images.nasa.gov/';
-    [...strip.children].forEach((thumb, i) => {
+    [...strip.querySelectorAll('.library-thumb')].forEach((thumb, i) => {
       thumb.setAttribute('aria-pressed', i === index ? 'true' : 'false');
       thumb.classList.toggle('is-current', i === index);
     });
@@ -126,9 +125,13 @@ export function photoLibrary() {
   };
 
   PHOTOS.forEach((photo, i) => {
+    // The thumb is a button, and it stays one. It used to carry
+    // role="listitem" so the strip could be a list, which took the button role
+    // away from it: a screen reader said "list item" and never said the thing
+    // could be pressed. The list item is the wrapper now.
+    const item = el('li', 'library-item');
     const thumb = el('button', 'library-thumb');
     thumb.type = 'button';
-    thumb.setAttribute('role', 'listitem');
     thumb.setAttribute('aria-label', photo.title || `Photograph ${i + 1}`);
     const img = el('img');
     // A thumb is 83 pixels wide: the 640 file is already more than enough at
@@ -145,7 +148,8 @@ export function photoLibrary() {
     thumb.addEventListener('click', () => {
       show(i);
     });
-    strip.append(thumb);
+    item.append(thumb);
+    strip.append(item);
   });
 
   // Left and right walk the strip, the way a row of pictures should. The
@@ -157,7 +161,7 @@ export function photoLibrary() {
     event.preventDefault();
     const next = (index + step + PHOTOS.length) % PHOTOS.length;
     show(next);
-    strip.children[next]?.focus();
+    strip.querySelectorAll('.library-thumb')[next]?.focus();
   });
 
   root.append(head, note, main, strip);

@@ -498,6 +498,28 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    // A thumb is a button. It carried role="listitem" so the strip could be a
+    // list, and that took the button role away from it: a screen reader said
+    // "list item" and never said the thing could be pressed.
+    const stripRoles = await live.page.evaluate(() => {
+      const strip = document.querySelector('.library-strip');
+      if (!strip) return null;
+      const thumbs = [...strip.querySelectorAll('.library-thumb')];
+      return {
+        tag: strip.tagName,
+        items: [...strip.children].every((child) => child.tagName === 'LI'),
+        thumbs: thumbs.length,
+        roles: thumbs.map((thumb) => thumb.getAttribute('role')),
+        labelled: thumbs.every((thumb) => (thumb.getAttribute('aria-label') || '').length > 8),
+      };
+    });
+    check(
+      'the strip is a list of buttons, not a list of list items',
+      Boolean(stripRoles) && stripRoles.tag === 'UL' && stripRoles.items && stripRoles.thumbs === 5 &&
+        stripRoles.roles.every((role) => role === null) && stripRoles.labelled,
+      JSON.stringify(stripRoles)
+    );
+
     // Tapping a thumbnail emptied the frame until the new file arrived, which
     // on a phone is the better part of a second of nothing where a photograph
     // was. The frame has to hold a picture at every moment.

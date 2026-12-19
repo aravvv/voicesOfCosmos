@@ -2171,6 +2171,15 @@ img.sheet-thing {
 
 .library-strip::-webkit-scrollbar { display: none; }
 
+/* The strip is a list so a screen reader hears "5 items", and each item is a
+   thumb that is still a button. The list is laid out as a row of its items. */
+.library-item {
+  flex: 0 0 auto;
+  display: flex;
+  margin: 0;
+  list-style: none;
+}
+
 .library-thumb {
   flex: 0 0 5.2rem;
   padding: 0;
