@@ -3,6 +3,10 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-19
+
+- The hidden-element sweep now proves it can still see. Before it trusts a clean result it plants a hidden element that is on screen - and has to beat the page's own `[hidden] { display: none !important }` rule to do it - then requires the sweep to name it. A sweep that quietly stopped measuring would have passed over the exact bug it was written for. It also counts a hidden element inside a hidden parent as gone, which is what a visitor sees, rather than naming every child of a closed panel.
+
 ## 2026-12-18
 
 - The tab, the bookmark and the search result say what the page answers: "Where is the space station right now · voices of cosmos". They said "voices of cosmos", which is the name already written at the top of the page and not the question anyone typed. A kept moment still names its place: "Over Asia, kept · voices of cosmos".

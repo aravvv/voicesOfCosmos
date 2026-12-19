@@ -307,9 +307,12 @@ const readCard = (page) =>
  * visitor: this is not here. The page's own display rules beat the browser's
  * `[hidden]` rule, so a hidden element can sit on screen taking up room while
  * the attribute says it is gone. That is how a dead "Asking the station..."
- * button stayed under the pass line for days. This measures instead of
- * trusting: anything marked hidden that has a box, or a display other than
- * none, is named.
+ * button stayed under the pass line for days.
+ *
+ * Gone means no box. A hidden element inside a hidden parent still computes a
+ * display of its own - display is not inherited - so asking only about the
+ * display would name every element inside a closed panel and teach everyone to
+ * ignore the check. What a visitor sees is the box.
  */
 const auditHidden = (page) =>
   page.evaluate(() => {
@@ -320,6 +323,7 @@ const auditHidden = (page) =>
       const style = getComputedStyle(element);
       const box = element.getBoundingClientRect();
       if (style.display === 'none') continue;
+      if (box.width < 1 && box.height < 1) continue;
       offenders.push({
         element: element.tagName.toLowerCase() + (element.id ? `#${element.id}` : '') +
           (typeof element.className === 'string' && element.className ? `.${element.className.trim().split(/\s+/).join('.')}` : ''),
@@ -330,6 +334,34 @@ const auditHidden = (page) =>
     }
     return { marked, offenders };
   });
+
+/**
+ * A sweep that stops seeing things passes silently, which is worse than no
+ * sweep: the check would go green over the exact bug it was written for. So
+ * before trusting a clean result, plant a dead element - hidden, and still on
+ * screen - and require the sweep to name it.
+ */
+async function sweepStillSees(page) {
+  const planted = await page.evaluate(() => {
+    const probe = document.createElement('p');
+    probe.id = 'voc-hidden-probe';
+    probe.hidden = true;
+    probe.textContent = 'hidden but here';
+    // The page sets `[hidden] { display: none !important }` so that a hidden
+    // element cannot come back. A probe that only sets `display: block` would
+    // lose to that rule and prove nothing; this one has to beat it, the way a
+    // stylesheet regression would.
+    probe.style.setProperty('display', 'block', 'important');
+    probe.style.cssText += 'position:fixed;left:0;top:0;width:40px;height:12px;';
+    document.body.append(probe);
+    return true;
+  });
+  const audit = planted ? await auditHidden(page) : { offenders: [], marked: 0 };
+  await page.evaluate(() => document.getElementById('voc-hidden-probe')?.remove());
+  const named = audit.offenders.some((o) => o.element.includes('voc-hidden-probe'));
+  check('the hidden sweep still catches a hidden element on screen', named, JSON.stringify(audit.offenders.map((o) => o.element)));
+  return named;
+}
 
 /** Every hidden element, at this width, has to be gone. */
 async function checkHidden(page, label) {
@@ -458,6 +490,9 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    // Before the sweep is trusted at any width, it has to prove it can still
+    // see a dead element. Then the real page gets swept.
+    await sweepStillSees(live.page);
     await checkHidden(live.page, 'live page, phone');
     await live.page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await new Promise((resolve) => setTimeout(resolve, 300));
