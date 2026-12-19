@@ -520,6 +520,25 @@ async function main() {
       JSON.stringify(stripRoles)
     );
 
+    // The frame changes silently for anyone who is not looking at it: the
+    // title, the caption and the picture all swap. One line says which
+    // photograph is in the frame now, and it is the only thing that is read out.
+    const spoken = await live.page.evaluate(() => {
+      const line = document.querySelector('.library .sr-only');
+      if (!line) return null;
+      const box = line.getBoundingClientRect();
+      return {
+        live: line.getAttribute('aria-live'),
+        text: line.textContent,
+        hidden: Math.round(box.width) <= 1 && Math.round(box.height) <= 1,
+      };
+    });
+    check(
+      'the photograph in the frame is announced, not just shown',
+      Boolean(spoken) && spoken.live === 'polite' && /^Photograph 1 of 5/.test(spoken.text) && spoken.hidden,
+      JSON.stringify(spoken)
+    );
+
     // Tapping a thumbnail emptied the frame until the new file arrived, which
     // on a phone is the better part of a second of nothing where a photograph
     // was. The frame has to hold a picture at every moment.

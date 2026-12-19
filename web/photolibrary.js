@@ -46,6 +46,11 @@ export function photoLibrary() {
   main.append(frame, meta);
 
   const strip = el('ul', 'library-strip');
+  // Pressing a thumb changes everything on screen and nothing that is spoken:
+  // the title, the caption and the picture all swap silently. One short line,
+  // read out and not shown, says which photograph is now in the frame.
+  const announced = el('p', 'sr-only');
+  announced.setAttribute('aria-live', 'polite');
 
   let index = 0;
 
@@ -80,6 +85,7 @@ export function photoLibrary() {
       source
     );
     source.href = photo.page || 'https://images.nasa.gov/';
+    announced.textContent = `Photograph ${index + 1} of ${PHOTOS.length}: ${photo.title || 'a view of Earth'}, taken ${dateWords(photo.date)}.`;
     [...strip.querySelectorAll('.library-thumb')].forEach((thumb, i) => {
       thumb.setAttribute('aria-pressed', i === index ? 'true' : 'false');
       thumb.classList.toggle('is-current', i === index);
@@ -164,7 +170,7 @@ export function photoLibrary() {
     strip.querySelectorAll('.library-thumb')[next]?.focus();
   });
 
-  root.append(head, note, main, strip);
+  root.append(head, note, main, strip, announced);
   show(0, { first: true });
   return root;
 }

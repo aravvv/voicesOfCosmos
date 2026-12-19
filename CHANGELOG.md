@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- Choosing a photograph is now said out loud, not only shown. The title, the caption and the picture all changed in silence for anyone using a screen reader. One line, read and not shown, says which photograph is in the frame: "Photograph 3 of 5: Noctilucent clouds pictured above far western Kazakhstan, taken 6 July 2026."
+
 - The photographs in the strip are buttons again. Each one carried `role="listitem"` so the row could be a list, and that took the button role away with it: a screen reader announced "list item" and never said the photograph could be pressed. The row is a real list of real buttons now, and each still says which photograph it is.
 
 - Tapping a photograph in the strip no longer empties the frame. Changing an image's source clears it until the new file arrives, so the frame went blank for most of a second - longer on a phone, where the file is bigger than the thumb that was tapped - and the words under it had already changed. The next photograph is now fetched out of sight and the frame keeps the one it has until the swap costs nothing. A tap that lands while the last one is still loading wins, and a photograph that never arrives still changes the frame rather than leaving the old one there for ever.
