@@ -6,11 +6,14 @@
 <title>No page here · voices of cosmos</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0d1a">
-<!-- GitHub Pages serves this for any path it cannot find. A link that got
-     mangled on its way through a chat app lands here, so it says what happened
-     and points at the page rather than at GitHub's own 404. -->
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<!-- GitHub Pages serves this for any path it cannot find, and the browser's
+     address bar keeps the path that was asked for. So every link here is
+     written from the site root: a relative one would resolve against the
+     mangled path and land on this same page again, or on a stylesheet that
+     does not exist, which is how a 404 page ends up unstyled and useless for
+     the one visitor it was written for. -->
+<link rel="icon" href="/voicesOfCosmos/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/voicesOfCosmos/styles.css">
 </head>
 <body>
 <main class="stage">
@@ -26,7 +29,7 @@
       If someone sent you a link to a moment, it may have been cut short on the way.
       The station is still up there, and the page will give you a fresh link from any moment you find.
     </p>
-    <p class="lede"><a class="live-link" href="./">Ask the station where it is now</a></p>
+    <p class="lede"><a class="live-link" href="/voicesOfCosmos/">Ask the station where it is now</a></p>
   </div>
 </main>
 </body>

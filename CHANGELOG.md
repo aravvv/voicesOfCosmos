@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- The page for a link that does not exist now works from the deep paths it was built for. Its stylesheet, its icon and its way back were written relative to the address, so a mangled link two folders deep asked for the stylesheet two folders deep, got this same page back, and showed it unstyled: white background, system font, and a link that returned to the same dead address. All three are written from the site root now, checked at /moment/xyz, where the stylesheet is a 404 relative to the page and a 200 from the root.
+
 - Choosing a photograph is now said out loud, not only shown. The title, the caption and the picture all changed in silence for anyone using a screen reader. One line, read and not shown, says which photograph is in the frame: "Photograph 3 of 5: Noctilucent clouds pictured above far western Kazakhstan, taken 6 July 2026."
 
 - The photographs in the strip are buttons again. Each one carried `role="listitem"` so the row could be a list, and that took the button role away with it: a screen reader announced "list item" and never said the photograph could be pressed. The row is a real list of real buttons now, and each still says which photograph it is.
