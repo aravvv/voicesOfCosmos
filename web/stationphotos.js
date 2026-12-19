@@ -33,6 +33,22 @@ export function dateWords(iso) {
 }
 
 /**
+ * How high the station was when a photograph was taken, in kilometres.
+ *
+ * NASA publishes each caption with its own altitude, in miles, and every other
+ * number on this page is in kilometres. The line under a photograph therefore
+ * carries the photograph's own figure, converted, rather than a general
+ * altitude for the station that could disagree with the caption above it: the
+ * page used to say "about 400 km up" under a caption that said 263 miles,
+ * which is 423.
+ */
+export function altitudeKm(caption) {
+  const match = /(\d+)\s*miles/i.exec(caption || '');
+  if (!match) return null;
+  return Math.round(Number(match[1]) * 1.609344);
+}
+
+/**
  * The set, newest first. Each one carries the day it was taken, the credit NASA
  * asks for, and the caption NASA published with it, so nothing here is written
  * by the page.

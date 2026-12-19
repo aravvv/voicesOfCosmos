@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PHOTOS, dateWords, stationPhotoSet, newestWords } from '../stationphotos.js';
+import { PHOTOS, dateWords, stationPhotoSet, newestWords, altitudeKm } from '../stationphotos.js';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 
@@ -50,4 +50,17 @@ test('the set is handed out as it is, without the page being able to edit it', (
 test('a day is written in words, and a broken date is refused', () => {
   assert.equal(dateWords('2026-09-09T00:00:00Z'), '9 September 2026');
   assert.equal(dateWords('nonsense'), null);
+});
+
+test('a photograph carries its own altitude, converted from NASA\'s miles', () => {
+  // 263 miles is what NASA published under the Pacific photograph; the page
+  // used to say "about 400 km" under it, which is 248 miles and a different
+  // number from the caption directly above.
+  assert.equal(altitudeKm('the station orbited 263 miles above Earth.'), 423);
+  assert.equal(altitudeKm('as it orbited 267 miles above far western Kazakhstan.'), 430);
+  assert.equal(altitudeKm('no altitude in this caption'), null);
+  assert.equal(altitudeKm(undefined), null);
+  // Every photograph in the set carries one, so no line is left without a
+  // number it can stand behind.
+  for (const photo of PHOTOS) assert.ok(altitudeKm(photo.caption), `${photo.id} has no altitude in its caption`);
 });

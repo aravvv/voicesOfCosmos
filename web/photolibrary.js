@@ -6,7 +6,7 @@
 // live and nothing pretends to be: these are photographs the crew took, and
 // the note says so once, in the page's own voice.
 
-import { PHOTOS, dateWords, newestWords } from './stationphotos.js';
+import { PHOTOS, dateWords, newestWords, altitudeKm } from './stationphotos.js';
 import { expandable } from './expand.js';
 
 const el = (tag, className, text) => {
@@ -50,26 +50,32 @@ export function photoLibrary() {
 
   let index = 0;
 
-  const draw = () => {
-    const photo = PHOTOS[index];
+  // Three widths, and the browser picks the smallest that covers its own
+  // pixels: a 380 pixel phone at double density asks for about 760, so it
+  // takes the 900 file rather than the 1280 one.
+  const FRAME_SIZES = '(max-width: 520px) calc(100vw - 48px), min(1160px, 92vw)';
+
+  /** Put a photograph, and everything that belongs to it, in the frame. */
+  const apply = (photo) => {
     if (!photo) return;
     // Two sizes, so a phone downloads the 640 version and a laptop the full
     // one. The full frame is still the fallback for anything without srcset.
     image.src = photo.small || photo.file;
     if (photo.small) {
-      // Three widths, and the browser picks the smallest that covers its own
-      // pixels: a 380 pixel phone at double density asks for about 760, so it
-      // takes the 900 file rather than the 1280 one.
       image.srcset = `${photo.small} 640w, ${photo.mid || photo.file} 900w, ${photo.file} 1280w`;
-      image.sizes = '(max-width: 520px) calc(100vw - 48px), min(1160px, 92vw)';
+      image.sizes = FRAME_SIZES;
     } else {
       image.removeAttribute('srcset');
     }
     image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
     title.textContent = photo.title || '';
     caption.textContent = photo.caption || '';
+    // The photograph's own altitude, from the caption NASA published with it.
+    const altitude = altitudeKm(photo.caption);
     taken.replaceChildren(
-      document.createTextNode(`Taken from the station on ${dateWords(photo.date)}, about 400 km up. `),
+      document.createTextNode(
+        `Taken from the station on ${dateWords(photo.date)}${altitude ? `, about ${altitude} km up` : ''}. `
+      ),
       el('span', 'library-credit', photo.credit || 'NASA'),
       document.createTextNode(' '),
       source
@@ -79,6 +85,44 @@ export function photoLibrary() {
       thumb.setAttribute('aria-pressed', i === index ? 'true' : 'false');
       thumb.classList.toggle('is-current', i === index);
     });
+  };
+
+  /**
+   * Show the photograph at `at`, but not before it is ready.
+   *
+   * Changing an `img`'s src empties the element until the new file arrives, so
+   * tapping a thumbnail used to leave the frame blank for the better part of a
+   * second - and longer on a phone, where the file is bigger than the thumb
+   * that was tapped. The new file is fetched into an image nobody can see, and
+   * the frame keeps the photograph it has until the swap costs nothing.
+   */
+  let token = 0;
+  const show = (at, { first = false } = {}) => {
+    const photo = PHOTOS[at];
+    if (!photo) return;
+    index = at;
+    const mine = ++token;
+    if (first) {
+      apply(photo);
+      return;
+    }
+    const ahead = new Image();
+    ahead.decoding = 'async';
+    ahead.sizes = FRAME_SIZES;
+    if (photo.small) ahead.srcset = `${photo.small} 640w, ${photo.mid || photo.file} 900w, ${photo.file} 1280w`;
+    ahead.src = photo.small || photo.file;
+    const ready = () => {
+      // A thumb tapped while the last one was still loading wins: only the
+      // newest request is allowed to change the frame.
+      if (mine === token) apply(photo);
+    };
+    if (ahead.complete && ahead.naturalWidth) ready();
+    else {
+      ahead.onload = ready;
+      // A photograph that never arrives must not leave the frame on the last
+      // one for ever: the frame changes and says what is missing, as it did.
+      ahead.onerror = ready;
+    }
   };
 
   PHOTOS.forEach((photo, i) => {
@@ -99,8 +143,7 @@ export function photoLibrary() {
     img.decoding = 'async';
     thumb.append(img);
     thumb.addEventListener('click', () => {
-      index = i;
-      draw();
+      show(i);
     });
     strip.append(thumb);
   });
@@ -113,12 +156,11 @@ export function photoLibrary() {
     if (!step) return;
     event.preventDefault();
     const next = (index + step + PHOTOS.length) % PHOTOS.length;
-    index = next;
-    draw();
+    show(next);
     strip.children[next]?.focus();
   });
 
   root.append(head, note, main, strip);
-  draw();
+  show(0, { first: true });
   return root;
 }

@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-19
 
+- Tapping a photograph in the strip no longer empties the frame. Changing an image's source clears it until the new file arrives, so the frame went blank for most of a second - longer on a phone, where the file is bigger than the thumb that was tapped - and the words under it had already changed. The next photograph is now fetched out of sight and the frame keeps the one it has until the swap costs nothing. A tap that lands while the last one is still loading wins, and a photograph that never arrives still changes the frame rather than leaving the old one there for ever.
+
 - The strip at the top says the count and stops: "26 passes over Bengaluru in the next ten days, none you could see." It used to carry the whole explanation for a week with no visible pass, and the pass block further down carried the same sentence word for word - one fact, said twice, with the strip's copy reading like a paragraph. The reason ("each one falls in daylight, or while the station is in the Earth's shadow") belongs where the detail is, and it is said once there now.
 
 - "When can I see it?" now answers past its own window. When none of the passes in the next ten days can be seen, the block looks further ahead and names the first one that can: "The first one you could see is Sun, Jan 3, 7:53 PM to 8:00 PM, 15 days away. 78.7° high, highest in the south-east." It says the time is rougher than one this week, because the look ahead runs in one-minute steps rather than twenty-second ones. The search runs after the page is drawn, and not at all in a kept moment, where the block is hidden.

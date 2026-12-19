@@ -498,6 +498,23 @@ async function main() {
       JSON.stringify(before.askButton)
     );
 
+    // Tapping a thumbnail emptied the frame until the new file arrived, which
+    // on a phone is the better part of a second of nothing where a photograph
+    // was. The frame has to hold a picture at every moment.
+    const swap = await live.page.evaluate(() => {
+      const image = document.querySelector('.library-image');
+      const thumbs = [...document.querySelectorAll('.library-thumb')];
+      if (!image || thumbs.length < 3) return null;
+      const before = image.naturalWidth;
+      thumbs[2].click();
+      return { before, immediately: image.naturalWidth, src: image.currentSrc.split('/').pop() };
+    });
+    check(
+      'the frame keeps a photograph while the next one loads',
+      Boolean(swap) && swap.before > 0 && swap.immediately > 0,
+      JSON.stringify(swap)
+    );
+
     // Nothing visible in the ten-day window is half an answer. The block looks
     // past it and names the first pass that can actually be seen.
     const furtherPass = await live.page
