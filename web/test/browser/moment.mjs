@@ -589,6 +589,16 @@ async function main() {
       String(furtherPass).slice(0, 140)
     );
 
+    // The note under "How this is worked out" says which day the orbit was
+    // written down, not how long ago the page happened to load, and says that a
+    // reboost is the bigger reason a date weeks out moves.
+    const basis = await live.page.evaluate(() => document.querySelector('.passes-basis-body')?.textContent ?? '');
+    check(
+      'the note names the day the orbit was written down',
+      /written down on \d+ \w+ \d{4}/.test(basis) && /reboosted/i.test(basis),
+      basis.replace(/\s+/g, ' ').slice(0, 160)
+    );
+
     // "Read at ... · 6 s ago" broke after the number, leaving "s ago" on a
     // line of its own: two halves of one fact. The age is one piece now, and
     // the dot travels with it.

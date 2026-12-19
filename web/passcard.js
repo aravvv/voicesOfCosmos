@@ -299,12 +299,10 @@ export function mountPasses(root) {
 
     where.textContent = `Over ${result.city.name}.`;
 
-    const ageText =
-      hours < 1
-        ? 'written down less than an hour ago'
-        : hours < 48
-          ? `written down ${Math.round(hours)} hours ago`
-          : `written down ${Math.round(hours / 24)} days ago`;
+    // The day the orbit was written down, not how long ago the page loaded:
+    // "33 hours ago" moves every time the block is rebuilt, and the day is the
+    // thing a reader can check against the published element set.
+    const ageText = `written down on ${dayWords(tle.epoch)}, ${elementAge(hours)}`;
 
     basisBody.replaceChildren(
       el(
@@ -322,7 +320,7 @@ export function mountPasses(root) {
       el(
         'p',
         'passes-note',
-        `Accuracy is a few seconds close to now and a few minutes at ten days out; the look past ten days is in one-minute steps, so it is rougher still. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.`
+        `Accuracy is a few seconds close to now and a few minutes at ten days out; the look past ten days is in one-minute steps, so it is rougher still. The bigger reason a date weeks out moves is that the station is reboosted from time to time, which shifts every pass after the reboost. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.`
       )
     );
 
