@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The map's legend says where the pale star is: "the point the sun is straight overhead", not "the sun, straight overhead". On a map of the whole world a star could be read as the sun being overhead at the station, which is the one thing the line under it says is not the case.
+
 - The orbit strip says out loud what it is showing. Its description was set on a plain element, where nothing reads it, and the section around it carried a fixed label, so a screen reader heard "One orbit of the station" and never the part that changes. The strip is a picture with a name now, and the name is the sentence printed under it: "One orbit of the station, 93 minutes. In the Earth's shadow until the lap ends, in 12 min."
 
 - One number, one name. The player said "36 solar events are adding sparkles" about the same count the card calls space weather notices and the diary calls notices. It says space weather notices in all three places now, so a reader comparing them is not left wondering whether two numbers are being talked about.
