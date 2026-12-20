@@ -261,9 +261,11 @@ export function soundReason(music, { solarEvents = null } = {}) {
     reasons.push('space weather is quiet, so there are no sparkles');
     soft.push(true);
   } else if (solarEvents >= 4) {
-    reasons.push(`${solarEvents} solar events are adding sparkles`);
+    // The same number the card calls space weather notices, called the same
+    // thing here: one count with two names reads as two different facts.
+    reasons.push(`${solarEvents} space weather notices are adding sparkles`);
   } else if (Number.isFinite(solarEvents) && solarEvents > 0) {
-    reasons.push(`${solarEvents} solar event${solarEvents === 1 ? '' : 's'} in the feed`);
+    reasons.push(`${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'} in the feed`);
   }
 
   if (music.noteDensity <= 0.4) {
