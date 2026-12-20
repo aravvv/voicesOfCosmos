@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The card's Sun tile says what it is counting: "36 space weather notices from NOAA" instead of "36 notices from NOAA". A count with no noun left the visitor to guess, and this is the one number on the card that is NOAA's rather than NASA's, so the source stays in the line. The music mapping says it the same way.
+
 - "The nearest city on the list" is now "the nearest big city". The list was two thousand cities over three hundred thousand people, cut down so the page stays small - a fact about the file, not about the place, and nothing on the page ever said which list it meant.
 
 - The strip says which city it is talking about, and that the visitor did not pick it: "25 passes over Bengaluru (default city) in the next ten days, none you could see." It named a city a visitor in Lucknow has nothing to do with, and nothing said why. The pass block below says it once more next to the control that changes it: "Bengaluru is the city this page starts with. Change it if you are somewhere else."

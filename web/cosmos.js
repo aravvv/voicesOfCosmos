@@ -313,8 +313,14 @@ export function solarLabel(solar) {
   // A count on its own says nothing about what is being counted or who says so,
   // and this is the one number on the card that is not NASA's: it is NOAA's
   // space weather alerts.
+  // "36 notices" leaves the visitor to guess what a notice is. The noun says
+  // it, and the note says whose alerts they are and what the page does with
+  // them, without moving the source out of the line.
+  // "36 notices" leaves the visitor to guess what is being counted. The noun
+  // says it, and the source stays in the line: this is the one number on the
+  // card that is NOAA's rather than NASA's.
   return {
-    value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'} from NOAA`,
+    value: count === 0 ? 'quiet' : `${count} space weather ${count === 1 ? 'notice' : 'notices'} from NOAA`,
     note: '',
   };
 }
@@ -356,7 +362,7 @@ export function mappingRows(iss, solarEvents = 0) {
       value:
         solarEvents === null || solarEvents === undefined
           ? 'not asked'
-          : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
+          : `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
       decision: music.complexity > 0.5 ? 'a thicker harmony, and sparkles on top' : 'a thin, plain texture',
     },
     {
