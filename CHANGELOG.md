@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The orbit strip says out loud what it is showing. Its description was set on a plain element, where nothing reads it, and the section around it carried a fixed label, so a screen reader heard "One orbit of the station" and never the part that changes. The strip is a picture with a name now, and the name is the sentence printed under it: "One orbit of the station, 93 minutes. In the Earth's shadow until the lap ends, in 12 min."
+
 - One number, one name. The player said "36 solar events are adding sparkles" about the same count the card calls space weather notices and the diary calls notices. It says space weather notices in all three places now, so a reader comparing them is not left wondering whether two numbers are being talked about.
 
 - "Forget the pages kept here" stands down if you leave it alone. It has always asked twice, but once armed it stayed armed: a visitor who tapped it by accident and then went on reading came back to a button one tap from deleting the diary. It now returns to its own words after eight seconds, or the moment you tap anywhere else.

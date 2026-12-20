@@ -544,6 +544,24 @@ async function main() {
       JSON.stringify(defaultCity)
     );
 
+    // The strip is a picture of the lap. Its label was set on a plain div,
+    // where nothing exposes it, and the section around it carried a fixed
+    // label, so a screen reader got "One orbit of the station" and never the
+    // part that changes.
+    const stripLabel = await live.page.evaluate(() => {
+      const strip = document.querySelector('.spine-strip');
+      return {
+        role: strip?.getAttribute('role') ?? null,
+        label: strip?.getAttribute('aria-label') ?? '',
+        now: document.querySelector('.spine-now')?.textContent?.trim() ?? '',
+      };
+    });
+    check(
+      'the orbit strip describes itself in the words on the page',
+      stripLabel.role === 'img' && /minutes/.test(stripLabel.label) && stripLabel.label.includes(stripLabel.now),
+      JSON.stringify(stripLabel)
+    );
+
     // The line under the orbit says when, never only that something ends:
     // "until the lap ends" left a visitor with no idea when that was.
     check(

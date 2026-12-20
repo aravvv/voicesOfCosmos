@@ -79,7 +79,12 @@ export function mountSpine(root, { at = null } = {}) {
   const frozen = Number.isFinite(at) ? at : null;
   const nowMs = () => (frozen ?? Date.now());
 
+  // The strip is a picture of the lap, and its description changes as the
+  // station moves. `aria-label` on a plain div is not exposed to anything, so
+  // the label went nowhere while the section around it carried a fixed one; the
+  // strip is an image now and the label lives on it.
   const strip = el('div', 'spine-strip');
+  strip.setAttribute('role', 'img');
   const head = el('span', 'spine-head');
   const passMark = el('span', 'spine-pass');
   const nowLine = el('span', 'spine-now', 'Reading the orbit...');
@@ -129,7 +134,7 @@ export function mountSpine(root, { at = null } = {}) {
       nowLine.textContent = `${where} at this moment`;
       strip.setAttribute(
         'aria-label',
-        `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes, at the moment in the link: ${where.toLowerCase()}`
+        `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes, at the moment in the link. ${nowLine.textContent}.`
       );
       return;
     }
@@ -146,7 +151,12 @@ export function mountSpine(root, { at = null } = {}) {
     // when the lap ends, and the strip is the only thing on the page that knows.
     const left = minutesFromNow(lap.totalSeconds - elapsed);
     nowLine.textContent = starts ? `${where} · ${starts}` : `${where} until the lap ends, ${left}`;
-    strip.setAttribute('aria-label', `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes: ${where.toLowerCase()}`);
+    // The same sentence a reader sees, so the spoken description cannot drift
+    // from the drawn one.
+    strip.setAttribute(
+      'aria-label',
+      `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes. ${nowLine.textContent}.`
+    );
   };
 
   // The pass is getting closer, so the line that names it is allowed to say so.
