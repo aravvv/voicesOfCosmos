@@ -123,7 +123,7 @@ npm run test:browser   # one browser round trip over the real page
 
 `npm test` imports what the page exports and checks the arithmetic: the region lookup, the music mapping, the moment encoder, the pass finder, the diary store.
 
-`npm run test:browser` does what a person does, and it is the check that has found the real bugs. It serves the staged copy of the site, stubs every upstream feed, opens the page in a real Chrome, presses "Copy a link to this moment", and opens the link it produced in a browser that has never been to the page. Sixty-five checks, in five kinds:
+`npm run test:browser` does what a person does, and it is the check that has found the real bugs. It serves the staged copy of the site, stubs every upstream feed, opens the page in a real Chrome, presses "Copy a link to this moment", and opens the link it produced in a browser that has never been to the page. The checks fall in five kinds:
 
 - the round trip: the kept banner, the same reading in the same place, the same piece, no page error;
 - what a person can see: every element the page marks hidden is measured as a box, at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. That is how a dead "Asking the station..." button was caught after sitting on the page for days;
@@ -136,6 +136,16 @@ The feeds are stubbed, so a quiet NOAA or an exhausted NASA key cannot make it p
 Both run in the Pages workflow before anything is uploaded, so a page that cannot pass its checks does not publish. Chrome is either the one already on the machine or one downloaded with `@puppeteer/browsers`; `VOC_CHROME=/path/to/chrome` points the check at a specific browser.
 
 What publishes is not `web/` itself but a staged copy of it with the checks left out: `node tools/stage-site.mjs dist` builds it, the deploy uploads `dist/`, and the browser check serves that same staged copy. So the page does not ship its own test file, and the bytes that were checked are the bytes that were uploaded.
+
+## Land it on green
+
+```bash
+node tools/land.mjs "the commit message"
+```
+
+It runs both suites, prints what they said, and only then commits and pushes. A red run stops with nothing committed.
+
+Twice a change went out with a failing check because the result was read after the push, and both times the page was fine and the check was wrong - which is exactly the case where confidence is highest and reading the output is skipped. Git hooks are disabled in this environment (`core.hooksPath` is `/dev/null`), so the guard is a script every commit goes through rather than a hook that would run on its own.
 
 ## How the music is built
 
