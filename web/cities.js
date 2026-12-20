@@ -47,7 +47,10 @@ export function cityLine(latitude, longitude, region) {
   const distance = `${near.km.toLocaleString('en-US')} km away`;
   // The headline above already names the ocean, so this line says the thing
   // that matters: nobody lives here.
-  if (ocean) return `Open water: the nearest city on the list is ${near.name}, ${distance}.`;
+  // "The list" meant the two thousand cities this page carries, which is a
+  // fact about the file and not about the place. What a visitor needs to know
+  // is that the name is the nearest big city, not the nearest town.
+  if (ocean) return `Open water: the nearest big city is ${near.name}, ${distance}.`;
   if (near.km <= 120) return `Near ${near.name}, ${distance}.`;
-  return `The nearest city on the list is ${near.name}, ${distance}.`;
+  return `The nearest big city is ${near.name}, ${distance}.`;
 }

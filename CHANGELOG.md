@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- "The nearest city on the list" is now "the nearest big city". The list was two thousand cities over three hundred thousand people, cut down so the page stays small - a fact about the file, not about the place, and nothing on the page ever said which list it meant.
+
 - The strip says which city it is talking about, and that the visitor did not pick it: "25 passes over Bengaluru (default city) in the next ten days, none you could see." It named a city a visitor in Lucknow has nothing to do with, and nothing said why. The pass block below says it once more next to the control that changes it: "Bengaluru is the city this page starts with. Change it if you are somewhere else."
 
 - The line under the orbit says when the lap ends, not only that it does: "In the Earth's shadow until the lap ends, in 13 min". It said "until the lap ends" and stopped, which is a fact the visitor cannot use - the strip is the one thing on the page that knows how far through the lap the station is, and it was keeping it to itself.
