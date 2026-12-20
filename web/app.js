@@ -1210,9 +1210,21 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
     // that will not happen. With one page it also says which line you are on,
     // because otherwise there is no way to know how many taps the entry takes.
     const line = Math.min(lineIndex, page.lines.length - 1) + 1;
+    const pageNo = Math.min(pageIndex, all.length - 1) + 1;
+    // On the last line of the last page a tap starts the diary again, so the
+    // hint cannot promise a next line: it says the page has ended and what the
+    // tap will do, which is the one thing it was not saying.
+    const atEnd = line === page.lines.length && pageNo === all.length;
+    if (atEnd) {
+      hint.textContent =
+        all.length > 1
+          ? `page ${pageNo} of ${all.length}, the last line · tap to start again`
+          : `line ${line} of ${page.lines.length} · the last line, tap to start again`;
+      return;
+    }
     hint.textContent =
       all.length > 1
-        ? `tap to turn the page · page ${Math.min(pageIndex, all.length - 1) + 1} of ${all.length}`
+        ? `tap to turn the page · page ${pageNo} of ${all.length}`
         : `tap for the next line · line ${line} of ${page.lines.length}`;
   };
 

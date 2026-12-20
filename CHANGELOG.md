@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The diary says when it has ended. On the last line the hint still said "tap for the next line · line 5 of 5", and the next tap went quietly back to line one: a line promising a turn that could not happen. It now says "line 5 of 5 · the last line, tap to start again", and on a diary with several pages "page 3 of 3, the last line · tap to start again".
+
 - The card's Sun tile says what it is counting: "36 space weather notices from NOAA" instead of "36 notices from NOAA". A count with no noun left the visitor to guess, and this is the one number on the card that is NOAA's rather than NASA's, so the source stays in the line. The music mapping says it the same way.
 
 - "The nearest city on the list" is now "the nearest big city". The list was two thousand cities over three hundred thousand people, cut down so the page stays small - a fact about the file, not about the place, and nothing on the page ever said which list it meant.

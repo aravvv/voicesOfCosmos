@@ -480,6 +480,35 @@ async function main() {
       spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
       `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
     );
+    // On the last line of the diary a tap starts it again, so the hint cannot
+    // promise a next line: it said "tap for the next line · line 5 of 5" and
+    // then quietly went back to line one.
+    const endHint = await live.page.evaluate(async () => {
+      const card = document.querySelector('.diary-line');
+      const hint = () => document.querySelector('.diary-line-hint')?.textContent.trim() ?? '';
+      if (!card) return null;
+      let taps = 0;
+      while (taps < 12 && !/last line/.test(hint())) {
+        card.click();
+        taps += 1;
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+      const atEnd = hint();
+      // Put the diary back on its first line for the checks that follow.
+      let back = 0;
+      while (back < 12 && !/line 1 of|page 1 of/.test(hint())) {
+        card.click();
+        back += 1;
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+      return { atEnd, taps, restored: hint() };
+    });
+    check(
+      'the last line of the diary says it is the last one',
+      Boolean(endHint) && /last line/.test(endHint.atEnd) && /start again/.test(endHint.atEnd),
+      JSON.stringify(endHint)
+    );
+
     // The strip names a city the visitor never picked. Without the marker the
     // first thing they read is passes over somewhere they have nothing to do
     // with, and nothing on the page says why.
