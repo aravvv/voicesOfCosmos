@@ -139,7 +139,10 @@ export function mountSpine(root, { at = null } = {}) {
     const starts = change
       ? `${change.lit ? 'sunlight' : 'the shadow'} starts ${minutesFromNow(change.seconds)}`
       : '';
-    nowLine.textContent = starts ? `${where} · ${starts}` : `${where} until the lap ends`;
+    // "Until the lap ends" says nothing a visitor can use: they do not know
+    // when the lap ends, and the strip is the only thing on the page that knows.
+    const left = minutesFromNow(lap.totalSeconds - elapsed);
+    nowLine.textContent = starts ? `${where} · ${starts}` : `${where} until the lap ends, ${left}`;
     strip.setAttribute('aria-label', `One orbit of the station, ${Math.round(lap.periodMinutes)} minutes: ${where.toLowerCase()}`);
   };
 

@@ -480,6 +480,14 @@ async function main() {
       spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
       `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
     );
+    // The line under the orbit says when, never only that something ends:
+    // "until the lap ends" left a visitor with no idea when that was.
+    check(
+      'the strip says when the lap ends, not just that it does',
+      /(in \d+ min|in \d+ h( \d+ min)?|in a minute|now)$/.test(String(spineLive.now ?? '')),
+      spineLive.now
+    );
+
     // The strip is a strip: two short lines under the orbit. It used to carry
     // the whole explanation for a week with no visible pass, which the pass
     // block below also carried, so the page said the same sentence twice.

@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The line under the orbit says when the lap ends, not only that it does: "In the Earth's shadow until the lap ends, in 13 min". It said "until the lap ends" and stopped, which is a fact the visitor cannot use - the strip is the one thing on the page that knows how far through the lap the station is, and it was keeping it to itself.
+
 - "How this is worked out" says which day the orbit was written down: "an element set written down on 18 December 2026, 33 hours ago", where it used to say only how long ago, counted from the moment the page loaded. The day is the thing a reader can check against the published element set, and it does not change when the block is rebuilt. The note also says plainly that a reboost is the bigger reason a date weeks out moves.
 
 - The date past the ten-day window now says why it can move. It named a minute and a height as if they were settled; a pass a fortnight out is tentative for a reason the coarser search has nothing to do with - the orbit it is worked out from was written down on a given day, and the station is reboosted now and then, which moves every pass after it. It says which day that orbit was written down, how old it is, and to check again nearer the day. No error figure, because there is not one to quote.
