@@ -1149,6 +1149,7 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     clearTimeout(disarm);
     forget.textContent = LABEL;
     document.removeEventListener('pointerdown', elsewhere, true);
+    document.removeEventListener('click', elsewhere, true);
   };
   // Tapping anywhere else stands it down as well as the clock does. Listening
   // only while it is armed keeps this from piling up a listener per reading.
@@ -1164,7 +1165,10 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
       // from deleting the diary. It stands down on its own.
       clearTimeout(disarm);
       disarm = setTimeout(disarmNow, 8000);
+      // pointerdown is the first thing a finger does; click covers a keyboard
+      // or a synthetic press that never had one.
       document.addEventListener('pointerdown', elsewhere, true);
+      document.addEventListener('click', elsewhere, true);
       return;
     }
     clearTimeout(disarm);
