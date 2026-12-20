@@ -1142,12 +1142,32 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   const forget = el('button', 'link-btn diary-forget', 'Forget the pages kept here');
   forget.type = 'button';
   let armed = false;
+  let disarm = 0;
+  const LABEL = 'Forget the pages kept here';
+  const disarmNow = () => {
+    armed = false;
+    clearTimeout(disarm);
+    forget.textContent = LABEL;
+    document.removeEventListener('pointerdown', elsewhere, true);
+  };
+  // Tapping anywhere else stands it down as well as the clock does. Listening
+  // only while it is armed keeps this from piling up a listener per reading.
+  const elsewhere = (event) => {
+    if (event.target !== forget) disarmNow();
+  };
   forget.addEventListener('click', () => {
     if (!armed) {
       armed = true;
       forget.textContent = 'Tap again and they are gone';
+      // An armed button that stays armed is a trap: a visitor who tapped it by
+      // accident and then tapped anything else came back to a button one tap
+      // from deleting the diary. It stands down on its own.
+      clearTimeout(disarm);
+      disarm = setTimeout(disarmNow, 8000);
+      document.addEventListener('pointerdown', elsewhere, true);
       return;
     }
+    clearTimeout(disarm);
     forgetEntries(browserStore());
     armed = false;
     forget.textContent = 'Forgotten. Today’s page stays on the page above.';

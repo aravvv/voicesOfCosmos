@@ -480,6 +480,27 @@ async function main() {
       spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
       `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
     );
+    // Forgetting the diary takes two taps, and the armed state has to stand
+    // down on its own: a button left one tap from deleting everything is a trap
+    // for a visitor who tapped it by accident.
+    const forgetArmed = await live.page.evaluate(async () => {
+      const button = document.querySelector('.diary-forget');
+      if (!button) return null;
+      const before = button.textContent.trim();
+      button.click();
+      const armed = button.textContent.trim();
+      document.querySelector('.headline')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const after = button.textContent.trim();
+      const kept = Object.keys(localStorage).filter((key) => key.includes('diary')).length;
+      return { before, armed, after, kept };
+    });
+    check(
+      'forgetting the diary takes two taps, and stands down',
+      Boolean(forgetArmed) && forgetArmed.armed !== forgetArmed.before && forgetArmed.after === forgetArmed.before && forgetArmed.kept > 0,
+      JSON.stringify(forgetArmed)
+    );
+
     // On the last line of the diary a tap starts it again, so the hint cannot
     // promise a next line: it said "tap for the next line · line 5 of 5" and
     // then quietly went back to line one.

@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- "Forget the pages kept here" stands down if you leave it alone. It has always asked twice, but once armed it stayed armed: a visitor who tapped it by accident and then went on reading came back to a button one tap from deleting the diary. It now returns to its own words after eight seconds, or the moment you tap anywhere else.
+
 - The diary says when it has ended. On the last line the hint still said "tap for the next line · line 5 of 5", and the next tap went quietly back to line one: a line promising a turn that could not happen. It now says "line 5 of 5 · the last line, tap to start again", and on a diary with several pages "page 3 of 3, the last line · tap to start again".
 
 - The card's Sun tile says what it is counting: "36 space weather notices from NOAA" instead of "36 notices from NOAA". A count with no noun left the visitor to guess, and this is the one number on the card that is NOAA's rather than NASA's, so the source stays in the line. The music mapping says it the same way.
