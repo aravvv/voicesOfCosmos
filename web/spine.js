@@ -27,11 +27,14 @@ const timeFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 
 function readCity() {
   try {
     const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
-    if (saved && Number.isFinite(saved.latitude)) return saved;
+    if (saved && Number.isFinite(saved.latitude)) return { ...saved, chosen: true };
   } catch (error) {
     // Storage off: the default city still works.
   }
-  return DEFAULT_CITY;
+  // `chosen` is false for the city the page starts with, which a visitor never
+  // picked: the line that names it has to say so, or the first thing they read
+  // is passes over a place they have nothing to do with.
+  return { ...DEFAULT_CITY, chosen: false };
 }
 
 function minutesFromNow(seconds) {
@@ -155,7 +158,7 @@ export function mountSpine(root, { at = null } = {}) {
   // it moves whole rather than splitting a number from its unit.
   const writePassLine = () => {
     const when = timeFormat.format(nextPass.start);
-    passLine.textContent = `Next visible pass over ${passCity.name}: ${when}, `;
+    passLine.textContent = `Next visible pass over ${passCity.name}${passCity.chosen ? '' : ' (default city)'}: ${when}, `;
     const tail = document.createElement('span');
     tail.className = 'pass-count';
     tail.textContent = passWords(nextPass.start);
@@ -183,7 +186,7 @@ export function mountSpine(root, { at = null } = {}) {
     if (!nextPass) {
       passMark.hidden = true;
       passLine.textContent = passCity.name
-        ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} over ${passCity.name} in the next ten days, none you could see.`
+        ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} over ${passCity.name}${passCity.chosen ? '' : ' (default city)'} in the next ten days, none you could see.`
         : '';
       return;
     }

@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-20
 
+- The strip says which city it is talking about, and that the visitor did not pick it: "25 passes over Bengaluru (default city) in the next ten days, none you could see." It named a city a visitor in Lucknow has nothing to do with, and nothing said why. The pass block below says it once more next to the control that changes it: "Bengaluru is the city this page starts with. Change it if you are somewhere else."
+
 - The line under the orbit says when the lap ends, not only that it does: "In the Earth's shadow until the lap ends, in 13 min". It said "until the lap ends" and stopped, which is a fact the visitor cannot use - the strip is the one thing on the page that knows how far through the lap the station is, and it was keeping it to itself.
 
 - "How this is worked out" says which day the orbit was written down: "an element set written down on 18 December 2026, 33 hours ago", where it used to say only how long ago, counted from the moment the page loaded. The day is the thing a reader can check against the published element set, and it does not change when the block is rebuilt. The note also says plainly that a reboost is the bigger reason a date weeks out moves.

@@ -480,6 +480,20 @@ async function main() {
       spineLive.now && !/at this moment/i.test(spineLive.now) && spineLive.next,
       `now: ${spineLive.now} | next: ${String(spineLive.next).slice(0, 60)}`
     );
+    // The strip names a city the visitor never picked. Without the marker the
+    // first thing they read is passes over somewhere they have nothing to do
+    // with, and nothing on the page says why.
+    const defaultCity = await live.page.evaluate(() => {
+      const line = document.querySelector('.spine-next')?.textContent?.trim() ?? '';
+      const note = document.querySelector('.passes-default');
+      return { line, marked: /\(default city\)/.test(line), note: note && !note.hidden ? note.textContent.trim() : '' };
+    });
+    check(
+      'the strip says when the city is not the visitor\'s',
+      defaultCity.marked && /starts with/.test(defaultCity.note),
+      JSON.stringify(defaultCity)
+    );
+
     // The line under the orbit says when, never only that something ends:
     // "until the lap ends" left a visitor with no idea when that was.
     check(

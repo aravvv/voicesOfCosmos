@@ -176,6 +176,11 @@ export function mountPasses(root) {
   const further = el('p', 'passes-further');
   further.hidden = true;
   const where = el('p', 'passes-where');
+  // Said once, next to the control that changes it: the city on this page is
+  // not the visitor's unless they chose it, and the strip at the top of the
+  // page names it without being able to say why.
+  const cityNote = el('p', 'passes-where passes-default');
+  cityNote.hidden = true;
   const change = el('button', 'link-btn', 'Change city');
   change.type = 'button';
   // A pass is only visible from somewhere, so the picture says where.
@@ -236,7 +241,7 @@ export function mountPasses(root) {
   // stacking into a column of loose links above the list of passes.
   const links = el('p', 'passes-links');
   links.append(change, forget);
-  root.append(heading, when, further, where, links, upcoming, actions, form, locateNote, keepLocation, basis);
+  root.append(heading, when, further, where, cityNote, links, upcoming, actions, form, locateNote, keepLocation, basis);
   where.textContent = `Over ${city.name}.`;
 
   const setBusy = (busy) => {
@@ -298,6 +303,11 @@ export function mountPasses(root) {
     }
 
     where.textContent = `Over ${result.city.name}.`;
+    const chosen = cityIsSaved();
+    cityNote.hidden = chosen;
+    cityNote.textContent = chosen
+      ? ''
+      : `${result.city.name} is the city this page starts with. Change it if you are somewhere else.`;
 
     // The day the orbit was written down, not how long ago the page loaded:
     // "33 hours ago" moves every time the block is rebuilt, and the day is the
