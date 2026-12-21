@@ -1043,23 +1043,37 @@ function factsPane(state) {
   );
   wrap.append(summary);
 
-  const list = el('ul', 'facts-list');
-  for (const fact of stationFacts(state.iss)) {
-    const row = el('li', 'facts-row');
-    // The tag goes above the fact it belongs to. After the text it read as a
-    // heading over the next fact, and the next fact is sometimes NASA's.
-    if (fact.source === 'reading') row.append(el('p', 'facts-source', 'worked out from this reading'));
-    row.append(el('p', 'facts-text', fact.text));
-    list.append(row);
+  // Two groups, not one list with a tag in the middle of it. A tag inside a
+  // running list of facts reads as a heading over whatever follows it, and
+  // what followed was sometimes NASA's own figures - so the label said
+  // "worked out from this reading" over numbers that were not.
+  const facts = stationFacts(state.iss);
+  const groups = [
+    { key: 'reading', label: 'Worked out from this reading', facts: facts.filter((fact) => fact.source === 'reading') },
+    { key: 'nasa', label: 'NASA’s own figures', facts: facts.filter((fact) => fact.source !== 'reading') },
+  ];
+  for (const group of groups) {
+    if (!group.facts.length) continue;
+    const section = el('div', 'facts-group');
+    section.dataset.group = group.key;
+    section.append(el('p', 'facts-source', group.label));
+    const list = el('ul', 'facts-list');
+    for (const fact of group.facts) {
+      const row = el('li', 'facts-row');
+      row.dataset.source = fact.source;
+      row.append(el('p', 'facts-text', fact.text));
+      list.append(row);
+    }
+    section.append(list);
+    wrap.append(section);
   }
-  wrap.append(list);
 
   const note = el('p', 'facts-note');
-  note.append(document.createTextNode('Unless it says otherwise, the numbers are NASA’s own, from '));
+  note.append(document.createTextNode('NASA’s figures come from '));
   const link = el('a', null, 'Space Station Facts and Figures');
   link.href = NASA_FACTS_URL;
   link.rel = 'noreferrer';
-  note.append(link, document.createTextNode('.'));
+  note.append(link, document.createTextNode('. The rest are worked out from the reading above.'));
   wrap.append(note);
 
   return wrap;

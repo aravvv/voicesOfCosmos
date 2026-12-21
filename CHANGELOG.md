@@ -5,7 +5,7 @@ someone who visited the day before.
 
 ## 2026-12-21
 
-- The numbers worked out from the reading are labelled before them, not after. "Worked out from this reading" followed the fact it belonged to, so it read as a heading over the fact below it, and the fact below it is sometimes NASA's. It sits in front of its own sentence now.
+- "Worth knowing about the station" is two groups now: what is worked out from this reading, and NASA's own figures, each under its own label. It was one running list with "worked out from this reading" in the middle of it, so the label sat over whatever came next - and what came next was sometimes NASA's numbers. The note at the bottom says where NASA's come from, and that the rest are worked out above.
 
 - The crew list stopped saying it counted the days, seven times. Every row ended "counted from the launch date"; that is said once under the list now, with the reason the count is this page's rather than the file's: the file's own day counts are not reliable.
 

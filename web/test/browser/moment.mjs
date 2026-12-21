@@ -544,17 +544,28 @@ async function main() {
       JSON.stringify(defaultCity)
     );
 
-    // The "worked out from this reading" tag sits in front of the fact it
-    // labels. After the text it read as a heading over the next fact, and the
-    // next fact is sometimes NASA's.
-    const tagOrder = await live.page.evaluate(() =>
-      [...document.querySelectorAll('.facts-row')].map((row) => [...row.children].map((child) => child.className))
+    // The derived figures and NASA's own are two groups, each under its own
+    // label. A tag inside one running list read as a heading over whatever
+    // came next, and what came next was sometimes NASA's figures.
+    const factGroups = await live.page.evaluate(() =>
+      [...document.querySelectorAll('.facts-group')].map((group) => ({
+        group: group.dataset.group ?? null,
+        label: group.querySelector('.facts-source')?.textContent?.trim() ?? '',
+        sources: [...group.querySelectorAll('.facts-row')].map((row) => row.dataset.source),
+      }))
     );
-    const tagged = tagOrder.filter((row) => row.includes('facts-source'));
     check(
-      'a derived fact is labelled before it, not after',
-      tagged.length > 0 && tagged.every((row) => row.indexOf('facts-source') < row.indexOf('facts-text')),
-      JSON.stringify(tagOrder)
+      'each group of facts holds only facts of its own kind',
+      factGroups.length === 2 &&
+        factGroups[0].group === 'reading' &&
+        factGroups[0].sources.length > 0 &&
+        factGroups[0].sources.every((source) => source === 'reading') &&
+        factGroups[1].group === 'nasa' &&
+        factGroups[1].sources.length > 0 &&
+        factGroups[1].sources.every((source) => source === 'nasa') &&
+        /reading/i.test(factGroups[0].label) &&
+        /nasa/i.test(factGroups[1].label),
+      JSON.stringify(factGroups)
     );
 
     // The strip is a picture of the lap. Its label was set on a plain div,

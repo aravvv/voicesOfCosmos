@@ -934,6 +934,12 @@ html, body {
 
 .facts-row { display: flex; flex-direction: column; gap: 0.25rem; }
 
+/* Two groups, each with its own label: the derived figures and NASA's. The
+   gap between them is bigger than the gap between facts, so the label reads
+   as belonging to what follows it. */
+.facts-group { display: flex; flex-direction: column; gap: 0.6rem; }
+.facts-group + .facts-group { margin-top: 1.5rem; }
+
 .facts-text { margin: 0; font-size: var(--t-4); color: var(--ink); }
 
 .facts-source {
