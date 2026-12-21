@@ -302,7 +302,11 @@ export function mountPasses(root) {
       upcoming.replaceChildren();
     }
 
+    // The city, when the sentence above does not already name it. With nothing
+    // visible that sentence says "26 passes cross Bengaluru...", so this line
+    // made the same screen say the city three times in four lines.
     where.textContent = `Over ${result.city.name}.`;
+    where.hidden = Boolean(next);
     const chosen = cityIsSaved();
     cityNote.hidden = chosen;
     cityNote.textContent = chosen
