@@ -58,12 +58,15 @@ const git = (args) => {
 };
 
 git(['add', '-A']);
+// --allow-empty, because a deploy that failed on GitHub's side is re-run by
+// pushing again, and that push should still go through the same gate.
 git([
   '-c',
   'user.name=Arav',
   '-c',
   'user.email=104076331+aravvv@users.noreply.github.com',
   'commit',
+  '--allow-empty',
   '-m',
   message,
 ]);
