@@ -38,7 +38,9 @@ export function photoLibrary() {
   const title = el('p', 'library-title');
   const caption = el('p', 'library-caption');
   const taken = el('p', 'library-taken');
-  const source = el('a', 'library-source', 'at NASA');
+  // "NASA/Jessica Meir at NASA" said the same thing twice. The credit stays
+  // the photographer's, and the link says what it goes to.
+  const source = el('a', 'library-source', 'the original at NASA');
   source.target = '_blank';
   source.rel = 'noreferrer';
   taken.append(source);
@@ -81,7 +83,7 @@ export function photoLibrary() {
         `Taken from the station on ${dateWords(photo.date)}${altitude ? `, about ${altitude} km up` : ''}. `
       ),
       el('span', 'library-credit', photo.credit || 'NASA'),
-      document.createTextNode(' '),
+      document.createTextNode(' · '),
       source
     );
     source.href = photo.page || 'https://images.nasa.gov/';
