@@ -1046,8 +1046,10 @@ function factsPane(state) {
   const list = el('ul', 'facts-list');
   for (const fact of stationFacts(state.iss)) {
     const row = el('li', 'facts-row');
+    // The tag goes above the fact it belongs to. After the text it read as a
+    // heading over the next fact, and the next fact is sometimes NASA's.
+    if (fact.source === 'reading') row.append(el('p', 'facts-source', 'worked out from this reading'));
     row.append(el('p', 'facts-text', fact.text));
-    if (fact.source === 'reading') row.append(el('span', 'facts-source', 'worked out from this reading'));
     list.append(row);
   }
   wrap.append(list);

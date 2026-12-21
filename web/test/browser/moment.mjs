@@ -544,6 +544,19 @@ async function main() {
       JSON.stringify(defaultCity)
     );
 
+    // The "worked out from this reading" tag sits in front of the fact it
+    // labels. After the text it read as a heading over the next fact, and the
+    // next fact is sometimes NASA's.
+    const tagOrder = await live.page.evaluate(() =>
+      [...document.querySelectorAll('.facts-row')].map((row) => [...row.children].map((child) => child.className))
+    );
+    const tagged = tagOrder.filter((row) => row.includes('facts-source'));
+    check(
+      'a derived fact is labelled before it, not after',
+      tagged.length > 0 && tagged.every((row) => row.indexOf('facts-source') < row.indexOf('facts-text')),
+      JSON.stringify(tagOrder)
+    );
+
     // The strip is a picture of the lap. Its label was set on a plain div,
     // where nothing exposes it, and the section around it carried a fixed
     // label, so a screen reader got "One orbit of the station" and never the
