@@ -3,6 +3,28 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-21
+
+- The crew list stopped saying it counted the days, seven times. Every row ended "counted from the launch date"; that is said once under the list now, with the reason the count is this page's rather than the file's: the file's own day counts are not reliable.
+
+- The crew list writes its clock the way the card does: "Read at 8:18 PM", not "8:18 pm". Two clocks on one page in two cases read as two different times.
+
+- The expedition line names the list before it leans on it: "Expedition 75, dated 25 July 2026 in the people-in-space list", rather than a relative clause pointing at a list the reader had not met.
+
+- The Moon-and-back line is worked out here, not quoted. It said the station covers "about the distance from Earth to the Moon and back" in a day and carried NASA's name; fifteen and a half laps of 42,712 km is about 660,000 km against 769,000 for the round trip. It says the distance and sits with the other numbers worked out from the reading.
+
+- The orbit player stops repeating the paragraph above it. Pressing "Play the whole lap" printed the region list and the daylight share again, word for word, around the fact that matters when the sound starts: the whole lap in 48 seconds.
+
+- The diary hint says what a tap will actually do. With more than one page kept it said "tap to turn the page · page 1 of 3" from the first line, and four taps in a row turned lines while the hint said page. It says which line you are on, offers the page turn only on the last line of a page, and keeps the count beside it.
+
+- The pass block stopped saying the city three times in four lines. With nothing visible in the window the sentence above already names it, so "Over Bengaluru." was the third mention; the line stays for the case it is for, when a pass is found and the sentence above gives times instead of a place.
+
+- The card writes its date the way the rest of the page does: "on 20 December", not "on December 20" from the reader's locale, against a library that says 9 September 2026.
+
+- The diary's date line follows the page too: "Monday, 21 December 2026".
+
+- The photograph's credit stopped saying NASA twice: "NASA/Jessica Meir · the original at NASA", where the link used to read "at NASA" and leave a reader to guess it went anywhere.
+
 ## 2026-12-20
 
 - The map's legend says where the pale star is: "the point the sun is straight overhead", not "the sun, straight overhead". On a map of the whole world a star could be read as the sun being overhead at the station, which is the one thing the line under it says is not the case.
