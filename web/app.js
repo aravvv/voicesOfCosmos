@@ -1238,18 +1238,23 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
     // On the last line of the last page a tap starts the diary again, so the
     // hint cannot promise a next line: it says the page has ended and what the
     // tap will do, which is the one thing it was not saying.
-    const atEnd = line === page.lines.length && pageNo === all.length;
-    if (atEnd) {
-      hint.textContent =
-        all.length > 1
-          ? `page ${pageNo} of ${all.length}, the last line · tap to start again`
-          : `line ${line} of ${page.lines.length} · the last line, tap to start again`;
+    const lastLine = line === page.lines.length;
+    // Not `pages`: that is the function that reads the kept diary, and a const
+    // of the same name in this block puts it in the temporal dead zone.
+    const pageNote = all.length > 1 ? `, page ${pageNo} of ${all.length}` : '';
+    // A tap moves to the next line until the page runs out, and only then to
+    // the next page. With more than one page the hint said "tap to turn the
+    // page" from the first line, which was a turn that did not happen: it says
+    // which line you are on, and only offers the page turn on the last one.
+    if (lastLine && pageNo === all.length) {
+      hint.textContent = `line ${line} of ${page.lines.length}${pageNote} · the last line, tap to start again`;
       return;
     }
-    hint.textContent =
-      all.length > 1
-        ? `tap to turn the page · page ${pageNo} of ${all.length}`
-        : `tap for the next line · line ${line} of ${page.lines.length}`;
+    if (lastLine) {
+      hint.textContent = `tap to turn the page · page ${pageNo} of ${all.length}`;
+      return;
+    }
+    hint.textContent = `tap for the next line · line ${line} of ${page.lines.length}${pageNote}`;
   };
 
   const turn = () => {
