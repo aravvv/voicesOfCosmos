@@ -87,11 +87,12 @@ function rowFor(person) {
   item.append(el('p', 'crew-role', parts.join(' · ')));
 
   // How long they have been up there, counted from the launch date in the same
-  // file. It says it is counted, because the file does not carry a day count
-  // that can be trusted: several of its own are zero.
+  // file, because the file does not carry a day count that can be trusted:
+  // several of its own are zero. That it is counted is said once in the note
+  // under the list rather than seven times down the list.
   const days = daysSince(person.launched);
   if (days !== null) {
-    const label = days === 0 ? 'launched today' : `${days} day${days === 1 ? '' : 's'} in orbit, counted from the launch date`;
+    const label = days === 0 ? 'launched today' : `${days} day${days === 1 ? '' : 's'} in orbit`;
     item.append(el('p', 'crew-days', label));
   }
   return item;
@@ -171,7 +172,7 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
       const source = el('p', 'crew-source');
       source.append(
         document.createTextNode(
-          `Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
+          `Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. Days in orbit are counted from each launch date here, because the list's own counts are not reliable. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
         )
       );
       const link = el('a', 'crew-link', 'The list itself');
