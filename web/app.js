@@ -74,7 +74,11 @@ function stampFor(iss, { saved = false } = {}) {
   // "5:22 AM", not "05:22 AM": the leading zero is a clock-face habit, and a
   // sentence is not a clock face.
   const time = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const date = when.toLocaleDateString([], { day: 'numeric', month: 'long' });
+  // Day then month, the way every fixed date on the page is written ("9
+  // September 2026" in the library, "18 December 2026" under the pass block).
+  // The reader's locale gave "December 20" here, so one page had two date
+  // orders depending on who was reading it.
+  const date = when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   // The time is the reader's own clock, not the clock at the place the card
   // names. Said, because a moment over the Pacific read in India would
   // otherwise look like a time over the Pacific.
