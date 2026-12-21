@@ -614,8 +614,6 @@ function actionsBlock(state) {
     const started = playOrbit(pieces, { secondsPerChapter });
     const view = el('div', 'player');
 
-    const lit = chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / chapters.length;
-    const places = [...new Set(chapters.map((chapter) => chapter.region))];
     const progress = el('span', 'progress', '0:00');
     // Said out loud, not only written: the player lives in the aside, which is
     // not a live region, so a screen reader that presses Play heard nothing.
@@ -624,11 +622,13 @@ function actionsBlock(state) {
     const line = el('p', 'player-line');
     line.append(
       document.createTextNode(
+        // The block above already lists the regions this lap crosses and how
+        // much of it is in daylight; saying both again when the sound starts
+        // made the same paragraph twice. What the player adds is the
+        // compression, and that is all it says now.
         `One lap takes about ${Math.round(lap)} minutes. Here it is in ${
           pieces.length * secondsPerChapter
-        } seconds: the key changes as it crosses ${places.join(', ')}, and ${Math.round(
-          lit * 100
-        )}% of the lap is in daylight. Worked out from this reading, not from an orbit forecast. `
+        } seconds, a new key for each stretch it crosses. Worked out from this reading, not from an orbit forecast. `
       ),
       progress,
       status
