@@ -28,7 +28,9 @@ function clockText(date) {
   const h = date.getHours();
   const m = String(date.getMinutes()).padStart(2, '0');
   const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${m} ${h < 12 ? 'am' : 'pm'}`;
+  // Upper case, the way the card writes its own clock ("Read at 7:52 PM"):
+  // two clocks on one page in two cases read as two different times.
+  return `${hour12}:${m} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
 const el = (tag, className, text) => {
