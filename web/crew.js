@@ -158,8 +158,10 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
         // The list dates the expedition itself, and its date is a day earlier
         // than the record's own for the current one, so the sentence says whose
         // date it is rather than asserting a day.
+        // Named source and date, in that order: "which this list dates to"
+        // pointed at a list the reader has not met yet.
         const began = Number.isFinite(payload.expedition_start_date)
-          ? `, which this list dates to ${dayText(payload.expedition_start_date)}`
+          ? `, dated ${dayText(payload.expedition_start_date)} in the people-in-space list`
           : '';
         expeditionLine.append(document.createTextNode(`Expedition ${expedition}${began}. `));
         if (typeof payload.expedition_url === 'string' && payload.expedition_url.startsWith('https://')) {
