@@ -1028,7 +1028,9 @@ function cardTools(state, update, map, { saved = false } = {}) {
 
 function diaryDate(iss) {
   const when = iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
-  const date = when.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  // Day then month, like every other date on the page; the reader's locale
+  // gave "Monday, December 21, 2026" over a page that writes "21 December".
+  const date = when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return `${date} · over ${regionPhrase(regionFor(iss.latitude, iss.longitude))}`;
 }
 
