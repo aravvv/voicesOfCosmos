@@ -1177,6 +1177,50 @@ async function main() {
       `${backToNow?.focus} / ${backToNow?.focusedText}`
     );
 
+    // A diary with more than one page, in a page of its own: a tap turns lines
+    // before it turns the page, and with three pages the hint said "tap to turn
+    // the page" for four taps in a row while the lines changed under it.
+    const paged = await openPage(context);
+    await paged.page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await paged.page.evaluate(() => {
+      localStorage.setItem(
+        'voc.diary',
+        JSON.stringify([
+          {
+            day: '2025-12-15',
+            date: 'Monday, December 15, 2025 · over Asia',
+            title: 'Over Asia',
+            entry: 'One line here. Two lines here. Three lines here.',
+          },
+          {
+            day: '2025-12-16',
+            date: 'Tuesday, December 16, 2025 · over Africa',
+            title: 'Over Africa',
+            entry: 'Four lines here. Five lines here.',
+          },
+        ])
+      );
+    });
+    await paged.page.goto(base, { waitUntil: 'networkidle2', timeout: 60000 });
+    await waitForReading(paged.page);
+    const pagedHints = [];
+    for (let tap = 0; tap < 8; tap += 1) {
+      pagedHints.push(
+        await paged.page.evaluate(() => document.querySelector('.diary-line-hint')?.textContent?.trim() ?? '')
+      );
+      await paged.page.click('.diary-line').catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    check(
+      'with more than one page the hint follows the line, then the page',
+      /line \d+ of \d+, page 1 of \d+/.test(pagedHints[0] ?? '') &&
+        pagedHints.some((hint) => /^tap to turn the page · page 1 of/.test(hint)) &&
+        pagedHints.some((hint) => /page 2 of/.test(hint)),
+      JSON.stringify(pagedHints)
+    );
+    check('and the paged diary drew without a page error', paged.errors.length === 0, paged.errors.join(' | '));
+    await paged.page.close();
+
     check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
     check('the page it was cut from had no page error', live.errors.length === 0, live.errors.join(' | '));
 
