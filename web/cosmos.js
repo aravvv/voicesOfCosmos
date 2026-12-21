@@ -510,8 +510,14 @@ export function stationFacts(iss) {
       source: 'nasa',
     },
     {
-      text: 'In a day it covers about the distance from Earth to the Moon and back.',
-      source: 'nasa',
+      // Worked out from this lap rather than quoted: fifteen and a half laps of
+      // 42,621 km is about 660,000 km, and the Moon and back is about 769,000.
+      // It used to say "the distance to the Moon and back" and carry NASA's
+      // name, which is both a rounding and somebody else's number.
+      text: `In a day it covers about ${(Math.round((lap.circumference * lap.orbitsPerDay) / 10000) * 10000).toLocaleString(
+        'en-US'
+      )} km: most of the way to the Moon and back.`,
+      source: 'reading',
     },
     {
       text: 'It is 356 feet (109 metres) end to end, one yard short of an American football field with both end zones, and it weighs 925,335 pounds (419,725 kg).',
