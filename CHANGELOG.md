@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-21
 
+- The numbers worked out from the reading are labelled before them, not after. "Worked out from this reading" followed the fact it belonged to, so it read as a heading over the fact below it, and the fact below it is sometimes NASA's. It sits in front of its own sentence now.
+
 - The crew list stopped saying it counted the days, seven times. Every row ended "counted from the launch date"; that is said once under the list now, with the reason the count is this page's rather than the file's: the file's own day counts are not reliable.
 
 - The crew list writes its clock the way the card does: "Read at 8:18 PM", not "8:18 pm". Two clocks on one page in two cases read as two different times.
