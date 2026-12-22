@@ -232,7 +232,10 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
       ? 'no space weather yet'
       : solarEvents === 0
         ? 'a quiet Sun'
-        : `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'}`,
+        : // The card on the page names the source for this one, because it is
+          // the only number here that is NOAA's rather than NASA's or the
+          // reading's, and the picture travels without the page around it.
+          `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
   ].join('   ·   ');
   context.fillStyle = 'rgba(244, 239, 230, 0.72)';
   context.font = `400 18px ${FONT}`;
