@@ -306,7 +306,11 @@ export function mountPasses(root) {
     // visible that sentence says "26 passes cross Bengaluru...", so this line
     // made the same screen say the city three times in four lines.
     where.textContent = `Over ${result.city.name}.`;
-    where.hidden = Boolean(next);
+    // Hidden when the sentence above already names the city, which is when
+    // nothing is visible: `next` is the pass, so the line shows only when there
+    // is one. This was the other way round, which hid the line in the one case
+    // it was kept for.
+    where.hidden = !next;
     const chosen = cityIsSaved();
     cityNote.hidden = chosen;
     cityNote.textContent = chosen

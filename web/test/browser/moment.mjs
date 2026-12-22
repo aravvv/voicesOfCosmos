@@ -544,6 +544,21 @@ async function main() {
       JSON.stringify(defaultCity)
     );
 
+    // With nothing visible the sentence above names the city, so the line under
+    // it would be the third mention on one screen; with a pass it is the only
+    // place the city is named.
+    const cityLine = await live.page.evaluate(() => {
+      const line = document.querySelector('.passes-where:not(.passes-default)');
+      const sentence = document.querySelector('.passes-when')?.textContent ?? '';
+      const city = document.querySelector('.passes-default')?.textContent?.split(' ')[0] ?? '';
+      return { hidden: line ? line.hidden : null, named: city ? sentence.includes(city) : null, city };
+    });
+    check(
+      'the pass block names the city once, in the sentence that needs it',
+      cityLine.named === true && cityLine.hidden === true,
+      JSON.stringify(cityLine)
+    );
+
     // The derived figures and NASA's own are two groups, each under its own
     // label. A tag inside one running list read as a heading over whatever
     // came next, and what came next was sometimes NASA's figures.
