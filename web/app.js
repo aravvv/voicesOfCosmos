@@ -174,8 +174,8 @@ function positionCard(iss, solar, { saved = false } = {}) {
     'p',
     'map-legend',
     saved
-      ? 'Warm dot: the station. Pale star: the point the sun was straight overhead at this moment.'
-      : 'Warm dot: the station. Pale star: the point the sun is straight overhead right now.'
+      ? 'Warm dot: the station. Pale star: the point the sun was straight overhead at this moment. The shaded part of the map was night on the ground.'
+      : 'Warm dot: the station. Pale star: the point the sun is straight overhead right now. The shaded part of the map is where it is night on the ground.'
   );
   // The ground itself, when NASA has a picture of it: never called live, always
   // with the day it was taken.
@@ -1412,7 +1412,7 @@ function showLoading() {
   const map = el('div', 'waiting-map');
   map.setAttribute('aria-hidden', 'true');
   card.append(map);
-  card.append(el('p', 'map-legend', 'Warm dot: the station. Pale star: the point the sun is straight overhead right now.'));
+  card.append(el('p', 'map-legend', 'Warm dot: the station. Pale star: the point the sun is straight overhead right now. The shaded part of the map is where it is night on the ground.'));
   card.append(el('p', 'waiting-line waiting-line-wide'));
   card.append(el('p', 'waiting-line waiting-line-narrow'));
   card.append(el('p', 'waiting-line waiting-line-wide'));
