@@ -9,6 +9,14 @@
 import { PHOTOS, dateWords, newestWords, altitudeKm } from './stationphotos.js';
 import { expandable } from './expand.js';
 
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** A small count as a word, capitalised: "Five photographs", "One photograph". */
+const countWord = (count) => {
+  const word = COUNT_WORDS[count] ?? String(count);
+  return word[0].toUpperCase() + word.slice(1);
+};
+
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -23,7 +31,9 @@ export function photoLibrary() {
   const note = el(
     'p',
     'library-note',
-    `Five photographs the crew took through the station's windows, newest first. The newest was taken on ${newestWords()}. They are not live views.`
+    // Counted, not written down: the set is five today, and a number typed
+    // into a sentence goes wrong the first time a photograph is added.
+    `${countWord(PHOTOS.length)} photograph${PHOTOS.length === 1 ? '' : 's'} the crew took through the station's windows, newest first. The newest was taken on ${newestWords()}. They are not live views.`
   );
 
   const main = el('figure', 'library-main');
