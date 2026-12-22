@@ -3,6 +3,28 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-22
+
+- The pass block names the city once. "Over Bengaluru." was hidden by the wrong condition the day before: it went away when a pass was found, which is the one case where the sentence above gives times and not a place, and stayed when nothing was visible, where it was the third mention of the city in four lines.
+
+- The pass block scopes its "none" to the window it searched: "26 passes cross Bengaluru in the next ten days. None of them can be seen: each falls in daylight, or while the station is in the Earth's shadow." One sentence ran straight into "The first one you could see is Sun, Jan 3", so "none" could be read as the whole answer and the next line as a contradiction.
+
+- The postcard writes its date the way the page does: "on 22 December 2026", not "on December 22, 2026" from the reader's locale.
+
+- The postcard names where the space weather came from: "42 space weather notices from NOAA", the same as the card, because the picture travels without the page around it.
+
+- The postcard's numbers line fits the card. Adding "from NOAA" pushed it past the edge and under the map, so the line is measured against the column and set smaller until it fits; no value can run off the picture now.
+
+- The postcard does not call the numbers the station's own. They come from a tracking service and from NOAA: the footer of the picture says "one reading of the station, made into music and a diary entry".
+
+- The library counts its photographs instead of typing the number: "Five photographs" was written into the sentence and would be wrong the day a sixth is added.
+
+- The map explains its shading: the legend named the station's dot and the sun's star and said nothing about the shaded part of the world, which is night on the ground and a third of the picture on a phone.
+
+- The footer stops ending a sentence in a possessive: "NASA's runs on a shared demo key" is "That feed runs on a shared demo key".
+
+- The page for a cut link has a preview of its own: a cut link is the thing that gets pasted into a chat, and it was the one page on the site with no title, no picture and nothing but an address.
+
 ## 2026-12-21
 
 - "Worth knowing about the station" is two groups now: what is worked out from this reading, and NASA's own figures, each under its own label. It was one running list with "worked out from this reading" in the middle of it, so the label sat over whatever came next - and what came next was sometimes NASA's numbers. The note at the bottom says where NASA's come from, and that the rest are worked out above.
