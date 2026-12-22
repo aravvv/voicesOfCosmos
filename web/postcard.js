@@ -308,7 +308,7 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
 
   context.fillStyle = 'rgba(169, 163, 184, 0.85)';
   context.font = `400 16px ${FONT}`;
-  context.fillText('the station’s own numbers, made into music and a diary entry', pad, HEIGHT - 56);
+  context.fillText('one reading of the station, made into music and a diary entry', pad, HEIGHT - 56);
   context.textAlign = 'right';
   context.fillStyle = 'rgba(244, 239, 230, 0.8)';
   context.fillText('aravvv.github.io/voicesOfCosmos', WIDTH - pad, HEIGHT - 56);
