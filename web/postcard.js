@@ -238,7 +238,16 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
           `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
   ].join('   ·   ');
   context.fillStyle = 'rgba(244, 239, 230, 0.72)';
-  context.font = `400 18px ${FONT}`;
+  // Never off the card and never under the map: the line is measured and, if
+  // it does not fit the column, set smaller until it does. "42 space weather
+  // notices from NOAA" ran past the edge into the map box at 18px.
+  const factsWidth = 720 - pad - 32;
+  let factsSize = 18;
+  context.font = `400 ${factsSize}px ${FONT}`;
+  while (context.measureText(facts).width > factsWidth && factsSize > 12) {
+    factsSize -= 1;
+    context.font = `400 ${factsSize}px ${FONT}`;
+  }
   context.fillText(facts, pad, afterPlace + 88);
 
   // one line from the diary, the part written for this place
