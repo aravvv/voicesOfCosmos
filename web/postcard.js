@@ -217,7 +217,10 @@ export function drawPostcard(canvas, { iss, solarEvents, envelope, entry, photo 
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short',
-  })} on ${when.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  // Day then month, the way the page writes every date: this said "December
+  // 22, 2026" from the reader's locale, on a card made by a page that says
+  // "22 December 2026" everywhere else.
+  })} on ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
   context.fillText(stamp, pad, afterPlace + 46);
 
   // the numbers behind the picture, on one line
