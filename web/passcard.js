@@ -266,7 +266,7 @@ export function mountPasses(root) {
       // The strip above says the count and stops; the reason belongs here, once.
       when.textContent = `${passes.length} pass${passes.length === 1 ? '' : 'es'} cross ${
         result.city.name
-      } in the next ${SEARCH_DAYS_WORD} days and none can be seen: each one falls in daylight, or while the station is in the Earth’s shadow.`;
+      } in the next ${SEARCH_DAYS_WORD} days. None of them can be seen: each falls in daylight, or while the station is in the Earth’s shadow.`;
       when.classList.add('passes-none');
     } else {
       when.classList.remove('passes-none');
