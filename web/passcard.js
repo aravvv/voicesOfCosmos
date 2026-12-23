@@ -476,7 +476,9 @@ export function mountPasses(root) {
       forget.hidden = !cityIsSaved();
       await load();
     } catch (error) {
-      when.textContent = `Could not find a place called ${name}. Try a nearby town or city.`;
+      // The block keeps the city it had, so it has to say so: an error line
+      // over "Over Bengaluru." reads as if the page had switched to nowhere.
+      when.textContent = `Could not find a place called ${name}. Still showing ${city.name}. Try a nearby town or city.`;
       setBusy(false);
     }
   });
