@@ -265,7 +265,7 @@ export function mountPasses(root) {
     const { tle, passes, visible } = result;
     const next = visible[0] ?? null;
     const hours = ageHours(tle);
-    current = next ? { city: result.city, pass: next, hours } : null;
+    current = next ? { city: result.city, pass: next, hours, epoch: tle.epoch } : null;
     picture.hidden = !current;
 
     if (!next) {
@@ -432,6 +432,7 @@ export function mountPasses(root) {
         city: current.city,
         pass: current.pass,
         elementAgeHours: current.hours,
+        elementDate: current.epoch,
       });
       const url = URL.createObjectURL(blob);
       const link = el('a');

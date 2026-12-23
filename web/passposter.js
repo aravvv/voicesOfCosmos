@@ -124,7 +124,7 @@ function drawCityMap(context, box, city) {
  * city: {name, latitude, longitude}; pass: {start, end, maxElevation, seconds};
  * elementAgeHours: how old the orbit data behind the prediction is.
  */
-export function drawPassPoster(canvas, { city, pass, elementAgeHours = null }) {
+export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, elementDate = null }) {
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const context = canvas.getContext('2d');
@@ -208,7 +208,13 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null }) {
   context.font = `500 19px ${FONT}`;
   const honesty = wrap(
     context,
-    `A prediction, not a reading: the last published orbit, ${ageWords(elementAgeHours)}, pushed forward with SGP4.`,
+    // The day the orbit was written down, not how long ago it was: the picture
+    // is saved and read later, and "20 hours ago" is wrong by tomorrow.
+    `A prediction, not a reading: the last published orbit, ${
+      elementDate instanceof Date && Number.isFinite(elementDate.getTime())
+        ? `written down on ${elementDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+        : ageWords(elementAgeHours)
+    }, pushed forward with SGP4.`,
     640
   );
   honesty.forEach((line, index) => context.fillText(line, pad, HEIGHT - 150 + index * 26));
