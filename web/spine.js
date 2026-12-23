@@ -22,7 +22,6 @@ const el = (tag, className, text) => {
   return node;
 };
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
 function readCity() {
   try {
@@ -170,8 +169,20 @@ export function mountSpine(root, { at = null } = {}) {
 
   // The clock time stays where it is; only the countdown after it changes, and
   // it moves whole rather than splitting a number from its unit.
+  const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+  const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long' });
   const writePassLine = () => {
-    const when = timeFormat.format(nextPass.start);
+    // A weekday alone is ambiguous once the pass is not today: "Wed 6:33 AM"
+    // six days out reads as this Wednesday. The day and the month join it, in
+    // the same order the pass block uses.
+    const at = nextPass.start;
+    const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const daysAway = Math.round((dayOf(at) - dayOf(new Date())) / 86400000);
+    const clock = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const when =
+      daysAway > 1
+        ? `${weekdayFormat.format(at)} ${at.getDate()} ${monthFormat.format(at)}, ${clock}`
+        : `${weekdayFormat.format(at)} ${clock}`;
     passLine.textContent = `Next visible pass over ${passCity.name}${passCity.chosen ? '' : ' (default city)'}: ${when}, `;
     const tail = document.createElement('span');
     tail.className = 'pass-count';
