@@ -36,10 +36,18 @@ const el = (tag, className, text) => {
 // named here, and only the clock follows the reader.
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long' });
-const whenFormat = {
-  format: (date) => `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}, ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`,
+const dateWords = (date) => `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}`;
+
+/** The clock, once: "7:54 to 8:00 PM", not "7:54 PM to 8:00 PM". */
+const timeRange = (start, end) => {
+  const from = start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const to = end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const half = (text) => (/(AM|PM)$/i.exec(text)?.[0] ?? '').toUpperCase();
+  const [a, b] = [half(from), half(to)];
+  // A 24-hour locale has no half to share, and a pass across noon needs both.
+  if (a && a === b) return `${from.replace(/\s?(AM|PM)$/i, '')} to ${to}`;
+  return `${from} to ${to}`;
 };
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const MONTHS = [
   'January',
   'February',
@@ -273,7 +281,7 @@ export function mountPasses(root) {
       when.classList.remove('passes-none');
       const facing = compass(next.peakAzimuth);
       when.replaceChildren(
-        document.createTextNode(`${whenFormat.format(next.start)} to ${timeFormat.format(next.end)}. `),
+        document.createTextNode(`${dateWords(next.start)}, ${timeRange(next.start, next.end)}. `),
         el(
           'span',
           'passes-soft',
@@ -293,7 +301,7 @@ export function mountPasses(root) {
           return el(
             'li',
             'passes-next-row',
-            `${whenFormat.format(pass.start)} to ${timeFormat.format(pass.end)}, ${pass.maxElevation}° high${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
+            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
           );
         })
       );
@@ -370,7 +378,7 @@ export function mountPasses(root) {
       const facing = compass(first.peakAzimuth);
       further.replaceChildren(
         document.createTextNode(
-          `The first one you could see is ${whenFormat.format(first.start)} to ${timeFormat.format(first.end)}, ${daysAway(first)}. `
+          `The first one you could see is ${dateWords(first.start)}, ${timeRange(first.start, first.end)}, ${daysAway(first)}. `
         ),
         el(
           'span',
