@@ -31,13 +31,14 @@ const el = (tag, className, text) => {
   return node;
 };
 
-const whenFormat = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-});
+// The reader's locale gave "Sun, Jan 3, 7:53 PM" - month first, which is the
+// one order this page does not use anywhere else. The day and the month are
+// named here, and only the clock follows the reader.
+const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long' });
+const whenFormat = {
+  format: (date) => `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}, ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`,
+};
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const MONTHS = [
   'January',
