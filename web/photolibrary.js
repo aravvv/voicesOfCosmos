@@ -42,7 +42,16 @@ export function photoLibrary() {
   image.loading = 'lazy';
   image.decoding = 'async';
   frame.append(image);
-  expandable(image, 'the photograph');
+  // The sheet shows the photograph full screen; without this it showed the
+  // picture and a Close button, and the credit stayed behind on the page.
+  expandable(image, 'the photograph', {
+    caption: () => {
+      const photo = PHOTOS[index];
+      if (!photo) return null;
+      const line = el('p', 'sheet-caption', `${photo.title} · ${photo.credit || 'NASA'}`);
+      return line;
+    },
+  });
 
   const meta = el('figcaption', 'library-meta');
   const title = el('p', 'library-title');
