@@ -67,8 +67,12 @@ export function passWords(start, now = Date.now()) {
     const rest = minutes % 60;
     return rest ? `in ${hours}${NBSP}h ${rest}${NBSP}min` : `in ${hours}${NBSP}h`;
   }
-  const days = Math.round(seconds / 86400);
-  return days === 1 ? 'tomorrow' : `in ${days}${NBSP}days`;
+  // Counted in calendar days, the way the pass block counts them: 6.2 days of
+  // hours rounded to 6 while the block, looking at the same pass, said 7.
+  const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((dayOf(new Date(start)) - dayOf(new Date(now))) / 86400000);
+  if (days <= 1) return 'tomorrow';
+  return `in ${days}${NBSP}days`;
 }
 
 export function mountSpine(root, { at = null } = {}) {
