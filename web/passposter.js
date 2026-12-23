@@ -170,7 +170,9 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null }) {
 
   const start = pass.start instanceof Date ? pass.start : new Date(pass.start);
   const end = pass.end instanceof Date ? pass.end : new Date(pass.end);
-  const day = start.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  // Day then month, like every date the page writes: the reader's locale gave
+  // "Wednesday, December 30" on a picture made by a page that says 30 December.
+  const day = start.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   context.fillStyle = 'rgba(244, 239, 230, 0.95)';
   context.font = `500 34px ${FONT}`;
