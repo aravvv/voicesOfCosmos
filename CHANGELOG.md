@@ -3,6 +3,28 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-23
+
+- The pass dates are written the way the page writes dates: "Sun 3 January, 7:53 PM" rather than "Sun, Jan 3, 7:53 PM" from the reader's locale. Only the clock follows the reader now.
+
+- A pass that starts and ends in the same half of the day says it once: "7:53 to 8:00 PM", not "7:53 PM to 8:00 PM", and both halves when a pass crosses noon.
+
+- The strip counts the days to a pass the way the pass block counts them. The same pass a week out was "in 6 days" on the strip, from rounded hours, and "7 days away" in the block, from the calendar.
+
+- The strip names the day a pass falls on, not just the weekday: "Wed 30 December, 6:33 AM, in 7 days". A weekday alone six days out reads as this Wednesday.
+
+- A failed city lookup says which city the block is still showing: "Could not find a place called zzzzqqq. Still showing Bengaluru."
+
+- The photograph fills the screen with its name and credit. Opened big it showed the picture and a Close button, and the title and photographer stayed behind on the page the sheet was covering.
+
+- The page uses one apostrophe: sixty-nine straight ones sat beside curly ones in sentences a line apart.
+
+- The link preview wears the name the page wears: "voices of cosmos", lower case like the wordmark, not "Voices of Cosmos".
+
+- The pass picture writes its date the way the page does: "Wednesday 30 December".
+
+- The pass picture names the day the orbit was written down rather than how many hours ago: a picture is saved and read tomorrow, when "20 hours ago" is wrong.
+
 ## 2026-12-22
 
 - The pass block names the city once. "Over Bengaluru." was hidden by the wrong condition the day before: it went away when a pass was found, which is the one case where the sentence above gives times and not a place, and stayed when nothing was visible, where it was the third mention of the city in four lines.
