@@ -14,7 +14,7 @@ const CITY_KEY = 'voc.city';
 const SEARCH_DAYS = 10;
 // When nothing in the ten-day window can be seen, the question "when can I see
 // it?" still has an answer, further out. That look ahead is coarser and runs
-// after the page is drawn: it is worth a second of nobody's first paint.
+// after the page is drawn: it is worth a second of nobody’s first paint.
 // The number of days as the sentence says it. A count of days reads as a word
 // in prose, and the page says "ten" everywhere else it means this window.
 const SEARCH_DAYS_WORD = SEARCH_DAYS === 10 ? 'ten' : String(SEARCH_DAYS);
@@ -31,7 +31,7 @@ const el = (tag, className, text) => {
   return node;
 };
 
-// The reader's locale gave "Sun, Jan 3, 7:53 PM" - month first, which is the
+// The reader’s locale gave "Sun, Jan 3, 7:53 PM" - month first, which is the
 // one order this page does not use anywhere else. The day and the month are
 // named here, and only the clock follows the reader.
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
@@ -63,7 +63,7 @@ const MONTHS = [
   'December',
 ];
 
-/** A day in the page's own order: 9 September 2026, not September 9, 2026. */
+/** A day in the page’s own order: 9 September 2026, not September 9, 2026. */
 function dayWords(date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
@@ -112,7 +112,7 @@ function readCity() {
   return DEFAULT_CITY;
 }
 
-/** Is there a city in this browser's storage right now? */
+/** Is there a city in this browser’s storage right now? */
 function cityIsSaved() {
   try {
     return Boolean(localStorage.getItem(CITY_KEY));
@@ -162,7 +162,7 @@ async function lastElementSet() {
   return elementSet;
 }
 
-/** Everything the block needs, computed off the main thread's critical path. */
+/** Everything the block needs, computed off the main thread’s critical path. */
 async function passFor(city) {
   const tle = await lastElementSet();
   const passes = findPassesCached(tle, city, { days: SEARCH_DAYS, minElevation: 10 });
@@ -186,7 +186,7 @@ export function mountPasses(root) {
   further.hidden = true;
   const where = el('p', 'passes-where');
   // Said once, next to the control that changes it: the city on this page is
-  // not the visitor's unless they chose it, and the strip at the top of the
+  // not the visitor’s unless they chose it, and the strip at the top of the
   // page names it without being able to say why.
   const cityNote = el('p', 'passes-where passes-default');
   cityNote.hidden = true;
@@ -231,7 +231,7 @@ export function mountPasses(root) {
   const forget = el('button', 'link-btn passes-forget', 'Forget this place');
   forget.type = 'button';
   forget.hidden = !cityIsSaved();
-  // If what is saved is the visitor's own location, the control says so.
+  // If what is saved is the visitor’s own location, the control says so.
   if (city.fromDevice === true) forget.textContent = 'Forget my location';
 
   const basis = el('details', 'passes-basis');
@@ -271,7 +271,7 @@ export function mountPasses(root) {
     if (!next) {
       // "No visible pass" on its own reads as a broken page. It is the rule
       // being right: every pass in the window falls either in daylight or while
-      // the station is in the Earth's shadow, and neither can be seen.
+      // the station is in the Earth’s shadow, and neither can be seen.
       // The strip above says the count and stops; the reason belongs here, once.
       when.textContent = `${passes.length} pass${passes.length === 1 ? '' : 'es'} cross ${
         result.city.name
@@ -436,7 +436,7 @@ export function mountPasses(root) {
       const url = URL.createObjectURL(blob);
       const link = el('a');
       link.href = url;
-      // The pass date as the reader's own calendar shows it, not the UTC one.
+      // The pass date as the reader’s own calendar shows it, not the UTC one.
       const day = current.pass.start;
       const stamp = [
         day.getFullYear(),

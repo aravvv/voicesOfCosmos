@@ -1,6 +1,6 @@
 // Pure logic for the page: no DOM, no network, so it can be tested in node.
 //
-// Naming the place under the station is web/geo.js's job: it tests the real
+// Naming the place under the station is web/geo.js’s job: it tests the real
 // coastlines first, so open water is named as water and not as the continent
 // whose box happens to hold it.
 
@@ -46,10 +46,10 @@ export function subsolarPoint(timestamp) {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
   const dayOfYear = Math.floor((date.getTime() - startOfYear) / 86400000) + 1;
 
-  // the Sun's declination: how far north or south of the equator it is
+  // the Sun’s declination: how far north or south of the equator it is
   const declination = -23.44 * Math.cos(RAD * (360 / 365) * (dayOfYear + 10));
 
-  // the equation of time: the Sun's clock and the mean clock disagree a little
+  // the equation of time: the Sun’s clock and the mean clock disagree a little
   const B = RAD * (360 / 365) * (dayOfYear - 81);
   const minutes = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
 
@@ -72,10 +72,10 @@ export function sunElevation(latitude, longitude, timestamp) {
 /**
  * What the light is doing at the point on the ground the station is over.
  *
- * This used to end "...the station is in the Earth's shadow", which is a
+ * This used to end "...the station is in the Earth’s shadow", which is a
  * different fact: at 420 km the station is still in sunlight long after the
  * ground below has gone dark. The ground sentence now says only what the ground
- * is doing, and the station's own light comes from its reading.
+ * is doing, and the station’s own light comes from its reading.
  */
 export function sunLine(latitude, longitude, timestamp) {
   const elevation = sunElevation(latitude, longitude, timestamp);
@@ -102,7 +102,7 @@ export function lightNote(iss, timestamp) {
     return `Both can be true: ${altitude} km up the station is still in sunlight while the ground below has already gone dark.`;
   }
   if (stationNight && groundDay) {
-    return `The reading says the station is in the Earth's shadow, but the Sun is above the horizon at the ground below. The two disagree, and the LIGHT row is what the reading says.`;
+    return `The reading says the station is in the Earth’s shadow, but the Sun is above the horizon at the ground below. The two disagree, and the LIGHT row is what the reading says.`;
   }
   return '';
 }
@@ -300,7 +300,7 @@ export function solarLabel(solar) {
   if (solar.status === 'limited') {
     return {
       value: 'feed out of requests',
-      note: "NOAA's space weather feed did not answer either, and NASA's demo key allows about ten requests an hour from one address. The music has no solar texture until one of them comes back, and nothing is made up to fill the gap.",
+      note: "NOAA’s space weather feed did not answer either, and NASA’s demo key allows about ten requests an hour from one address. The music has no solar texture until one of them comes back, and nothing is made up to fill the gap.",
     };
   }
 
@@ -313,14 +313,14 @@ export function solarLabel(solar) {
 
   const count = solar.count ?? 0;
   // A count on its own says nothing about what is being counted or who says so,
-  // and this is the one number on the card that is not NASA's: it is NOAA's
+  // and this is the one number on the card that is not NASA’s: it is NOAA’s
   // space weather alerts.
   // "36 notices" leaves the visitor to guess what a notice is. The noun says
   // it, and the note says whose alerts they are and what the page does with
   // them, without moving the source out of the line.
   // "36 notices" leaves the visitor to guess what is being counted. The noun
   // says it, and the source stays in the line: this is the one number on the
-  // card that is NOAA's rather than NASA's.
+  // card that is NOAA’s rather than NASA’s.
   return {
     value: count === 0 ? 'quiet' : `${count} space weather ${count === 1 ? 'notice' : 'notices'} from NOAA`,
     note: '',
@@ -464,7 +464,7 @@ export function diaryFor(iss, { solarEvents = null } = {}) {
 // --- things worth knowing about the station -----------------------------
 // Two kinds of number here, and they are kept apart on purpose:
 //   * worked out from the reading on the page (height and speed), and
-//   * NASA's own published figures, which never change with the reading.
+//   * NASA’s own published figures, which never change with the reading.
 // Every row says which it is, and the pane names its source.
 
 export const NASA_FACTS_URL = 'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/';
@@ -488,7 +488,7 @@ export function orbitFacts(iss) {
 
 /**
  * The facts pane. `source: 'reading'` rows come from the numbers on the page;
- * the rest are NASA's published figures.
+ * the rest are NASA’s published figures.
  */
 export function stationFacts(iss) {
   const lap = orbitFacts(iss);
@@ -512,8 +512,8 @@ export function stationFacts(iss) {
     {
       // Worked out from this lap rather than quoted: fifteen and a half laps of
       // 42,621 km is about 660,000 km, and the Moon and back is about 769,000.
-      // It used to say "the distance to the Moon and back" and carry NASA's
-      // name, which is both a rounding and somebody else's number.
+      // It used to say "the distance to the Moon and back" and carry NASA’s
+      // name, which is both a rounding and somebody else’s number.
       text: `In a day it covers about ${(Math.round((lap.circumference * lap.orbitsPerDay) / 10000) * 10000).toLocaleString(
         'en-US'
       )} km: most of the way to the Moon and back.`,

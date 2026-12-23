@@ -1,10 +1,10 @@
-// The crew's photographs, as a library rather than one picture in a card.
+// The crew’s photographs, as a library rather than one picture in a card.
 //
 // Five frames from the same NASA set, newest first. The one you pick is shown
-// large with its own words, the day it was taken and NASA's credit at a size
+// large with its own words, the day it was taken and NASA’s credit at a size
 // you can read; the strip under it is the rest of the set. Nothing here is
 // live and nothing pretends to be: these are photographs the crew took, and
-// the note says so once, in the page's own voice.
+// the note says so once, in the page’s own voice.
 
 import { PHOTOS, dateWords, newestWords, altitudeKm } from './stationphotos.js';
 import { expandable } from './expand.js';
@@ -33,7 +33,7 @@ export function photoLibrary() {
     'library-note',
     // Counted, not written down: the set is five today, and a number typed
     // into a sentence goes wrong the first time a photograph is added.
-    `${countWord(PHOTOS.length)} photograph${PHOTOS.length === 1 ? '' : 's'} the crew took through the station's windows, newest first. The newest was taken on ${newestWords()}. They are not live views.`
+    `${countWord(PHOTOS.length)} photograph${PHOTOS.length === 1 ? '' : 's'} the crew took through the station’s windows, newest first. The newest was taken on ${newestWords()}. They are not live views.`
   );
 
   const main = el('figure', 'library-main');
@@ -58,7 +58,7 @@ export function photoLibrary() {
   const caption = el('p', 'library-caption');
   const taken = el('p', 'library-taken');
   // "NASA/Jessica Meir at NASA" said the same thing twice. The credit stays
-  // the photographer's, and the link says what it goes to.
+  // the photographer’s, and the link says what it goes to.
   const source = el('a', 'library-source', 'the original at NASA');
   source.target = '_blank';
   source.rel = 'noreferrer';
@@ -95,7 +95,7 @@ export function photoLibrary() {
     image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
     title.textContent = photo.title || '';
     caption.textContent = photo.caption || '';
-    // The photograph's own altitude, from the caption NASA published with it.
+    // The photograph’s own altitude, from the caption NASA published with it.
     const altitude = altitudeKm(photo.caption);
     taken.replaceChildren(
       document.createTextNode(

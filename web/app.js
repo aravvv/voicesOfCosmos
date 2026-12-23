@@ -37,7 +37,7 @@ import { countTo } from './motion.js';
 import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
-// NASA's shared demo key: not a secret, rate limited, and the page copes
+// NASA’s shared demo key: not a secret, rate limited, and the page copes
 // with it being busy.
 const NASA_KEY = 'DEMO_KEY';
 
@@ -76,10 +76,10 @@ function stampFor(iss, { saved = false } = {}) {
   const time = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   // Day then month, the way every fixed date on the page is written ("9
   // September 2026" in the library, "18 December 2026" under the pass block).
-  // The reader's locale gave "December 20" here, so one page had two date
+  // The reader’s locale gave "December 20" here, so one page had two date
   // orders depending on who was reading it.
   const date = when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-  // The time is the reader's own clock, not the clock at the place the card
+  // The time is the reader’s own clock, not the clock at the place the card
   // names. Said, because a moment over the Pacific read in India would
   // otherwise look like a time over the Pacific.
   return `${saved ? 'Kept' : 'Read'} at ${time} on ${date}, your time`;
@@ -105,7 +105,7 @@ let ageTimer = 0;
 let lastRegion = null;
 
 /**
- * The day a saved file belongs to: the reading's own day, not the day it was
+ * The day a saved file belongs to: the reading’s own day, not the day it was
  * opened. A picture of a moment from Tuesday, saved on Friday, is a picture of
  * Tuesday, and the name is the only thing about it that says so.
  */
@@ -186,7 +186,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
   // opened for; the photograph after it, because it is what the station saw.
   // Side by side, the shorter column left a hole under the map.
   expandable(map, 'the map');
-  // The camera is the card's headline visual now; the photograph is the extra
+  // The camera is the card’s headline visual now; the photograph is the extra
   // at the foot of it, where it explains what the station saw on the day the
   // picture was taken rather than competing with what it is seeing now.
   card.append(big, near, map, legend, groundLine, sub, stamp, provenance, sunline, sunSplit, facts, feedNote);
@@ -261,7 +261,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
     if (typeof window.__spineUpdate === 'function') window.__spineUpdate();
     if (!saved) startAge(age, next.timestamp);
     sunline.textContent = next.timestamp ? sunLine(next.latitude, next.longitude, next.timestamp) : '';
-    // The ground sentence and the station's own light are two different facts;
+    // The ground sentence and the station’s own light are two different facts;
     // when they seem to contradict, one line says how both can be true.
     sunSplit.textContent = next.timestamp ? lightNote(next, next.timestamp) : '';
     sunSplit.hidden = !sunSplit.textContent;
@@ -269,7 +269,7 @@ function positionCard(iss, solar, { saved = false } = {}) {
 
   attachGround(map, {
     onNote: (day) => {
-      groundLine.textContent = `The ground below: NASA's true-colour image of ${dayWords(day)}, the newest this page could fetch.`;
+      groundLine.textContent = `The ground below: NASA’s true-colour image of ${dayWords(day)}, the newest this page could fetch.`;
       groundLine.hidden = false;
     },
   }).catch(() => {
@@ -346,8 +346,8 @@ function glideCard(map, first) {
 }
 
 /**
- * The station's position, through the fallback chain: its own feed first, then
- * the orbit data it publishes propagated here, then Celestrak's copy of the
+ * The station’s position, through the fallback chain: its own feed first, then
+ * the orbit data it publishes propagated here, then Celestrak’s copy of the
  * same data. Whatever answers, the reading carries the name of the link it came
  * from, so the card can say it.
  */
@@ -398,7 +398,7 @@ function actionsBlock(state) {
     line.append(document.createTextNode(`${mappingLine(piece)}. `), why, document.createTextNode(' '), progress, status);
 
     // A waveform, not a level bar: the sound itself, drawn. Forty-eight bars
-    // read from the player's own analyser, so what moves on the page is what is
+    // read from the player’s own analyser, so what moves on the page is what is
     // coming out of it, and it falls back to a flat line when nothing is
     // playing rather than pretending to move.
     const wave = el('canvas', 'wave');
@@ -1028,7 +1028,7 @@ function cardTools(state, update, map, { saved = false } = {}) {
 
 function diaryDate(iss) {
   const when = iss.timestamp ? new Date(iss.timestamp * 1000) : new Date();
-  // Day then month, like every other date on the page; the reader's locale
+  // Day then month, like every other date on the page; the reader’s locale
   // gave "Monday, December 21, 2026" over a page that writes "21 December".
   const date = when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return `${date} · over ${regionPhrase(regionFor(iss.latitude, iss.longitude))}`;
@@ -1045,7 +1045,7 @@ function factsPane(state) {
 
   // Two groups, not one list with a tag in the middle of it. A tag inside a
   // running list of facts reads as a heading over whatever follows it, and
-  // what followed was sometimes NASA's own figures - so the label said
+  // what followed was sometimes NASA’s own figures - so the label said
   // "worked out from this reading" over numbers that were not.
   const facts = stationFacts(state.iss);
   const groups = [
@@ -1135,7 +1135,7 @@ function startRefresh(state, update) {
 }
 
 /**
- * The diary, on the front page: one handwritten line from today's page, on
+ * The diary, on the front page: one handwritten line from today’s page, on
  * paper, under the reading. Tap it and it turns to the next line, then the next
  * page. The full entry lives in the diary itself.
  */
@@ -1143,7 +1143,7 @@ function startRefresh(state, update) {
 function diaryBlock(iss, solar, { saved = false } = {}) {
   const block = el('section', 'diary-block');
   // In a kept moment the page is the one this reading writes, not the page a
-  // visitor's own diary happens to be on: the heading says so, because "today"
+  // visitor’s own diary happens to be on: the heading says so, because "today"
   // is not what a moment from Tuesday is.
   const head = el(
     'h2',
@@ -1200,7 +1200,7 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     forget.disabled = true;
   });
   block.append(head, diaryStrip(iss, solar, { saved }));
-  // The privacy note and the forget button are about the visitor's own diary.
+  // The privacy note and the forget button are about the visitor’s own diary.
   // A kept moment is not showing that diary, so they are not here.
   if (!saved) block.append(kept, forget);
   return block;
@@ -1222,9 +1222,9 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
 
   const pages = () => {
     if (saved) {
-      // The reading in the link, and the page it writes. The visitor's own kept
-      // pages are theirs; showing them inside someone else's moment would make
-      // the banner's promise ("the reading they sent you") untrue.
+      // The reading in the link, and the page it writes. The visitor’s own kept
+      // pages are theirs; showing them inside someone else’s moment would make
+      // the banner’s promise ("the reading they sent you") untrue.
       const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
       return [{ date: diaryDate(iss), lines: lines(diary.entry) }];
     }
@@ -1235,7 +1235,7 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
         .reverse()
         .map((entry) => ({ date: entry.date ?? entry.day, lines: lines(entry.entry) }));
     }
-    // Nothing kept yet (storage off, or the very first moment): read today's.
+    // Nothing kept yet (storage off, or the very first moment): read today’s.
     const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
     return [{ date: diaryDate(iss), lines: lines(diary.entry) }];
   };
@@ -1304,7 +1304,7 @@ function diaryStrip(iss, solar, { saved = false } = {}) {
   return wrap;
 }
 
-/** Keep today's page the first time the page is opened, so the diary starts at once. */
+/** Keep today’s page the first time the page is opened, so the diary starts at once. */
 function keepTodaysPage(iss, solar) {
   const diary = diaryFor(iss, { solarEvents: solar?.count ?? null });
   return keepEntry({
@@ -1351,7 +1351,7 @@ function showMoment(state, { saved = false } = {}) {
   // would be the page showing the present under a picture of the past.
   if (!saved) tools.watch.after(liveSlot(state.iss).element);
   card.append(tools.foot);
-  // Opening someone's moment is not a reading of the visitor's own: it must not
+  // Opening someone’s moment is not a reading of the visitor’s own: it must not
   // become the page their diary keeps for today.
   if (!saved) keepTodaysPage(state.iss, state.solar);
   // The diary is a priority block, not a footnote under the card: it sits in
@@ -1372,8 +1372,8 @@ function showMoment(state, { saved = false } = {}) {
   // so neither is here.
   crew.hidden = saved;
   passes.hidden = saved;
-  // Two copies of the banner, one per layout: this one is the phone's, at the
-  // top of the page, and the story's is the laptop's, above the reading. CSS
+  // Two copies of the banner, one per layout: this one is the phone’s, at the
+  // top of the page, and the story’s is the laptop’s, above the reading. CSS
   // shows one of them.
   keptSlot.replaceChildren(...(saved ? [savedBanner(state)] : []));
   if (saved) {
@@ -1536,7 +1536,7 @@ if (!savedMoment) {
 }
 
 /**
- * The headline is the page's one present-tense claim, and a kept moment is not
+ * The headline is the page’s one present-tense claim, and a kept moment is not
  * the present. It keeps the voice and the rhythm and loses the claim: the same
  * small house, in the past.
  */

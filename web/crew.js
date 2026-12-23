@@ -6,9 +6,9 @@
 // years out of date (it still lists the 2024 crew).
 //
 // This uses the same data, kept current: a public JSON that mirrors Open
-// Notify's people-in-space list and is updated from launch and landing
+// Notify’s people-in-space list and is updated from launch and landing
 // records. It is https, it allows a cross-origin call, and it separates the
-// station's crew from the crew of Tiangong (iss: true / false). The list is
+// station’s crew from the crew of Tiangong (iss: true / false). The list is
 // checked against the current expedition before it went on the page; what the
 // page shows is what the file says, with the time it was read.
 
@@ -79,7 +79,7 @@ function rowFor(person) {
   const parts = [];
   if (person.position) parts.push(person.position);
   // The agency says who sent them; the country says where they are from, and
-  // the two are not the same thing for an astronaut flying someone else's ship.
+  // the two are not the same thing for an astronaut flying someone else’s ship.
   const from = person.agency && person.country ? `${person.agency}, ${person.country}` : person.agency || person.country;
   if (from) parts.push(from);
   if (person.spacecraft) {
@@ -137,7 +137,7 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
           `${crew.length} ${crew.length === 1 ? 'person is' : 'people are'} on the station right now`
         )
       );
-      // Everyone else in space, so the station's seven are in proportion. The
+      // Everyone else in space, so the station’s seven are in proportion. The
       // list carries a total for all of space; the difference is the crew of
       // Tiangong, which this panel deliberately leaves out.
       const inSpace = Number.isFinite(payload.number) ? payload.number : null;
@@ -156,7 +156,7 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
       if (expedition) {
         expeditionLine = el('p', 'crew-expedition');
         // The list dates the expedition itself, and its date is a day earlier
-        // than the record's own for the current one, so the sentence says whose
+        // than the record’s own for the current one, so the sentence says whose
         // date it is rather than asserting a day.
         // Named source and date, in that order: "which this list dates to"
         // pointed at a list the reader has not met yet.
@@ -176,7 +176,7 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
       const source = el('p', 'crew-source');
       source.append(
         document.createTextNode(
-          `Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. Days in orbit are counted from each launch date here, because the list's own counts are not reliable. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
+          `Read at ${clockText(read)} from a public people-in-space list that follows launch and landing records. Days in orbit are counted from each launch date here, because the list’s own counts are not reliable. It is not a NASA feed, and it only knows what has been logged, so a crew change can take a day to appear. `
         )
       );
       const link = el('a', 'crew-link', 'The list itself');
