@@ -2830,6 +2830,28 @@ img.sheet-thing {
 
 .passes-links .passes-forget { margin-left: 0; }
 
+/* The day worth coming back on, and the link that makes coming back one tap.
+   Both sit with the place controls, under the pass they are about. */
+.passes-recheck {
+  margin: 0 0 0.5rem;
+  font-size: var(--t-3);
+  line-height: 1.55;
+  color: rgba(186, 198, 224, 0.9);
+  max-width: 46ch;
+}
+
+.passes-recheck[hidden] { display: none; }
+
+.passes-link-note {
+  margin: 0 0 0.6rem;
+  font-size: var(--t-2);
+  line-height: 1.55;
+  color: rgba(186, 198, 224, 0.88);
+  max-width: 46ch;
+}
+
+.passes-link-note[hidden] { display: none; }
+
 /* How long each of them has been up there, quieter than the role line above it. */
 .crew-days {
   margin: 0.15rem 0 0;

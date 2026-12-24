@@ -8,7 +8,7 @@
 // current.
 
 import { parseTle, findPassesCached, ageHours, compass, TLE_URL } from './passes.js';
-import { decodeWhere } from './cosmos.js';
+import { decodeWhere, encodeWhere } from './cosmos.js';
 import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
@@ -87,12 +87,35 @@ function duration(seconds) {
  * in the evening a pass at five the next morning is tomorrow, not "later today",
  * and rounding hours would call it the same day.
  */
-export function daysAway(pass, now = new Date()) {
+export function daysUntil(pass, now = new Date()) {
   const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const days = Math.round((dayOf(pass.start) - dayOf(now)) / 86400000);
+  return Math.round((dayOf(pass.start) - dayOf(now)) / 86400000);
+}
+
+export function daysAway(pass, now = new Date()) {
+  const days = daysUntil(pass, now);
   if (days <= 0) return 'later today';
   if (days === 1) return 'tomorrow';
   return `${days} days away`;
+}
+
+/** The day before a pass: the one worth coming back on, once it is close. */
+function dayBefore(pass) {
+  const start = pass.start;
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1);
+}
+
+/** A link in a field that selects itself, for a browser that will not copy it. */
+function copyField(text) {
+  const field = el('input', 'copy-field');
+  field.type = 'text';
+  field.readOnly = true;
+  field.spellcheck = false;
+  field.value = text;
+  field.setAttribute('aria-label', 'The link to this place');
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('click', () => field.select());
+  return field;
 }
 
 function readCity() {
@@ -243,6 +266,16 @@ export function mountPasses(root) {
   // If what is saved is the visitor’s own location, the control says so.
   if (city.fromDevice === true) forget.textContent = 'Forget my location';
 
+  // A pass weeks out is a prediction that moves, so the block has to offer the
+  // one thing that makes coming back easy: a link that names this place. The
+  // sentence above it says which day is worth coming back on.
+  const recheck = el('p', 'passes-recheck');
+  recheck.hidden = true;
+  const copyLink = el('button', 'link-btn', 'Copy a link to this place');
+  copyLink.type = 'button';
+  const linkNote = el('p', 'passes-link-note');
+  linkNote.hidden = true;
+
   const basis = el('details', 'passes-basis');
   basis.append(el('summary', 'how-summary', 'How this is worked out'));
   const basisBody = el('div', 'passes-basis-body');
@@ -258,8 +291,23 @@ export function mountPasses(root) {
   // The two small controls sit on one line under the place, rather than
   // stacking into a column of loose links above the list of passes.
   const links = el('p', 'passes-links');
-  links.append(change, forget);
-  root.append(heading, when, further, where, cityNote, links, upcoming, actions, form, locateNote, keepLocation, basis);
+  links.append(change, forget, copyLink);
+  root.append(
+    heading,
+    when,
+    further,
+    where,
+    cityNote,
+    recheck,
+    links,
+    linkNote,
+    upcoming,
+    actions,
+    form,
+    locateNote,
+    keepLocation,
+    basis
+  );
   where.textContent = `Over ${city.name}.`;
 
   const setBusy = (busy) => {
@@ -299,6 +347,18 @@ export function mountPasses(root) {
       );
     }
 
+    // A pass close to now is worth trusting to the minute; one a week out is
+    // not, and the block should say which day is worth coming back on rather
+    // than leaving the visitor to guess. Under three days the time has stopped
+    // moving enough for the sentence to be noise.
+    if (next && daysUntil(next) >= 3) {
+      recheck.hidden = false;
+      recheck.textContent = `A pass this far out can still move. Come back on ${dateWords(dayBefore(next))} and it is worked out again from whatever orbit is published then.`;
+    } else {
+      recheck.hidden = true;
+      recheck.textContent = '';
+    }
+
     // The rest of the visible passes, each on one line, in the same shape as
     // the first so they can be compared at a glance.
     const later = visible.slice(1, 4);
@@ -332,9 +392,11 @@ export function mountPasses(root) {
     const chosen = cityIsSaved();
     if (result.city.fromLink === true) {
       // Said plainly, because the visitor did not choose this place: it came
-      // with the link. The line above already names the place, so this one says
-      // where it came from, which is the new fact.
+      // with the link. And nothing about it is stored, which is the promise
+      // the rest of this block keeps.
       cityNote.hidden = false;
+      // The line above already names the place, so this one does not say it
+      // again: it says where the place came from, which is the new fact.
       cityNote.textContent = 'This place came from the link you opened. Nothing about it is saved in this browser.';
     } else {
       cityNote.hidden = chosen;
@@ -403,7 +465,7 @@ export function mountPasses(root) {
           // A date this far out is not only coarser: the orbit itself moves.
           // Saying which orbit and how old it is gives the reader the reason
           // without a made-up margin of error.
-          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Treat it as tentative: the orbit it comes from was written down on ${dayWords(tle.epoch)}, ${elementAge(ageHours(tle))}, and the station is reboosted now and then, which moves every pass after it. Check it again nearer the day.`
+          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Treat it as tentative: the orbit it comes from was written down on ${dayWords(tle.epoch)}, ${elementAge(ageHours(tle))}, and the station is reboosted now and then, which moves every pass after it. Copy the link below and open it nearer the day: it works the pass out again from the orbit published then.`
         )
       );
     } catch (error) {
@@ -418,6 +480,11 @@ export function mountPasses(root) {
     furtherToken += 1;
     further.hidden = true;
     further.replaceChildren();
+    // A copied link is about the city it was copied for, so it goes with the
+    // city: the note and the label start clean on every load.
+    linkNote.hidden = true;
+    linkNote.replaceChildren();
+    copyLink.textContent = 'Copy a link to this place';
     when.classList.remove('passes-none');
     when.textContent = 'Working out the next pass...';
     try {
@@ -473,6 +540,37 @@ export function mountPasses(root) {
       setTimeout(() => {
         picture.textContent = label;
       }, 4000);
+    }
+  });
+
+  copyLink.addEventListener('click', async () => {
+    // The place, and only the place: opening this link works the passes out
+    // again from the orbit that is published on the day it is opened, which is
+    // the whole reason to keep it.
+    const href = `${location.origin}${location.pathname}${location.search}#${encodeWhere(city)}`;
+    linkNote.hidden = false;
+    try {
+      await navigator.clipboard.writeText(href);
+      copyLink.textContent = 'Link copied';
+      // The address bar keeps the place too, so a bookmark made right now is
+      // the same link without the clipboard.
+      history.replaceState(null, '', href.slice(location.origin.length));
+      linkNote.textContent =
+        city.fromDevice === true
+          ? 'The link carries the coordinates of your location. Open it nearer the day and the pass is worked out again for that place.'
+          : `Anyone who opens it sees the passes over ${city.name}, worked out again from the orbit published that day.`;
+      setTimeout(() => {
+        copyLink.textContent = 'Copy a link to this place';
+      }, 4000);
+    } catch (error) {
+      // Same fallback as the moment link: hand it over in a field rather than
+      // pretending the button copied something.
+      console.warn('Could not copy the link', error);
+      copyLink.textContent = 'Copy the link below';
+      linkNote.replaceChildren(
+        document.createTextNode('This browser would not let the page copy it. Tap the link to select it, then copy:'),
+        copyField(href)
+      );
     }
   });
 

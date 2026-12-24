@@ -1099,6 +1099,70 @@ async function main() {
     );
     check('a cut link opens without a page error', cut.errors.length === 0, cut.errors.join(' | '));
 
+    // A link that names a place. A pass is only visible from somewhere, so the
+    // place travels in the link, and everything that names it has to agree:
+    // the block, the strip above it, and the address bar the visitor keeps.
+    const linked = await openPage(context);
+    await linked.page.goto(`${base}#where=Delhi%2C%20IN@28.614,77.209,216`, { waitUntil: 'networkidle2', timeout: 60000 });
+    await waitForReading(linked.page);
+    await linked.page
+      .waitForFunction(
+        () => !/Working out the next pass/.test(document.querySelector('.passes-when')?.textContent ?? ''),
+        { timeout: 30000 }
+      )
+      .catch(() => {});
+    const place = await linked.page.evaluate(() => ({
+      where: document.querySelector('.passes-where:not(.passes-default)')?.textContent?.trim() ?? null,
+      note: document.querySelector('.passes-default')?.hidden ? null : document.querySelector('.passes-default')?.textContent?.trim(),
+      spine: document.querySelector('.spine-next')?.textContent?.trim() ?? '',
+      forget: (() => {
+        const button = document.querySelector('.passes-forget');
+        return button ? !button.hidden : null;
+      })(),
+      hash: location.hash,
+    }));
+    check('a link that names a place works out the passes for that place', /Delhi/.test(place.where ?? ''), JSON.stringify(place.where));
+    check(
+      'and the block says the place came from the link, not from this browser',
+      /came from the link/.test(place.note ?? '') && /saved in this browser/.test(place.note ?? ''),
+      String(place.note)
+    );
+    check(
+      'and the strip names the same place rather than the default city',
+      /Delhi/.test(place.spine) && !/\(default city\)/.test(place.spine),
+      place.spine
+    );
+    check('and there is nothing to forget, because nothing was stored', place.forget === false, String(place.forget));
+    check('the address bar keeps the place after the page takes a fresh reading', /^#where=/.test(place.hash), place.hash);
+    await checkHidden(linked.page, 'a page opened from a city link');
+
+    // The block has to hand the same kind of link back, or the advice to come
+    // back nearer the day has nothing behind it.
+    const placeLink = await linked.page.evaluate(async () => {
+      const button = [...document.querySelectorAll('.passes-links button')].find((b) => /Copy a link to this place/.test(b.textContent));
+      if (!button) return { pressed: false, text: '', from: 'no such button' };
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) return { pressed: true, text, from: 'the clipboard' };
+      } catch (error) {
+        // No clipboard permission: read the field the page offers instead.
+      }
+      const field = document.querySelector('.passes-link-note .copy-field');
+      if (field) {
+        field.focus();
+        field.click();
+        return { pressed: true, text: field.value, from: 'the field the page offers' };
+      }
+      return { pressed: true, text: '', from: 'nothing' };
+    });
+    check(
+      'the block hands back a link that comes to this place',
+      /^http:\/\/127\.0\.0\.1:\d+\/#where=Delhi/.test(placeLink.text ?? ''),
+      `${String(placeLink.text).slice(0, 120)} (from ${placeLink.from})`
+    );
+
     // The orbit strip at the top is the page's live instrument. In a kept
     // moment it has to be the moment's lap, frozen, with no countdown and no
     // pass to go and watch.
