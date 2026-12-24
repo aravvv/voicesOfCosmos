@@ -10,6 +10,7 @@
 
 import { lapAt, nextLightChange } from './lap.js';
 import { fetchElementSet, findPassesCached } from './passes.js';
+import { decodeWhere } from './cosmos.js';
 
 const CITY_KEY = 'voc.city';
 const DEFAULT_CITY = { name: 'Bengaluru', latitude: 12.9716, longitude: 77.5946, height: 920 };
@@ -24,6 +25,12 @@ const el = (tag, className, text) => {
 
 
 function readCity() {
+  // The strip and the pass block have to agree about the city. A link that
+  // names one is the newest thing the visitor said, so it comes first here too;
+  // without this the strip called a linked city "default city" over a block
+  // that was working out passes for it.
+  const linked = decodeWhere(typeof location === 'undefined' ? '' : location.hash);
+  if (linked) return { ...linked, chosen: true };
   try {
     const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
     if (saved && Number.isFinite(saved.latitude)) return { ...saved, chosen: true };
