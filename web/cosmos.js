@@ -81,7 +81,7 @@ export function sunLine(latitude, longitude, timestamp) {
   const elevation = sunElevation(latitude, longitude, timestamp);
   const rounded = Math.round(elevation);
   if (elevation > 2) return `The ground below is in daylight: the Sun is ${rounded}° above the horizon there.`;
-  if (elevation < -2) return `The ground below is in night: the Sun is ${Math.abs(rounded)}° below the horizon there.`;
+  if (elevation < -2) return `The ground below is in the dark: the Sun is ${Math.abs(rounded)}° below the horizon there.`;
   return 'The ground below is at the edge of sunrise or sunset right now.';
 }
 
