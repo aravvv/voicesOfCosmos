@@ -431,7 +431,9 @@ export function mountPasses(root) {
         'passes-note',
         `A pass counts here when the station is at least 10° above the horizon from ${result.city.name} (${result.city.latitude.toFixed(
           2
-        )}°, ${result.city.longitude.toFixed(2)}°), the station is in sunlight, and the sky there is darker than civil twilight. ${passes.length} passes in the next ${SEARCH_DAYS_WORD} days, ${visible.length} of them visible.`
+        )}°, ${result.city.longitude.toFixed(2)}°), the station is in sunlight, and the sky there is darker than civil twilight. ${passes.length} passes in the next ${SEARCH_DAYS_WORD} days, ${
+          visible.length === 0 ? 'none of them' : `${visible.length} of them`
+        } visible.`
       ),
       el(
         'p',
