@@ -3,6 +3,26 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-24
+
+- A link can name the city the passes are for: `#where=Delhi%2C%20IN@28.614,77.209,216`. The fragment never reaches a server, so the link is the record, and the block says plainly that the place came from the link and that nothing about it is saved.
+
+- The strip names the city a link named instead of calling it "default city" over a block working out passes for it.
+
+- A fresh reading leaves a city link in the address bar. The live card used to strip the whole fragment after its first fetch, which threw away the link the visitor had arrived with.
+
+- A distant pass says which day is worth coming back on: "A pass this far out can still move. Come back on Wed 30 December and it is worked out again from whatever orbit is published then." Under three days it stays quiet.
+
+- The pass block hands over a link that comes back to this place, and puts the same fragment in the address bar so a bookmark made then is the same link. When the browser will not copy it, the link goes into a field that selects itself.
+
+- The location note arrives with the button it explains. It used to sit under the block from the first paint, explaining a "Use my location" button hidden inside a shut form.
+
+- The ground below is in the dark, the way the card's LIGHT row says it, not "in night".
+
+- The music heading says what it plays without praising it: "Listen to my position, turned into music".
+
+- The working-out says ten days in the same words as the answer, and counts no visible passes as "none of them", not "0 of them".
+
 ## 2026-12-23
 
 - The pass dates are written the way the page writes dates: "Sun 3 January, 7:53 PM" rather than "Sun, Jan 3, 7:53 PM" from the reader's locale. Only the clock follows the reader now.
