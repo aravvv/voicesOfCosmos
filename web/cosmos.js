@@ -158,6 +158,57 @@ export function decodeMoment(text) {
   };
 }
 
+// --- keeping a place in a link -----------------------------------------
+// A pass is only visible from somewhere, so the place is part of the question.
+// A link can carry it: the city's name and where it is, in the fragment, which
+// a browser never sends to the server. Opening the link works the passes out
+// for that place again, from whatever orbit is published on the day it is
+// opened - which is the whole point of a link kept for later.
+
+const WHERE_KEY = 'where=';
+
+/** A place as a fragment: `where=Bengaluru%2C%20IN@12.972,77.595,920`. */
+export function encodeWhere(city) {
+  const name = encodeURIComponent(String(city?.name ?? '').trim());
+  const latitude = Number(city?.latitude);
+  const longitude = Number(city?.longitude);
+  if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return '';
+  const height = Math.round(Number(city?.height) || 0);
+  return `${WHERE_KEY}${name}@${latitude.toFixed(3)},${longitude.toFixed(3)},${height}`;
+}
+
+/** Read a place back out of a fragment. Null for anything malformed. */
+export function decodeWhere(hash) {
+  if (typeof hash !== 'string') return null;
+  const body = hash.replace(/^#/, '');
+  // Other things live in this fragment too, so the place is one part of it.
+  const part = body.split('&').find((piece) => piece.startsWith(WHERE_KEY));
+  if (!part) return null;
+  const text = part.slice(WHERE_KEY.length);
+  const at = text.lastIndexOf('@');
+  if (at <= 0) return null;
+  let name;
+  try {
+    name = decodeURIComponent(text.slice(0, at)).trim();
+  } catch (error) {
+    // A half-encoded name from a chat app that cut the link short.
+    return null;
+  }
+  if (!name) return null;
+  const [latitude, longitude, height] = text.slice(at + 1).split(',').map(Number);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return {
+    name,
+    latitude,
+    longitude,
+    height: Number.isFinite(height) ? height : 0,
+    // A place that came from a link is not the visitor's, and nothing about it
+    // is written to this browser: the link is the record.
+    fromLink: true,
+  };
+}
+
 // --- turning the numbers into music -------------------------------------
 // Same mapping as src/music_generator.py, kept in step by hand.
 

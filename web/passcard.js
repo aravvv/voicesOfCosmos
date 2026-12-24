@@ -8,6 +8,7 @@
 // current.
 
 import { parseTle, findPassesCached, ageHours, compass, TLE_URL } from './passes.js';
+import { decodeWhere } from './cosmos.js';
 import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
@@ -95,6 +96,13 @@ export function daysAway(pass, now = new Date()) {
 }
 
 function readCity() {
+  // A link that names a place wins over anything this browser kept: someone who
+  // was handed "passes over Delhi" wants Delhi, not last week's city. Nothing
+  // about a place that arrives this way is written to storage - the link is
+  // the record, and keeping it is the visitor's choice, made by keeping the
+  // link.
+  const linked = decodeWhere(typeof location === 'undefined' ? '' : location.hash);
+  if (linked) return linked;
   try {
     const saved = JSON.parse(localStorage.getItem(CITY_KEY) || 'null');
     // A device location is only ever remembered because the visitor asked for
@@ -230,7 +238,8 @@ export function mountPasses(root) {
   // Forget what was saved, and go back to the default city.
   const forget = el('button', 'link-btn passes-forget', 'Forget this place');
   forget.type = 'button';
-  forget.hidden = !cityIsSaved();
+  // Nothing to forget when the place came from a link: nothing was stored.
+  forget.hidden = city.fromLink === true || !cityIsSaved();
   // If what is saved is the visitor’s own location, the control says so.
   if (city.fromDevice === true) forget.textContent = 'Forget my location';
 
@@ -321,10 +330,18 @@ export function mountPasses(root) {
     // it was kept for.
     where.hidden = !next;
     const chosen = cityIsSaved();
-    cityNote.hidden = chosen;
-    cityNote.textContent = chosen
-      ? ''
-      : `${result.city.name} is the city this page starts with. Change it if you are somewhere else.`;
+    if (result.city.fromLink === true) {
+      // Said plainly, because the visitor did not choose this place: it came
+      // with the link. The line above already names the place, so this one says
+      // where it came from, which is the new fact.
+      cityNote.hidden = false;
+      cityNote.textContent = 'This place came from the link you opened. Nothing about it is saved in this browser.';
+    } else {
+      cityNote.hidden = chosen;
+      cityNote.textContent = chosen
+        ? ''
+        : `${result.city.name} is the city this page starts with. Change it if you are somewhere else.`;
+    }
 
     // The day the orbit was written down, not how long ago the page loaded:
     // "33 hours ago" moves every time the block is rebuilt, and the day is the

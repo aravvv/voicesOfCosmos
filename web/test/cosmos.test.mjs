@@ -166,6 +166,44 @@ test('a broken link is refused rather than half read', () => {
   assert.equal(decodeMoment(undefined), null);
 });
 
+// --- keeping a place in a link -----------------------------------------
+
+import { encodeWhere, decodeWhere } from '../cosmos.js';
+
+const delhi = { name: 'Delhi, IN', latitude: 28.6139, longitude: 77.209, height: 216 };
+
+test('a place survives a round trip through a link', () => {
+  const back = decodeWhere(`#${encodeWhere(delhi)}`);
+  assert.equal(back.name, 'Delhi, IN');
+  assert.equal(back.latitude, 28.614);
+  assert.equal(back.longitude, 77.209);
+  assert.equal(back.height, 216);
+  assert.equal(back.fromLink, true);
+});
+
+test('a place from a link is never mistaken for a stored one', () => {
+  // Nothing about a link may end up treated as the visitor's own city: the
+  // block saves a city only when someone typed it or kept their location.
+  assert.equal(decodeWhere(`#${encodeWhere(delhi)}`).kept, undefined);
+});
+
+test('the place is one part of a fragment that carries other things', () => {
+  const back = decodeWhere(`#moment=1,2,3&${encodeWhere(delhi)}`);
+  assert.equal(back.name, 'Delhi, IN');
+});
+
+test('a place with no height still opens', () => {
+  const back = decodeWhere(`#where=Bengaluru%2C%20IN@12.972,77.595`);
+  assert.equal(back.name, 'Bengaluru, IN');
+  assert.equal(back.height, 0);
+});
+
+test('a broken place link is refused rather than half read', () => {
+  const bad = ['', '#', '#moment=1,2,3', '#where=', '#where=Delhi', '#where=@12,77', '#where=Delhi@12', '#where=Delhi@91,0', '#where=Delhi@0,181', '#where=Delhi@x,y', '#where=%E0%A4%A@12,77'];
+  for (const hash of bad) assert.equal(decodeWhere(hash), null, `expected null for ${JSON.stringify(hash)}`);
+  assert.equal(decodeWhere(undefined), null);
+});
+
 // --- saying the mapping out loud ---------------------------------------
 
 import { mappingRows } from '../cosmos.js';
