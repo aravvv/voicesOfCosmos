@@ -36,6 +36,33 @@ export function nearestCity(latitude, longitude) {
 }
 
 /**
+ * The nearest city as a place, with its own coordinates.
+ *
+ * This exists for one reason: a link carries whatever it names, and a visitor's
+ * own position must never be in a link the page hands out. The nearest big city
+ * is public data from GeoNames, so a link can name it where it could not name
+ * the person.
+ */
+export function nearestCityPlace(latitude, longitude) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  let best = null;
+  for (const city of cities()) {
+    const km = greatCircleKm({ latitude, longitude }, city);
+    if (!best || km < best.km) best = { city, km };
+  }
+  if (!best) return null;
+  return {
+    name: best.city.name,
+    latitude: best.city.latitude,
+    longitude: best.city.longitude,
+    // The city's own height is not in the list; the horizon dip from a few
+    // hundred metres is a second at most, and the link says where, not how high.
+    height: 0,
+    km: Math.round(best.km),
+  };
+}
+
+/**
  * One line for the card: the city, always with its distance, and the ocean's
  * name when the station is over water rather than over a city.
  */

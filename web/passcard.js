@@ -9,6 +9,7 @@
 
 import { parseTle, findPassesCached, ageHours, compass, TLE_URL } from './passes.js';
 import { decodeWhere, encodeWhere } from './cosmos.js';
+import { nearestCityPlace } from './cities.js';
 import { passPosterBlob } from './passposter.js';
 
 const CITY_KEY = 'voc.city';
@@ -103,6 +104,28 @@ export function daysAway(pass, now = new Date()) {
 function dayBefore(pass) {
   const start = pass.start;
   return new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1);
+}
+
+/**
+ * What a link may carry.
+ *
+ * A link is a public thing: whoever receives it reads everything in it. A city
+ * the visitor typed, or one a link named, is theirs to send. A place that came
+ * from the device is not: it is where the person was standing, so the link
+ * names the nearest big city instead, from the public list, and the control
+ * says so before anything is copied. Nothing about the device's coordinates
+ * ever reaches a URL - not the clipboard, not the address bar, not the field
+ * the page offers when a browser will not copy.
+ */
+export function linkPlace(city) {
+  if (city?.fromDevice !== true) return { place: city, derived: false };
+  const near = nearestCityPlace(city.latitude, city.longitude);
+  if (!near) return { place: null, derived: true };
+  return {
+    place: { name: near.name, latitude: near.latitude, longitude: near.longitude, height: near.height },
+    derived: true,
+    km: near.km,
+  };
 }
 
 /** A link in a field that selects itself, for a browser that will not copy it. */
@@ -320,6 +343,14 @@ export function mountPasses(root) {
   where.textContent = `Over ${city.name}.`;
   syncLocateNote();
 
+  // The control names what it will put in the link, so the scope of the copy is
+  // on screen before the press rather than in the note afterwards.
+  const labelForCopy = () => {
+    const { place, derived } = linkPlace(city);
+    if (derived) return place ? `Copy a link to ${place.name}, the nearest city` : 'No link from your location';
+    return 'Copy a link to this place';
+  };
+
   const setBusy = (busy) => {
     find.disabled = busy;
     locate.disabled = busy;
@@ -409,10 +440,15 @@ export function mountPasses(root) {
       // again: it says where the place came from, which is the new fact.
       cityNote.textContent = 'This place came from the link you opened. Nothing about it is saved in this browser.';
     } else {
-      cityNote.hidden = chosen;
-      cityNote.textContent = chosen
-        ? ''
-        : `${result.city.name} is the city this page starts with. Change it if you are somewhere else.`;
+      // The note is about the city the page starts with, so it is only true when
+      // that is the city on screen. A place read from the device is not the
+      // default one, and saying "your location is the city this page starts
+      // with" was exactly the kind of sentence this block should never print.
+      const isDefault = !chosen && result.city.fromDevice !== true;
+      cityNote.hidden = !isDefault;
+      cityNote.textContent = isDefault
+        ? `${result.city.name} is the city this page starts with. Change it if you are somewhere else.`
+        : '';
     }
 
     // The day the orbit was written down, not how long ago the page loaded:
@@ -496,7 +532,7 @@ export function mountPasses(root) {
     // city: the note and the label start clean on every load.
     linkNote.hidden = true;
     linkNote.replaceChildren();
-    copyLink.textContent = 'Copy a link to this place';
+    copyLink.textContent = labelForCopy();
     when.classList.remove('passes-none');
     when.textContent = 'Working out the next pass...';
     try {
@@ -559,28 +595,40 @@ export function mountPasses(root) {
     // The place, and only the place: opening this link works the passes out
     // again from the orbit that is published on the day it is opened, which is
     // the whole reason to keep it.
-    const href = `${location.origin}${location.pathname}${location.search}#${encodeWhere(city)}`;
+    const { place, derived, km } = linkPlace(city);
     linkNote.hidden = false;
+    if (!place) {
+      copyLink.textContent = 'No link from your location';
+      linkNote.textContent =
+        'There is no city near enough to name in a link, and this page does not put your own coordinates in one. Type a city name to get a link.';
+      return;
+    }
+    const href = `${location.origin}${location.pathname}${location.search}#${encodeWhere(place)}`;
     try {
       await navigator.clipboard.writeText(href);
       copyLink.textContent = 'Link copied';
       // The address bar keeps the place too, so a bookmark made right now is
       // the same link without the clipboard.
       history.replaceState(null, '', href.slice(location.origin.length));
-      linkNote.textContent =
-        city.fromDevice === true
-          ? 'The link carries the coordinates of your location. Open it nearer the day and the pass is worked out again for that place.'
-          : `Anyone who opens it sees the passes over ${city.name}, worked out again from the orbit published that day.`;
+      linkNote.textContent = derived
+        ? `The link carries ${place.name}, the nearest big city to your location (${km} km away), not your coordinates. Open it nearer the day and the pass is worked out again for that city.`
+        : `Anyone who opens it sees the passes over ${place.name}, worked out again from the orbit published that day.`;
       setTimeout(() => {
-        copyLink.textContent = 'Copy a link to this place';
+        copyLink.textContent = labelForCopy();
       }, 4000);
     } catch (error) {
       // Same fallback as the moment link: hand it over in a field rather than
       // pretending the button copied something.
       console.warn('Could not copy the link', error);
       copyLink.textContent = 'Copy the link below';
+      // The field carries the same link the clipboard would have had, and the
+      // note says what is in it before the reader copies it by hand.
       linkNote.replaceChildren(
-        document.createTextNode('This browser would not let the page copy it. Tap the link to select it, then copy:'),
+        document.createTextNode(
+          derived
+            ? `This browser would not let the page copy it. The link below carries ${place.name}, the nearest big city to your location (${km} km away), not your coordinates. Tap it to select it, then copy:`
+            : 'This browser would not let the page copy it. Tap the link to select it, then copy:'
+        ),
         copyField(href)
       );
     }
@@ -652,6 +700,9 @@ export function mountPasses(root) {
     forget.textContent = 'Forget my location';
     forget.hidden = !cityIsSaved();
     keepLocation.hidden = true;
+    // Kept or not, this place is still the device's, so the link still names
+    // the nearest city rather than the coordinates.
+    copyLink.textContent = labelForCopy();
     locateNote.textContent = 'Kept in this browser only. Forget my location removes it.';
   });
 
@@ -664,6 +715,7 @@ export function mountPasses(root) {
     syncLocateNote();
     locateNote.textContent =
       'Your own location is read by this browser, used here to work out the pass, and not kept unless you choose to keep it.';
+    copyLink.textContent = labelForCopy();
     load();
   });
 

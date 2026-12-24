@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestCity, cityLine } from '../cities.js';
+import { nearestCity, nearestCityPlace, cityLine } from '../cities.js';
 
 test('the nearest city to a known point is that city', () => {
   const near = nearestCity(17.4, 78.5);
@@ -29,4 +29,21 @@ test('a distant city is never called near', () => {
 
 test('a reading with no numbers makes no claim', () => {
   assert.equal(nearestCity(NaN, 10), null);
+});
+
+test('a place carries the city own coordinates, not the point it came from', () => {
+  // A point a few kilometres from the middle of Bengaluru. What comes back is
+  // the city on the list, so a link can name it instead of the reader: the
+  // coordinates in it are the city's, and they are coarser than a GPS fix.
+  const point = { latitude: 12.95, longitude: 77.62 };
+  const place = nearestCityPlace(point.latitude, point.longitude);
+  assert.equal(place.name, 'Bengaluru');
+  assert.notEqual(place.latitude, point.latitude);
+  assert.notEqual(place.longitude, point.longitude);
+  assert.ok(Math.abs(place.latitude - point.latitude) < 0.5, 'the named city is near the point');
+  assert.ok(place.km > 0 && place.km < 20, `expected a few km, got ${place.km}`);
+});
+
+test('a reading with no numbers names no place', () => {
+  assert.equal(nearestCityPlace(NaN, 10), null);
 });

@@ -1163,6 +1163,134 @@ async function main() {
       `${String(placeLink.text).slice(0, 120)} (from ${placeLink.from})`
     );
 
+    // A place that came from the device is where the person is standing, and a
+    // link is public. The control has to say what it will carry before it is
+    // pressed, and neither the clipboard nor the field the page offers when a
+    // browser will not copy may hold the device's coordinates. Synthetic
+    // coordinates a few kilometres from the middle of Bengaluru, so the nearest
+    // city is a different pair of numbers from the fix.
+    const FIX = { latitude: 12.95, longitude: 77.62 };
+    await context.overridePermissions(base, ['geolocation', 'clipboard-read', 'clipboard-write']);
+    const here = await openPage(context);
+    await here.page.setGeolocation({ ...FIX, accuracy: 20 });
+    await here.page.goto(base, { waitUntil: 'networkidle2', timeout: 60000 });
+    await waitForReading(here.page);
+    await here.page.evaluate(() =>
+      [...document.querySelectorAll('.passes-links button')].find((b) => /Change city/.test(b.textContent))?.click()
+    );
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await here.page.evaluate(() =>
+      [...document.querySelectorAll('.city-form button')].find((b) => /Use my location/.test(b.textContent))?.click()
+    );
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const deviceLabel = await here.page.evaluate(
+      () => document.querySelector('.passes-links button:last-child')?.textContent?.trim() ?? null
+    );
+    check(
+      'a link from the device names the nearest city before it is pressed',
+      /nearest city/.test(deviceLabel ?? ''),
+      String(deviceLabel)
+    );
+
+    const deviceNote = await here.page.evaluate(() => {
+      const note = document.querySelector('.passes-default');
+      return { hidden: note ? note.hidden : null, text: note ? note.textContent.trim() : '' };
+    });
+    check(
+      'and the block does not call the device place the city the page starts with',
+      deviceNote.hidden === true,
+      JSON.stringify(deviceNote)
+    );
+
+    const pressCopy = () =>
+      here.page.evaluate(async () => {
+        document.querySelector('.passes-links button:last-child')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) return { text, from: 'the clipboard', field: null };
+        } catch (error) {
+          // No clipboard permission: read the field the page offers instead.
+        }
+        const field = document.querySelector('.passes-link-note .copy-field');
+        if (field) {
+          field.focus();
+          field.click();
+          return { text: field.value, from: 'the field the page offers', field: field.value };
+        }
+        return { text: '', from: 'nothing', field: null };
+      });
+
+    const deviceLink = await pressCopy();
+    const fixIn = (text) => /12\.950|77\.620/.test(String(text ?? ''));
+    check(
+      'the link from the device carries the city, not the coordinates',
+      /#where=Bengaluru@/.test(deviceLink.text ?? '') && !fixIn(deviceLink.text),
+      `${String(deviceLink.text).slice(0, 120)} (from ${deviceLink.from})`
+    );
+    check(
+      'and it says whose city that is, and how far',
+      /nearest big city to your location \(\d+ km away\)/.test(
+        await here.page.evaluate(() => document.querySelector('.passes-link-note')?.textContent ?? '')
+      ),
+      await here.page.evaluate(() => document.querySelector('.passes-link-note')?.textContent ?? '')
+    );
+
+    // The fallback path: the same link, and the same warning, when the browser
+    // will not copy.
+    await here.page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw new Error('no clipboard here');
+      };
+    });
+    const fallbackLink = await pressCopy();
+    check(
+      'when the browser will not copy, the field carries the city too',
+      /#where=Bengaluru@/.test(fallbackLink.field ?? '') && !fixIn(fallbackLink.field),
+      String(fallbackLink.field ?? '').slice(0, 120)
+    );
+    check(
+      'and the fallback says what the link holds before it is copied by hand',
+      /nearest big city to your location/.test(
+        await here.page.evaluate(() => document.querySelector('.passes-link-note')?.textContent ?? '')
+      ),
+      await here.page.evaluate(() => document.querySelector('.passes-link-note')?.textContent ?? '')
+    );
+    // The clipboard path itself. Headless Chrome refuses the real clipboard, so
+    // the call is recorded and the string it was handed is read back - that is
+    // the link a receiver would get.
+    await here.page.evaluate(() => {
+      window.__copied = [];
+      navigator.clipboard.writeText = async (text) => {
+        window.__copied.push(text);
+      };
+    });
+    const copiedLink = await here.page.evaluate(async () => {
+      document.querySelector('.passes-links button:last-child')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return {
+        copied: window.__copied.slice(-1)[0] ?? '',
+        note: document.querySelector('.passes-link-note')?.textContent ?? '',
+        hash: location.hash,
+      };
+    });
+    check(
+      'the link on the clipboard is the city link, not the coordinates',
+      /#where=Bengaluru@/.test(copiedLink.copied) && !fixIn(copiedLink.copied),
+      copiedLink.copied.slice(0, 120)
+    );
+    check(
+      'and the address bar gets the city link, not the coordinates',
+      /^#where=Bengaluru@/.test(copiedLink.hash) && !fixIn(copiedLink.hash),
+      copiedLink.hash
+    );
+    check(
+      'and the note names the city and the distance',
+      /nearest big city to your location \(\d+ km away\)/.test(copiedLink.note),
+      copiedLink.note.slice(0, 140)
+    );
+    await checkHidden(here.page, 'a page using the device location');
+
     // The orbit strip at the top is the page's live instrument. In a kept
     // moment it has to be the moment's lap, frozen, with no countdown and no
     // pass to go and watch.
