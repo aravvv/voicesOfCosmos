@@ -258,6 +258,15 @@ export function mountPasses(root) {
   keepLocation.type = 'button';
   keepLocation.hidden = true;
 
+  // The note is about the "Use my location" button, which is inside the form.
+  // It used to sit on the page from the first paint, explaining a button nobody
+  // could see, which read as if the page had already taken a location. It
+  // arrives with the form, and stays once a location has actually been read.
+  let locationTouched = false;
+  const syncLocateNote = () => {
+    locateNote.hidden = !(locationTouched || !form.hidden);
+  };
+
   // Forget what was saved, and go back to the default city.
   const forget = el('button', 'link-btn passes-forget', 'Forget this place');
   forget.type = 'button';
@@ -309,6 +318,7 @@ export function mountPasses(root) {
     basis
   );
   where.textContent = `Over ${city.name}.`;
+  syncLocateNote();
 
   const setBusy = (busy) => {
     find.disabled = busy;
@@ -576,6 +586,7 @@ export function mountPasses(root) {
 
   change.addEventListener('click', () => {
     form.hidden = !form.hidden;
+    syncLocateNote();
     if (!form.hidden) input.focus();
   });
 
@@ -605,6 +616,8 @@ export function mountPasses(root) {
       return;
     }
     setBusy(true);
+    locationTouched = true;
+    syncLocateNote();
     when.textContent = 'Asking for your location...';
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -645,6 +658,8 @@ export function mountPasses(root) {
     city = DEFAULT_CITY;
     forget.hidden = true;
     keepLocation.hidden = true;
+    locationTouched = false;
+    syncLocateNote();
     locateNote.textContent =
       'Your own location is read by this browser, used here to work out the pass, and not kept unless you choose to keep it.';
     load();
