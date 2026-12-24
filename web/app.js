@@ -746,7 +746,7 @@ function actionsBlock(state) {
   // the page already makes a promise with, and the player is one tap away so
   // nothing makes a sound on its own.
   const listenBlock = el('section', 'listen-block');
-  listenBlock.append(el('h2', 'listen-head', 'Listen to my position coordinates turned into beautiful music'));
+  listenBlock.append(el('h2', 'listen-head', 'Listen to my position, turned into music'));
   listenBlock.append(
     el(
       'p',
