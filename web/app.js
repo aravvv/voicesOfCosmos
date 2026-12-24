@@ -1481,8 +1481,10 @@ async function askStation() {
   try {
     const [iss, solar] = await Promise.all([fetchIss(), fetchSolarEvents()]);
     showMoment({ iss, solar });
-    // The live reading replaces any moment the link was carrying.
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    // The live reading replaces any moment the link was carrying. A place in
+    // the fragment is not a moment: it is the visitor's link to the passes,
+    // and taking a fresh reading must not throw it out of the address bar.
+    history.replaceState(null, '', `${location.pathname}${location.search}${whereFragment()}`);
   } catch (error) {
     showError();
     ask.hidden = false;
@@ -1508,6 +1510,20 @@ const frostCheck = () => {
 };
 window.addEventListener('scroll', frostCheck, { passive: true });
 frostCheck();
+
+/**
+ * The part of the fragment that names a place, if there is one. The pass block
+ * reads it on load; this keeps it in the address bar after the page has taken
+ * a fresh reading, so the link the visitor arrived with is still the link they
+ * can bookmark or send on.
+ */
+function whereFragment() {
+  const part = location.hash
+    .replace(/^#/, '')
+    .split('&')
+    .find((piece) => piece.startsWith('where='));
+  return part ? `#${part}` : '';
+}
 
 // A link can carry a whole moment: same place, same music, same diary entry.
 function momentFromHash() {
