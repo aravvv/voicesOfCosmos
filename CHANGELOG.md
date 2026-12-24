@@ -5,6 +5,12 @@ someone who visited the day before.
 
 ## 2026-12-24
 
+- A link never carries the coordinates of a device location. A place read from the device is where the person was standing, and a link is public, so the link names the nearest big city from the public list instead, and the control says which city before it is pressed: "Copy a link to Bengaluru, the nearest city". The clipboard, the address bar and the field a browser falls back to all carry the same city link, and the note says whose city it is and how far.
+
+- The strip follows a place that was never stored. Using a location without keeping it left the block on "your location" and the strip on "Bengaluru (default city)", two places on one screen.
+
+- The block does not call a device place the city the page starts with. "your location is the city this page starts with" was the default-city note, shown because nothing was stored.
+
 - A link can name the city the passes are for: `#where=Delhi%2C%20IN@28.614,77.209,216`. The fragment never reaches a server, so the link is the record, and the block says plainly that the place came from the link and that nothing about it is saved.
 
 - The strip names the city a link named instead of calling it "default city" over a block working out passes for it.
