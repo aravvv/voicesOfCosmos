@@ -241,13 +241,39 @@ export function mountSpine(root, { at = null } = {}) {
   const refreshPass = async () => {
     if (!tle) return;
     if (Date.now() - passCheckedAt < PASS_REFRESH_MS && nextPass) return;
-    passCity = readCity();
+    // A place the block settled on without storing it outranks what storage
+    // says: the visitor is looking at that place right now.
+    passCity = followed ? { ...followed, chosen: true } : readCity();
     const passes = findPassesCached(tle, passCity, { days: 10, minElevation: 10 });
     nextPass = passes.find((pass) => pass.visible) ?? null;
     passTotal = passes.length;
     passCheckedAt = Date.now();
     drawPass();
   };
+
+  // The pass block is the thing that knows which place the visitor is asking
+  // about, and it can change without anything being written to storage: a
+  // device location used once, or a city a link named. The strip follows it, so
+  // one screen cannot name two different places.
+  let followed = null;
+  const applyFollowed = () => {
+    if (!followed || !tle) return;
+    if (passCity.name === followed.name && passCity.latitude === followed.latitude) return;
+    passCity = { ...followed, chosen: true };
+    const passes = findPassesCached(tle, passCity, { days: 10, minElevation: 10 });
+    nextPass = passes.find((pass) => pass.visible) ?? null;
+    passTotal = passes.length;
+    passCheckedAt = Date.now();
+    drawPass();
+  };
+  window.addEventListener('voc:place', (event) => {
+    const place = event?.detail?.place;
+    if (!place || !Number.isFinite(place.latitude)) return;
+    followed = place;
+    // The strip may not have its orbit yet when the block settles on a place;
+    // start() applies whatever arrived while it was waiting.
+    applyFollowed();
+  });
 
   const start = async () => {
     try {
@@ -257,6 +283,7 @@ export function mountSpine(root, { at = null } = {}) {
       drawHead();
       await refreshPass();
       drawPass();
+      applyFollowed();
     } catch (error) {
       nowLine.textContent = 'The orbit data is not answering, so this line is empty rather than guessed.';
       console.warn('No orbit for the spine', error);

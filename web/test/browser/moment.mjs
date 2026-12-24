@@ -1202,6 +1202,16 @@ async function main() {
       JSON.stringify(deviceNote)
     );
 
+    const stripFollows = await here.page.evaluate(() => ({
+      spine: document.querySelector('.spine-next')?.textContent?.trim() ?? '',
+      where: document.querySelector('.passes-where:not(.passes-default)')?.textContent?.trim() ?? '',
+    }));
+    check(
+      'the strip follows the device place instead of staying on the default city',
+      /your location/.test(stripFollows.spine) && !/\(default city\)/.test(stripFollows.spine),
+      JSON.stringify(stripFollows)
+    );
+
     const pressCopy = () =>
       here.page.evaluate(async () => {
         document.querySelector('.passes-links button:last-child')?.click();

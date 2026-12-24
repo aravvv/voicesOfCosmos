@@ -430,6 +430,12 @@ export function mountPasses(root) {
     // is one. This was the other way round, which hid the line in the one case
     // it was kept for.
     where.hidden = !next;
+    // One screen, one place: when the block is showing a place that is not in
+    // storage, the strip has no way to know about it, so it is told here.
+    if (result.city.fromLink === true || result.city.fromDevice === true) {
+      window.dispatchEvent(new CustomEvent('voc:place', { detail: { place: result.city } }));
+    }
+
     const chosen = cityIsSaved();
     if (result.city.fromLink === true) {
       // Said plainly, because the visitor did not choose this place: it came
