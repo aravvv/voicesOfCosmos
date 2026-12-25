@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-25
 
+- The crew line says "altogether" rather than "in all", which read like a total pulled from a table.
+
 - The working-out says where a place comes from when it came from a link: the city is "in the link, not in this browser", rather than leaving the note claiming every city is kept in the browser.
 
 - The crew line ends its first sentence before it counts the people in space: "7 people are on the station right now. 10 people are in space in all" was run together as "right now 10 people".
