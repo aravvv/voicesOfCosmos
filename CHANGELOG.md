@@ -5,6 +5,8 @@ someone who visited the day before.
 
 ## 2026-12-25
 
+- The day worth coming back on is one function with its own tests: three days out it says which day, two days out it says nothing, and the boundary is a named number rather than a comparison buried in the drawing code.
+
 - The crew line says "altogether" rather than "in all", which read like a total pulled from a table.
 
 - The working-out says where a place comes from when it came from a link: the city is "in the link, not in this browser", rather than leaving the note claiming every city is kept in the browser.

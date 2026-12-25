@@ -106,6 +106,20 @@ function dayBefore(pass) {
   return new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1);
 }
 
+// How far out a pass has to be before the block admits it can move. Under this
+// the time has settled to the minute and the sentence is noise.
+export const RECHECK_DAYS = 3;
+
+/**
+ * The line that tells a reader which day is worth coming back on, or '' when
+ * the pass is close enough that it would be noise.
+ */
+export function recheckWords(pass, now = new Date()) {
+  if (!pass?.start) return '';
+  if (daysUntil(pass, now) < RECHECK_DAYS) return '';
+  return `A pass this far out can still move. Come back on ${dateWords(dayBefore(pass))} and it is worked out again from whatever orbit is published then.`;
+}
+
 /**
  * What a link may carry.
  *
@@ -392,13 +406,9 @@ export function mountPasses(root) {
     // not, and the block should say which day is worth coming back on rather
     // than leaving the visitor to guess. Under three days the time has stopped
     // moving enough for the sentence to be noise.
-    if (next && daysUntil(next) >= 3) {
-      recheck.hidden = false;
-      recheck.textContent = `A pass this far out can still move. Come back on ${dateWords(dayBefore(next))} and it is worked out again from whatever orbit is published then.`;
-    } else {
-      recheck.hidden = true;
-      recheck.textContent = '';
-    }
+    const recheckText = next ? recheckWords(next) : '';
+    recheck.hidden = !recheckText;
+    recheck.textContent = recheckText;
 
     // The rest of the visible passes, each on one line, in the same shape as
     // the first so they can be compared at a glance.

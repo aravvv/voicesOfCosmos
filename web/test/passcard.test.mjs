@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace } from '../passcard.js';
+import { daysAway, linkPlace, recheckWords } from '../passcard.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 
@@ -43,4 +43,19 @@ test('a device location is never what the link carries', () => {
   assert.notEqual(place.latitude, here.latitude);
   assert.notEqual(place.longitude, here.longitude);
   assert.ok(km > 0 && km < 20, `expected a few km, got ${km}`);
+});
+
+test('a pass three days out says which day to come back on', () => {
+  const now = new Date(2026, 11, 25, 21, 0);
+  const pass = { start: new Date(2026, 11, 28, 6, 40) };
+  assert.match(recheckWords(pass, now), /Come back on Sun 27 December/);
+});
+
+test('a pass two days out says nothing about coming back', () => {
+  const now = new Date(2026, 11, 25, 21, 0);
+  assert.equal(recheckWords({ start: new Date(2026, 11, 27, 6, 40) }, now), '');
+});
+
+test('no pass, no line', () => {
+  assert.equal(recheckWords(null), '');
 });
