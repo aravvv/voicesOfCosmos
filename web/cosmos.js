@@ -571,7 +571,7 @@ export function stationFacts(iss) {
       source: 'reading',
     },
     {
-      text: 'It is 356 feet (109 metres) end to end, one yard short of an American football field with both end zones, and it weighs 925,335 pounds (419,725 kg).',
+      text: 'It is 356 feet (109 metres) end to end, four feet short of an American football field with both end zones, and it weighs 925,335 pounds (419,725 kg).',
       source: 'nasa',
     },
     {
