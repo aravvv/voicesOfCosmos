@@ -145,7 +145,9 @@ export function crewBlock({ fetchImpl = (url) => fetch(url) } = {}) {
       if (elsewhere > 0) {
         head.append(
           document.createTextNode(
-            ` ${inSpace} people are in space in all; the other ${elsewhere} are on Tiangong.`
+            // A full stop, not a space: the two counts are two sentences, and
+            // run together they read as "right now 10 people are in space".
+            `. ${inSpace} people are in space in all; the other ${elsewhere} are on Tiangong.`
           )
         );
       }
