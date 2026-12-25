@@ -14,6 +14,8 @@ A moment can also be kept as a picture: "Save it as a picture" draws a postcard 
 
 A moment can also be kept in a link: one button copies a link that carries the whole reading, so whoever opens it sees the same place, the same map, and hears the same piece. The link is the only place that moment is stored.
 
+A place can be kept in a link too. The pass block copies `#where=Bengaluru%2C%20IN@12.972,77.595,920`, and opening it works the passes out again for that city from whatever orbit is published on the day it is opened, which is the point of keeping it. A link is public, so a place that came from the device is never in one: the link names the nearest big city from the public GeoNames list instead, and the button says which city before it is pressed.
+
 It is a static site in `web/`, hosted free on GitHub Pages. There is no server, no build step and no key in the page:
 
 | File | What it does |
