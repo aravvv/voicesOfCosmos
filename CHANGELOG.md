@@ -3,6 +3,18 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-25
+
+- The crew line ends its first sentence before it counts the people in space: "7 people are on the station right now. 10 people are in space in all" was run together as "right now 10 people".
+
+- Every pass in the list says how long it lasts, like the one above it. The block claims the rows are the same shape so they can be compared, and a row without the duration could not be compared on the thing that decides whether it is worth going out for.
+
+- The lap names its oceans with an article and ends its list with "and": "crosses the Atlantic Ocean, the Indian Ocean, Asia and the Pacific Ocean", not a comma-separated field of names.
+
+- The length compares to a football field by four feet, which is what 356 against 360 is. It said "one yard short", which is four feet.
+
+- The readme describes the link that comes back to a city, and the rule that a device location is never in one.
+
 ## 2026-12-24
 
 - A link never carries the coordinates of a device location. A place read from the device is where the person was standing, and a link is public, so the link names the nearest big city from the public list instead, and the control says which city before it is pressed: "Copy a link to Bengaluru, the nearest city". The clipboard, the address bar and the field a browser falls back to all carry the same city link, and the note says whose city it is and how far.
