@@ -131,6 +131,8 @@ npm run test:browser   # one browser round trip over the real page
 - what a person can see: every element the page marks hidden is measured as a box, at phone and laptop width, on the live page and in a kept moment, and again after the crew list is opened and shut. That is how a dead "Asking the station..." button was caught after sitting on the page for days;
 - the files: it presses "Save it as a picture" and "Save it as a .wav" and reads what arrives, a PNG and a RIFF/WAVE, rather than trusting the buttons;
 - the kept moment telling the truth: no live camera, no crew list, no pass finder, no ticking age, a strip frozen where the station was, a headline in the past tense, and a diary page from the reading rather than from the visitor's own diary;
+- the city link: a link naming Delhi draws passes for Delhi, the strip agrees, the address bar keeps it after the live reading, and the copy control hands back a link that comes to the same place;
+- what a link may carry: with a synthetic device fix six kilometres from the middle of Bengaluru, the control names the nearest city before it is pressed, and the clipboard, the address bar and the fallback field all carry the city rather than the coordinates. Both the clipboard path and the fallback are checked;
 - the small things that break quietly: the handwriting font actually loads, the players announce their state, a cut link says it was cut.
 
 The feeds are stubbed, so a quiet NOAA or an exhausted NASA key cannot make it pass or fail.
