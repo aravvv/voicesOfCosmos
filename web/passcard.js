@@ -484,7 +484,7 @@ export function mountPasses(root) {
       el(
         'p',
         'passes-note',
-        `Accuracy is a few seconds close to now and a few minutes at ten days out; the look past ten days is in one-minute steps, so it is rougher still. The bigger reason a date weeks out moves is that the station is reboosted from time to time, which shifts every pass after the reboost. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only.`
+        `Accuracy is a few seconds close to now and a few minutes at ten days out; the look past ten days is in one-minute steps, so it is rougher still. The bigger reason a date weeks out moves is that the station is reboosted from time to time, which shifts every pass after the reboost. The orbit comes from Where the ISS at?, the city name from Open-Meteo when you type one, and the city itself is kept in this browser only - a city that came from a link is in the link, not in this browser.`
       )
     );
 
