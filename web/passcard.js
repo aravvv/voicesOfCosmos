@@ -411,7 +411,11 @@ export function mountPasses(root) {
           return el(
             'li',
             'passes-next-row',
-            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
+            // The same shape as the pass above it, including how long it lasts:
+            // the list is there to be compared, and a row without the duration
+            // cannot be compared on the thing that decides whether it is worth
+            // going out for.
+            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high, ${duration(pass.seconds)} long${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
           );
         })
       );
