@@ -788,10 +788,15 @@ function actionsBlock(state) {
   const litShare = Math.round(
     (lapInfo.chapters.reduce((sum, chapter) => sum + chapter.daylight, 0) / lapCount) * 100
   );
+  // Oceans take an article and continents do not, and a list of four things
+  // joined by commas alone reads as a data field rather than a sentence.
+  const named = crossed.map((region) => (/Ocean$/.test(region) ? `the ${region}` : region));
+  const list =
+    named.length < 2 ? named.join('') : `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`;
   const orbitRoute = el(
     'p',
     'orbit-route',
-    `This lap crosses ${crossed.join(', ')}. ${litShare}% of it is in daylight.`
+    `This lap crosses ${list}. ${litShare}% of it is in daylight.`
   );
   const orbitOffer = el('p', 'orbit-offer', 'That was one moment. The whole lap is below.');
   orbitOffer.hidden = true;
