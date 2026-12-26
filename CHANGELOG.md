@@ -3,6 +3,22 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-26
+
+- The strip's pass line is the way to the pass block. It names the next pass at the top of the page and the block that answers it sits below the card, the facts and the photographs on a phone, so the line is a link now: a tap or a keyboard press scrolls there and puts the focus on the block. It is a link when it has a pass in it, and when no pass is visible too, because "none you could see" is still a question the block answers.
+
+- The strip's pass line is only a link while it has a pass in it. In a kept moment the line is empty, and an empty span with a role and a tab stop is a link a keyboard reader lands on and hears nothing from.
+
+- A pass past the ten-day window names the day to come back on, like one inside it. The case that needed it most was the one without it: the look-ahead sentence told the reader to come back nearer the day and left them to work out which day.
+
+- The look-ahead window is written in words, like the ten-day one: "in the next forty days either", not "40 days".
+
+- The page's description mentions the third thing it does: working out when you can see the station from where you are. The description had two of the three.
+
+- The pass picture carries the day worth working it out again on. A picture is kept and read on another day, and the advice to come back nearer the day was only on the page it was made from.
+
+- The picture's honesty block ends where it ended, with room for a third line. A third line landed 22 pixels above the line below it, close enough to read as one paragraph.
+
 ## 2026-12-25
 
 - The readme says what the browser check now covers: the city link end to end, and the rule that a device location never reaches a link.
