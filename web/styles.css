@@ -1642,6 +1642,21 @@ html, body {
 
 .spine-next {
   color: rgba(150, 255, 214, 0.85);
+  /* The line is a signpost to the pass block, so it says so under the cursor
+     and on focus, and it keeps its own colour: this is not a button. */
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(150, 255, 214, 0.28);
+  text-underline-offset: 3px;
+}
+
+.spine-next:hover {
+  text-decoration-color: rgba(150, 255, 214, 0.6);
+}
+
+.spine-next:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
 }
 
 /* The diary on the front page: one line of the day's page, on paper. Tap it and

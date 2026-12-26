@@ -103,6 +103,27 @@ export function mountSpine(root, { at = null } = {}) {
   line.append(nowLine, passLine);
   root.append(strip, line);
 
+  // The strip names the next pass, and the block that answers "when can I see
+  // it?" is below the card, the facts and the photographs on a phone. The line
+  // is the signpost, so it is one: a tap or a keyboard press goes there.
+  const goToPasses = () => {
+    const block = document.getElementById('passes');
+    if (!block) return;
+    block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Focus, so a keyboard or a screen reader lands where the eye does.
+    if (!block.hasAttribute('tabindex')) block.setAttribute('tabindex', '-1');
+    block.focus({ preventScroll: true });
+  };
+  passLine.tabIndex = 0;
+  passLine.setAttribute('role', 'link');
+  passLine.setAttribute('aria-label', 'Go to the pass finder, when can I see it');
+  passLine.addEventListener('click', goToPasses);
+  passLine.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    goToPasses();
+  });
+
   let tle = null;
   let lap = null;
   let nextPass = null;
