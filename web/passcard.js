@@ -519,7 +519,11 @@ export function mountPasses(root) {
       if (token !== furtherToken) return;
       const first = later.find((pass) => pass.visible) ?? null;
       if (!first) {
-        further.textContent = `Nothing visible from ${place.name} in the next ${LOOK_AHEAD_DAYS} days either.`;
+        // The window is written in words everywhere else on this page, so forty is
+        // not written as 40 here.
+        further.textContent = `Nothing visible from ${place.name} in the next ${
+          LOOK_AHEAD_DAYS === 40 ? 'forty' : LOOK_AHEAD_DAYS
+        } days either.`;
         return;
       }
       const facing = compass(first.peakAzimuth);
