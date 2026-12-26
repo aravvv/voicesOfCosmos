@@ -114,9 +114,21 @@ export function mountSpine(root, { at = null } = {}) {
     if (!block.hasAttribute('tabindex')) block.setAttribute('tabindex', '-1');
     block.focus({ preventScroll: true });
   };
-  passLine.tabIndex = 0;
-  passLine.setAttribute('role', 'link');
-  passLine.setAttribute('aria-label', 'Go to the pass finder, when can I see it');
+  // It is only a link while it has a pass in it. In a kept moment the line is
+  // empty, and an empty span with a role and a tab stop is a link a keyboard
+  // reader lands on and hears nothing from.
+  const signpost = (on) => {
+    if (on) {
+      passLine.tabIndex = 0;
+      passLine.setAttribute('role', 'link');
+      passLine.setAttribute('aria-label', 'When can I see it: go to the pass finder');
+    } else {
+      passLine.removeAttribute('tabindex');
+      passLine.removeAttribute('role');
+      passLine.removeAttribute('aria-label');
+    }
+  };
+  signpost(false);
   passLine.addEventListener('click', goToPasses);
   passLine.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -216,6 +228,7 @@ export function mountSpine(root, { at = null } = {}) {
     tail.className = 'pass-count';
     tail.textContent = passWords(nextPass.start);
     passLine.append(tail);
+    signpost(true);
   };
 
   const tickPass = () => {
@@ -234,6 +247,7 @@ export function mountSpine(root, { at = null } = {}) {
       // A pass that has already happened is not a pass you can go and watch.
       passMark.hidden = true;
       passLine.textContent = '';
+      signpost(false);
       return;
     }
     if (!nextPass) {
@@ -241,6 +255,7 @@ export function mountSpine(root, { at = null } = {}) {
       passLine.textContent = passCity.name
         ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} over ${passCity.name}${passCity.chosen ? '' : ' (default city)'} in the next ten days, none you could see.`
         : '';
+      signpost(false);
       return;
     }
     // The pass is getting closer, so this one line is allowed to say so.
