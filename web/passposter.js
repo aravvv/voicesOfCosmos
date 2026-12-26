@@ -206,6 +206,15 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
 
   context.fillStyle = 'rgba(255, 207, 138, 0.92)';
   context.font = `500 19px ${FONT}`;
+  // A picture is kept and read on another day, so it carries the day worth
+  // working the pass out again on rather than leaving that advice on the page.
+  const comeBack =
+    pass?.start instanceof Date
+      ? new Date(pass.start.getFullYear(), pass.start.getMonth(), pass.start.getDate() - 1).toLocaleDateString(
+          'en-GB',
+          { weekday: 'short', day: 'numeric', month: 'long' }
+        )
+      : null;
   const honesty = wrap(
     context,
     // The day the orbit was written down, not how long ago it was: the picture
@@ -214,7 +223,7 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
       elementDate instanceof Date && Number.isFinite(elementDate.getTime())
         ? `written down on ${elementDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
         : ageWords(elementAgeHours)
-    }, pushed forward with SGP4.`,
+    }, pushed forward with SGP4.${comeBack ? ` A time this far out can move: work it out again on ${comeBack}.` : ''}`,
     640
   );
   honesty.forEach((line, index) => context.fillText(line, pad, HEIGHT - 150 + index * 26));
