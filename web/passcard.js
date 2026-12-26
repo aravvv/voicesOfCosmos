@@ -533,7 +533,7 @@ export function mountPasses(root) {
           // A date this far out is not only coarser: the orbit itself moves.
           // Saying which orbit and how old it is gives the reader the reason
           // without a made-up margin of error.
-          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Treat it as tentative: the orbit it comes from was written down on ${dayWords(tle.epoch)}, ${elementAge(ageHours(tle))}, and the station is reboosted now and then, which moves every pass after it. Copy the link below and open it nearer the day: it works the pass out again from the orbit published then.`
+          `${first.maxElevation}° high${facing ? `, highest in the ${facing}` : ''}. Treat it as tentative: the orbit it comes from was written down on ${dayWords(tle.epoch)}, ${elementAge(ageHours(tle))}, and the station is reboosted now and then, which moves every pass after it. ${recheckWords(first)}`
         )
       );
     } catch (error) {
