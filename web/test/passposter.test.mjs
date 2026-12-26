@@ -16,6 +16,13 @@ test('the picture names the city it was worked out for', () => {
   assert.match(source, /A pass seen from somewhere else is a different pass/);
 });
 
+test('the picture carries the day worth working the pass out again on', () => {
+  // A picture is kept and read on another day, so the advice to come back
+  // nearer the day cannot stay on the page it was made from.
+  assert.match(source, /work it out again on \$\{comeBack\}/);
+  assert.match(source, /getDate\(\) - 1/);
+});
+
 test('the age of the orbit data is written in words, never as a raw number of hours', () => {
   assert.match(source, /written down less than an hour ago/);
   assert.match(source, /hours ago/);
