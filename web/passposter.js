@@ -226,7 +226,11 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
     }, pushed forward with SGP4.${comeBack ? ` A time this far out can move: work it out again on ${comeBack}.` : ''}`,
     640
   );
-  honesty.forEach((line, index) => context.fillText(line, pad, HEIGHT - 150 + index * 26));
+  // Anchored by its last line rather than its first: a third line of honesty
+  // used to land 22 pixels above the line below it, close enough to read as one
+  // paragraph. The block now ends where it always ended.
+  const honestyTop = HEIGHT - 120 - (honesty.length - 1) * 26;
+  honesty.forEach((line, index) => context.fillText(line, pad, honestyTop + index * 26));
 
   context.fillStyle = 'rgba(169, 163, 184, 0.8)';
   context.font = `400 17px ${FONT}`;
