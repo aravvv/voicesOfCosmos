@@ -255,7 +255,9 @@ export function mountSpine(root, { at = null } = {}) {
       passLine.textContent = passCity.name
         ? `${passTotal} pass${passTotal === 1 ? '' : 'es'} over ${passCity.name}${passCity.chosen ? '' : ' (default city)'} in the next ten days, none you could see.`
         : '';
-      signpost(false);
+      // "None you could see" is still worth going to the block for: the block
+      // says which passes cross and why none of them can be seen.
+      signpost(Boolean(passCity.name));
       return;
     }
     // The pass is getting closer, so this one line is allowed to say so.

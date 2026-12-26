@@ -1301,6 +1301,28 @@ async function main() {
     );
     await checkHidden(here.page, 'a page using the device location');
 
+    // The strip names the next pass and the block that answers it is far below
+    // the card on a phone, so the line is a signpost. In a kept moment there is
+    // no pass in it, and an empty span with a role and a tab stop is a link a
+    // keyboard reader lands on and hears nothing from.
+    const signpost = await cut.page.evaluate(() => {
+      const line = document.querySelector('.spine-next');
+      const before = { role: line?.getAttribute('role') ?? null, tab: line?.getAttribute('tabindex') ?? null, text: line?.textContent?.trim() ?? '' };
+      line?.click();
+      const block = document.getElementById('passes');
+      return { before, focused: document.activeElement === block, tabindex: block?.getAttribute('tabindex') ?? null };
+    });
+    check(
+      'the strip pass line is a link to the pass block while it has a pass in it',
+      signpost.before.role === 'link' && signpost.before.tab === '0' && signpost.before.text !== '',
+      JSON.stringify(signpost.before)
+    );
+    check(
+      'and pressing it puts the reader at the pass block',
+      signpost.focused === true && signpost.tabindex === '-1',
+      JSON.stringify({ focused: signpost.focused, tabindex: signpost.tabindex })
+    );
+
     // The orbit strip at the top is the page's live instrument. In a kept
     // moment it has to be the moment's lap, frozen, with no countdown and no
     // pass to go and watch.
@@ -1315,6 +1337,16 @@ async function main() {
       const second = read();
       return { first, second };
     });
+    const keptSignpost = await saved.page.evaluate(() => {
+      const line = document.querySelector('.spine-next');
+      return { role: line?.getAttribute('role') ?? null, tab: line?.getAttribute('tabindex') ?? null, text: line?.textContent?.trim() ?? '' };
+    });
+    check(
+      'and in a kept moment the empty pass line is not a link',
+      keptSignpost.text === '' && keptSignpost.role === null && keptSignpost.tab === null,
+      JSON.stringify(keptSignpost)
+    );
+
     check(
       'the kept moment strip is the moment, not tonight',
       /at this moment/i.test(spineFrozen.first.now ?? '') && !spineFrozen.first.next,
