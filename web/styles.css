@@ -2822,6 +2822,13 @@ img.sheet-thing {
   position: relative;
 }
 
+.passes-next-more {
+  font-size: var(--t-2);
+  line-height: 1.6;
+  color: rgba(186, 198, 224, 0.8);
+  padding-left: 0.85rem;
+}
+
 .passes-next-row::before {
   content: "";
   position: absolute;
