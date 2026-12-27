@@ -78,7 +78,14 @@ function stampFor(iss, { saved = false } = {}) {
   // September 2026" in the library, "18 December 2026" under the pass block).
   // The reader’s locale gave "December 20" here, so one page had two date
   // orders depending on who was reading it.
-  const date = when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  // The year joins it only when it is not this one. A kept moment is the one
+  // stamp that can be read a year later, and "Kept at 5:30 PM on 15 December"
+  // would leave the reader to guess which December.
+  const sameYear = when.getFullYear() === new Date().getFullYear();
+  const date = when.toLocaleDateString(
+    'en-GB',
+    sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }
+  );
   // The time is the reader’s own clock, not the clock at the place the card
   // names. Said, because a moment over the Pacific read in India would
   // otherwise look like a time over the Pacific.
