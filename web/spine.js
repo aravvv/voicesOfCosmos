@@ -219,9 +219,12 @@ export function mountSpine(root, { at = null } = {}) {
     const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const daysAway = Math.round((dayOf(at) - dayOf(new Date())) / 86400000);
     const clock = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    // The year joins it when the pass is not in this one, the way the pass block
+    // names it: on 27 December a pass on 4 January is next year.
+    const year = at.getFullYear() === new Date().getFullYear() ? '' : ` ${at.getFullYear()}`;
     const when =
       daysAway > 1
-        ? `${weekdayFormat.format(at)} ${at.getDate()} ${monthFormat.format(at)}, ${clock}`
+        ? `${weekdayFormat.format(at)} ${at.getDate()} ${monthFormat.format(at)}${year}, ${clock}`
         : `${weekdayFormat.format(at)} ${clock}`;
     passLine.textContent = `Next visible pass over ${passCity.name}${passCity.chosen ? '' : ' (default city)'}: ${when}, `;
     const tail = document.createElement('span');

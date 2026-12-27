@@ -38,7 +38,14 @@ const el = (tag, className, text) => {
 // named here, and only the clock follows the reader.
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long' });
-const dateWords = (date) => `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}`;
+const dateWords = (date) => {
+  // A pass in January seen in December needs its year: "Mon 4 January" alone
+  // reads as next week, and the picture and the diary both name their year.
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}${
+    sameYear ? '' : ` ${date.getFullYear()}`
+  }`;
+};
 
 /** The clock, once: "7:54 to 8:00 PM", not "7:54 PM to 8:00 PM". */
 const timeRange = (start, end) => {
