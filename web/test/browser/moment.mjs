@@ -183,6 +183,27 @@ async function openPage(context) {
   await page.setRequestInterception(true);
   page.on('request', (request) => stubRequest(request, seen));
 
+  // The page's clock, pinned. The stub element set has a fixed epoch, so the
+  // passes it produces move as the real calendar moves: on 27 December the same
+  // stub that had nothing visible from Bengaluru had a pass in the window, and
+  // two checks that depend on that scenario went red without the page changing
+  // at all. The clock is set a day after the element set was written down, which
+  // is the situation the stub describes.
+  await page.evaluateOnNewDocument(() => {
+    const FIXED = Date.UTC(2026, 11, 15, 6, 30, 0);
+    const Real = Date;
+    class PinnedDate extends Real {
+      constructor(...args) {
+        if (args.length === 0) super(FIXED);
+        else super(...args);
+      }
+      static now() {
+        return FIXED;
+      }
+    }
+    window.Date = PinnedDate;
+  });
+
   // The audio the page makes, so "a playable listen control" means sound
   // reached the speakers rather than a button that was merely clickable.
   await page.evaluateOnNewDocument(() => {
