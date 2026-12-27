@@ -3,6 +3,24 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-27
+
+- The browser check pins the page's clock. The stub element set has a fixed epoch, so its passes move as the calendar moves: on 27 December the same stub that had nothing visible from Bengaluru had a pass in the window, and two checks that depend on that scenario went red with the page unchanged. The clock is set a day after the element set was written down, which is the situation the stub describes.
+
+- The landing script refuses to commit nothing. Twice a changelog edit failed on a bad anchor, the script ran anyway and an empty commit went out with a green gate; it now stops with "nothing to commit" unless the push is a deliberate deploy retry.
+
+- The pass picture's date carries its year, because a picture is kept and read a year later.
+
+- The picture's coordinates say which side of the equator and of the meridian the pass is on: "13.0° N, 77.6° E", like the card's stamp, not a bare pair of numbers.
+
+- The list says how many visible passes it is not showing, as a line under the rows: "and 3 more in the next ten days." The working-out counted seven visible passes and the list showed four, on one screen.
+
+- The picture button sits with the pass it saves. Under three other passes it read as though it saved the list.
+
+- A pass in another year says which year, on the strip and in the block. On 27 December a pass on 4 January read as next week.
+
+- A kept moment from another year says which year it was kept. The card's stamp is the one that can be read a year later.
+
 ## 2026-12-26
 
 - The strip's pass line is the way to the pass block. It names the next pass at the top of the page and the block that answers it sits below the card, the facts and the photographs on a phone, so the line is a link now: a tap or a keyboard press scrolls there and puts the focus on the block. It is a link when it has a pass in it, and when no pass is visible too, because "none you could see" is still a question the block answers.
