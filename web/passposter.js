@@ -195,7 +195,16 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   context.fillStyle = 'rgba(169, 163, 184, 0.8)';
   context.font = `400 15px ${FONT}`;
   context.textAlign = 'right';
-  context.fillText(`${city.latitude.toFixed(1)}°, ${city.longitude.toFixed(1)}°`, 1136, 384);
+  // The card's stamp says "30.34° S, 164.31° W", and a bare pair of numbers on
+  // the picture would leave the reader to work out which side of the equator
+  // and of the meridian the pass is on.
+  const north = city.latitude >= 0 ? 'N' : 'S';
+  const east = city.longitude >= 0 ? 'E' : 'W';
+  context.fillText(
+    `${Math.abs(city.latitude).toFixed(1)}° ${north}, ${Math.abs(city.longitude).toFixed(1)}° ${east}`,
+    1136,
+    384
+  );
   context.textAlign = 'left';
 
   // The honest part, in the same words the page uses.
