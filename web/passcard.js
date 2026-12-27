@@ -415,7 +415,16 @@ export function mountPasses(root) {
     const later = visible.slice(1, 4);
     if (later.length) {
       upcoming.replaceChildren(
-        el('li', 'passes-next-head', 'Also visible from there:'),
+        el(
+          'li',
+          'passes-next-head',
+          // The list is three rows and the working-out counts more than that, so
+          // the heading says how many it is not showing rather than leaving the
+          // two counts to contradict each other.
+          visible.length > later.length + 1
+            ? `Also visible from there, and ${visible.length - later.length - 1} more in the next ${SEARCH_DAYS_WORD} days:`
+            : 'Also visible from there:'
+        ),
         ...later.map((pass) => {
           const facing = compass(pass.peakAzimuth);
           return el(
