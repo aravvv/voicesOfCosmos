@@ -12,9 +12,21 @@
 
 import { spawnSync } from 'node:child_process';
 
-const message = process.argv.slice(2).join(' ').trim();
+// A run with nothing to commit is a mistake, not a deploy retry: twice a
+// changelog edit failed on a bad anchor, the script ran anyway, and an empty
+// commit went out with a green gate. `--deploy-retry` is the one real case for
+// an empty push: re-running a deploy that failed on GitHub's side.
+const args = process.argv.slice(2);
+const retry = args.includes('--deploy-retry');
+const message = args.filter((arg) => arg !== '--deploy-retry').join(' ').trim();
 if (!message) {
-  console.error('usage: node tools/land.mjs "the commit message"');
+  console.error('usage: node tools/land.mjs "the commit message" [--deploy-retry]');
+  process.exit(2);
+}
+
+const dirty = spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).stdout.trim();
+if (!dirty && !retry) {
+  console.error('nothing to commit: the working tree has no changes. Nothing was run, nothing was pushed.');
   process.exit(2);
 }
 
@@ -58,15 +70,15 @@ const git = (args) => {
 };
 
 git(['add', '-A']);
-// --allow-empty, because a deploy that failed on GitHub's side is re-run by
-// pushing again, and that push should still go through the same gate.
+// --allow-empty only for a deploy retry, where there is deliberately nothing to
+// change; anything else with an empty tree has already stopped above.
 git([
   '-c',
   'user.name=Arav',
   '-c',
   'user.email=104076331+aravvv@users.noreply.github.com',
   'commit',
-  '--allow-empty',
+  ...(retry ? ['--allow-empty'] : []),
   '-m',
   message,
 ]);
