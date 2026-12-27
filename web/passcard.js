@@ -347,8 +347,10 @@ export function mountPasses(root) {
     recheck,
     links,
     linkNote,
-    upcoming,
+    // The picture saves the next pass, so it sits with it: under three other
+    // passes it read as though it saved the list.
     actions,
+    upcoming,
     form,
     locateNote,
     keepLocation,
