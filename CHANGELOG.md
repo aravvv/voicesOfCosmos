@@ -3,6 +3,24 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-28
+
+- The strip counts the days to a pass the way the block says them: "6 days away", not "in 6 days". The same count sat in two phrases on one screen.
+
+- The picture's day to come back on names its year when the year changes. A pass on 1 January is worked out again on 31 December, and "Fri 1 January" alone on a kept picture leaves the reader to work out which one.
+
+- The passes listed and the passes counted have to add up: the working-out says how many are visible, the list shows three and a line says how many more, and a check now requires the three numbers to agree.
+
+- The date a come-back line names takes the clock as an argument, so the rule that puts a year on it can be tested without waiting for a year to turn. Two tests cover it, one on each side of the boundary.
+
+- The live region is the answer, not the whole block. Announcing the section read out the working-out, the place controls and the basis note as well, every time a city changed.
+
+- A check holds the year on a kept moment's stamp: a moment kept in 2025 and opened in 2026 says 2025.
+
+- The picture's come-back year rule is held by its own test.
+
+- The readme says why the browser check pins the page's clock: a stub element set with a fixed epoch drifts out of its scenario as the calendar moves.
+
 ## 2026-12-27
 
 - The browser check pins the page's clock. The stub element set has a fixed epoch, so its passes move as the calendar moves: on 27 December the same stub that had nothing visible from Bengaluru had a pass in the window, and two checks that depend on that scenario went red with the page unchanged. The clock is set a day after the element set was written down, which is the situation the stub describes.
