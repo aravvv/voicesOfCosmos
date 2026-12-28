@@ -192,6 +192,13 @@ test('the place is one part of a fragment that carries other things', () => {
   assert.equal(back.name, 'Delhi, IN');
 });
 
+test('a place whose name has a comma and an accent survives the link', () => {
+  const zurich = { name: 'Zürich, CH', latitude: 47.3769, longitude: 8.5417, height: 408 };
+  const back = decodeWhere(`#${encodeWhere(zurich)}`);
+  assert.equal(back.name, 'Zürich, CH');
+  assert.equal(back.latitude, 47.377);
+});
+
 test('a place with no height still opens', () => {
   const back = decodeWhere(`#where=Bengaluru%2C%20IN@12.972,77.595`);
   assert.equal(back.name, 'Bengaluru, IN');

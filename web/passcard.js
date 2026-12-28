@@ -38,10 +38,12 @@ const el = (tag, className, text) => {
 // named here, and only the clock follows the reader.
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long' });
-const dateWords = (date) => {
+const dateWords = (date, now = new Date()) => {
   // A pass in January seen in December needs its year: "Mon 4 January" alone
   // reads as next week, and the picture and the diary both name their year.
-  const sameYear = date.getFullYear() === new Date().getFullYear();
+  // `now` is an argument so the rule can be tested without waiting for a year
+  // to turn.
+  const sameYear = date.getFullYear() === now.getFullYear();
   return `${weekdayFormat.format(date)} ${date.getDate()} ${monthFormat.format(date)}${
     sameYear ? '' : ` ${date.getFullYear()}`
   }`;
@@ -124,7 +126,7 @@ export const RECHECK_DAYS = 3;
 export function recheckWords(pass, now = new Date()) {
   if (!pass?.start) return '';
   if (daysUntil(pass, now) < RECHECK_DAYS) return '';
-  return `A pass this far out can still move. Come back on ${dateWords(dayBefore(pass))} and it is worked out again from whatever orbit is published then.`;
+  return `A pass this far out can still move. Come back on ${dateWords(dayBefore(pass), now)} and it is worked out again from whatever orbit is published then.`;
 }
 
 /**

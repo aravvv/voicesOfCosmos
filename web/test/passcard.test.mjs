@@ -56,6 +56,20 @@ test('a pass two days out says nothing about coming back', () => {
   assert.equal(recheckWords({ start: new Date(2026, 11, 27, 6, 40) }, now), '');
 });
 
+test('a come-back day in this year is named without one', () => {
+  const now = new Date(2026, 11, 25, 21, 0);
+  const pass = { start: new Date(2027, 0, 1, 18, 40) };
+  assert.match(recheckWords(pass, now), /Come back on Thu 31 December and/);
+});
+
+test('a come-back day in another year says which year', () => {
+  // Read on 28 December 2027, a pass on 2 January 2028 is worked out again on
+  // 1 January 2028: the year is the part that is not obvious.
+  const now = new Date(2027, 11, 28, 21, 0);
+  const pass = { start: new Date(2028, 0, 2, 18, 40) };
+  assert.match(recheckWords(pass, now), /Come back on Sat 1 January 2028 and/);
+});
+
 test('no pass, no line', () => {
   assert.equal(recheckWords(null), '');
 });
