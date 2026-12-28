@@ -580,6 +580,40 @@ async function main() {
       JSON.stringify(cityLine)
     );
 
+    // The list shows three of the visible passes and says how many more there
+    // are; the working-out counts all of them. On one screen, the three numbers
+    // have to add up.
+    // The block works the passes out after the page is up, so wait for the
+    // sentence that carries the count rather than reading an empty block.
+    await live.page
+      .waitForFunction(() => /of them visible/.test(document.querySelector('.passes-basis-body')?.textContent ?? ''), {
+        timeout: 30000,
+      })
+      .catch(() => {});
+    const counts = await live.page.evaluate(() => {
+      const basis = document.querySelector('.passes-basis-body')?.textContent ?? '';
+      // The block says "none of them visible" when there are none, and the
+      // number otherwise; both have to parse.
+      const visible = /none of them visible/.test(basis)
+        ? 0
+        : Number(/(\d+) of them visible/.exec(basis)?.[1] ?? NaN);
+      const rows = document.querySelectorAll('.passes-next-row').length;
+      const moreText = document.querySelector('.passes-next-more')?.textContent ?? '';
+      const more = Number(/(\d+) more/.exec(moreText)?.[1] ?? 0);
+      return { visible, rows, more, moreText };
+    });
+    check(
+      'the passes listed and the passes counted add up',
+      Number.isFinite(counts.visible) &&
+        (counts.visible === 0
+          ? counts.rows === 0 && counts.more === 0
+          : counts.more
+            ? counts.rows + counts.more + 1 === counts.visible
+            : counts.rows + 1 === counts.visible),
+      JSON.stringify(counts)
+    );
+
+
     // The derived figures and NASA's own are two groups, each under its own
     // label. A tag inside one running list read as a heading over whatever
     // came next, and what came next was sometimes NASA's figures.
