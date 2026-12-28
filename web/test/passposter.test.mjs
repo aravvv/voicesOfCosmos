@@ -23,6 +23,12 @@ test('the picture carries the day worth working the pass out again on', () => {
   assert.match(source, /getDate\(\) - 1/);
 });
 
+test('the day to come back on names its year only when the year changes', () => {
+  // A pass on 1 January is worked out again on 31 December, and that is a
+  // different year: the picture says which one.
+  assert.match(source, /comeBackDay\.getFullYear\(\) === pass\.start\.getFullYear\(\)/);
+});
+
 test('the age of the orbit data is written in words, never as a raw number of hours', () => {
   assert.match(source, /written down less than an hour ago/);
   assert.match(source, /hours ago/);
