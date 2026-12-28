@@ -1356,6 +1356,20 @@ async function main() {
     );
     await checkHidden(here.page, 'a page using the device location');
 
+    // A kept moment can be opened a year later, and its stamp is the one line
+    // that says when it was kept.
+    const keptStamp = await saved.page.evaluate(() => {
+      const node = [...document.querySelectorAll('p, span, div')].find(
+        (el) => el.children.length === 0 && /^Kept at /.test(el.textContent.trim())
+      );
+      return node ? node.textContent.trim() : null;
+    });
+    check(
+      'a kept moment from another year says which year it was kept',
+      /^Kept at .+ on \d+ \w+ 2025, your time/.test(keptStamp ?? ''),
+      String(keptStamp)
+    );
+
     // The strip names the next pass and the block that answers it is far below
     // the card on a phone, so the line is a signpost. In a kept moment there is
     // no pass in it, and an empty span with a role and a tab stop is a link a
