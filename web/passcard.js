@@ -258,6 +258,10 @@ export function mountPasses(root) {
 
   const heading = el('h2', 'passes-title', 'When can I see it?');
   const when = el('p', 'passes-when', 'Working out the next pass...');
+  // The answer is the live region, not the whole block. Announcing the section
+  // read out the working-out, the place controls and the basis note as well,
+  // every time a city changed.
+  when.setAttribute('aria-live', 'polite');
   // The answer past the window, when the window has none.
   const further = el('p', 'passes-further');
   further.hidden = true;
