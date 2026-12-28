@@ -21,16 +21,16 @@ test('the last minutes before a pass are said in minutes', () => {
 
 test('a pass a day or more away is named by its day, not by a big number of hours', () => {
   assert.equal(passWords(at(60 * 30), now), 'tomorrow');
-  assert.equal(passWords(at(60 * 24 * 3), now), `in 3${N}days`);
+  assert.equal(passWords(at(60 * 24 * 3), now), `3${N}days away`);
 });
 
 test('a pass days away is counted in calendar days, not in rounded hours', () => {
   // 7 days and 5 hours from 10:00 on the 11th is the afternoon of the 18th.
   // Rounded hours called that 7; the calendar says 7 too - but a pass at 6.2
   // days, the evening of the 17th, was 6 by hours and 6 by the calendar.
-  assert.equal(passWords(new Date(Date.UTC(2026, 11, 18, 15, 0, 0)), now), `in 7${N}days`);
+  assert.equal(passWords(new Date(Date.UTC(2026, 11, 18, 15, 0, 0)), now), `7${N}days away`);
   // The case that disagreed: 6.2 days of hours is the 17th, which is 6 days.
-  assert.equal(passWords(new Date(Date.UTC(2026, 11, 17, 15, 0, 0)), now), `in 6${N}days`);
+  assert.equal(passWords(new Date(Date.UTC(2026, 11, 17, 15, 0, 0)), now), `6${N}days away`);
 });
 
 test('a pass that has started says so, rather than counting backwards', () => {

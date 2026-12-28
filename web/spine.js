@@ -78,7 +78,9 @@ export function passWords(start, now = Date.now()) {
   const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const days = Math.round((dayOf(new Date(start)) - dayOf(new Date(now))) / 86400000);
   if (days <= 1) return 'tomorrow';
-  return `in ${days}${NBSP}days`;
+  // The pass block calls the same number "6 days away", and the two lines sit on
+  // one screen: one count, one phrase.
+  return `${days}${NBSP}days away`;
 }
 
 export function mountSpine(root, { at = null } = {}) {
