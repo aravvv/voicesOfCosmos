@@ -219,13 +219,20 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   context.font = `500 19px ${FONT}`;
   // A picture is kept and read on another day, so it carries the day worth
   // working the pass out again on rather than leaving that advice on the page.
-  const comeBack =
+  const comeBackDay =
     pass?.start instanceof Date
-      ? new Date(pass.start.getFullYear(), pass.start.getMonth(), pass.start.getDate() - 1).toLocaleDateString(
-          'en-GB',
-          { weekday: 'short', day: 'numeric', month: 'long' }
-        )
+      ? new Date(pass.start.getFullYear(), pass.start.getMonth(), pass.start.getDate() - 1)
       : null;
+  // The year only when it is not the pass's own: a pass on 1 January is worked
+  // out again on 31 December, and that is a different year.
+  const comeBack = comeBackDay
+    ? comeBackDay.toLocaleDateString(
+        'en-GB',
+        comeBackDay.getFullYear() === pass.start.getFullYear()
+          ? { weekday: 'short', day: 'numeric', month: 'long' }
+          : { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }
+      )
+    : null;
   const honesty = wrap(
     context,
     // The day the orbit was written down, not how long ago it was: the picture
