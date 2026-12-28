@@ -440,7 +440,10 @@ export function mountPasses(root) {
             // the list is there to be compared, and a row without the duration
             // cannot be compared on the thing that decides whether it is worth
             // going out for.
-            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high, ${duration(pass.seconds)} long${facing ? `, ${facing}` : ''}, ${daysAway(pass)}`
+            // The same label as the pass above it: a bare "north-east" next to
+            // "highest in the east" leaves the reader to work out what the
+            // direction in the row is the direction of.
+            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high, ${duration(pass.seconds)} long${facing ? `, highest in the ${facing}` : ''}, ${daysAway(pass)}`
           );
         })
       );
