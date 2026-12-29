@@ -1432,6 +1432,7 @@ async function main() {
       heading: document.querySelector('.diary-head')?.textContent?.trim() ?? null,
       line: document.querySelector('.diary-line-text')?.textContent?.trim() ?? null,
       forget: Boolean(document.querySelector('.diary-forget')),
+      save: Boolean(document.querySelector('.diary-save')),
       kept: (() => {
         try {
           return JSON.parse(localStorage.getItem('voc.diary') || '[]').map((entry) => entry.day);
@@ -1451,6 +1452,11 @@ async function main() {
       JSON.stringify(diary.kept)
     );
     check('and no forget button for a diary it is not showing', diary.forget === false, String(diary.forget));
+    check(
+      'and no save-a-file button for a diary it is not showing',
+      diary.save === false,
+      String(diary.save)
+    );
     const hint = await saved.page.evaluate(() => document.querySelector('.diary-line-hint')?.textContent?.trim() ?? null);
     // The handwriting is the diary's whole voice, and it was never loading: the
     // @font-face named its family with a custom property, which is not a valid
