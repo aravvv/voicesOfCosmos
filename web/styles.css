@@ -2911,7 +2911,7 @@ img.sheet-thing {
   color: rgba(186, 198, 224, 0.88);
 }
 
-.diary-save-note[hidden] { display: none; }
+.diary-save-note:empty { display: none; }
 
 .crew-again { margin-top: 0.5rem; font-size: var(--t-2); }
 

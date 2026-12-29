@@ -1178,8 +1178,11 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   savePages.type = 'button';
   // A press that produces a file somewhere in the downloads folder needs a
   // word back, or the visitor is left wondering whether it happened.
-  const saveNote = el('p', 'diary-save-note', 'Saved. The file is in your downloads.');
-  saveNote.hidden = true;
+  // A live region, and empty rather than hidden: a hidden element is not in the
+  // accessibility tree, so text that appears in it is not announced. This one
+  // stays in the tree and is hidden by being empty.
+  const saveNote = el('p', 'diary-save-note');
+  saveNote.setAttribute('aria-live', 'polite');
   savePages.addEventListener('click', () => {
     const blob = new Blob([diaryText(readEntries())], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1191,10 +1194,10 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     savePages.textContent = 'Saved';
-    saveNote.hidden = false;
+    saveNote.textContent = 'Saved. The file is in your downloads.';
     setTimeout(() => {
       savePages.textContent = 'Save the pages as a file';
-      saveNote.hidden = true;
+      saveNote.textContent = '';
     }, 6000);
   });
 
