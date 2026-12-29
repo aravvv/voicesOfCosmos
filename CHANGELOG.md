@@ -3,6 +3,22 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-29
+
+- The kept diary can be saved as one text file. The pages live in this browser and nowhere else, which is the promise and the catch: clearing browser data loses them. "Save the pages as a file" writes them out here, newest first, with the day each was written, and nothing is uploaded to make it.
+
+- The diary file names the day it was made, like the postcard and the pass picture: `voices-of-cosmos-diary-2026-12-29.txt`.
+
+- Saving the diary says so, under the button that saved it, rather than leaving the visitor to wonder where the file went.
+
+- The saved word is announced. The note is a live region that is empty when there is nothing to say, not a hidden element: a hidden one is out of the accessibility tree, so text appearing in it is never read out.
+
+- The diary note says where a saved file is made, next to the button that saves it: "a file you save is made here rather than on a server".
+
+- A kept moment offers no save-a-file button for a diary it is not showing.
+
+- The readme says how the kept diary gets out of the browser.
+
 ## 2026-12-28
 
 - The strip counts the days to a pass the way the block says them: "6 days away", not "in 6 days". The same count sat in two phrases on one screen.
