@@ -1169,7 +1169,7 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   const kept = el(
     'p',
     'diary-privacy',
-    'One page a day, kept in this browser only: the first reading of the day is the one that stays. Nothing about them is sent anywhere.'
+    'One page a day, kept in this browser only: the first reading of the day is the one that stays. Nothing about them is sent anywhere, and a file you save is made here rather than on a server.'
   );
   // The diary is in this browser and nowhere else, which is the promise and the
   // catch: clearing browser data loses it. A file is the way out that keeps the
