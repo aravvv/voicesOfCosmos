@@ -10,6 +10,8 @@ The live page asks one question, "Where is the International Space Station right
 
 Pasted into a chat, the link now comes with a picture: `web/og.jpg` is a postcard drawn by the same code, and a kept moment renames the tab after the place it is over.
 
+The diary keeps one page a day in the browser and nothing else: no account, no server, no analytics. "Save the pages as a file" writes the kept pages out as one plain text file, made in the browser from what is in the browser, so the pages can leave without anything being uploaded.
+
 A moment can also be kept as a picture: "Save it as a picture" draws a postcard of the reading, with the map, the numbers, one line of the diary and the shape of the piece, and downloads it as a PNG. Nothing is uploaded; there is no account and no analytics.
 
 A moment can also be kept in a link: one button copies a link that carries the whole reading, so whoever opens it sees the same place, the same map, and hears the same piece. The link is the only place that moment is stored.
