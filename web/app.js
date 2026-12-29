@@ -1176,6 +1176,10 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   // promise - it is made here, from what is here.
   const savePages = el('button', 'link-btn diary-save', 'Save the pages as a file');
   savePages.type = 'button';
+  // A press that produces a file somewhere in the downloads folder needs a
+  // word back, or the visitor is left wondering whether it happened.
+  const saveNote = el('p', 'diary-save-note', 'Saved. The file is in your downloads.');
+  saveNote.hidden = true;
   savePages.addEventListener('click', () => {
     const blob = new Blob([diaryText(readEntries())], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1187,9 +1191,11 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     savePages.textContent = 'Saved';
+    saveNote.hidden = false;
     setTimeout(() => {
       savePages.textContent = 'Save the pages as a file';
-    }, 4000);
+      saveNote.hidden = true;
+    }, 6000);
   });
 
   // If it is kept, it has to be forgettable. The button says what it does and
@@ -1235,7 +1241,7 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   block.append(head, diaryStrip(iss, solar, { saved }));
   // The privacy note and the forget button are about the visitor’s own diary.
   // A kept moment is not showing that diary, so they are not here.
-  if (!saved) block.append(kept, savePages, forget);
+  if (!saved) block.append(kept, savePages, saveNote, forget);
   return block;
 }
 

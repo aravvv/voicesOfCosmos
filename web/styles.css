@@ -2905,6 +2905,14 @@ img.sheet-thing {
 
 .diary-save { margin-right: 1.1rem; }
 
+.diary-save-note {
+  margin: 0.35rem 0 0;
+  font-size: var(--t-2);
+  color: rgba(186, 198, 224, 0.88);
+}
+
+.diary-save-note[hidden] { display: none; }
+
 .crew-again { margin-top: 0.5rem; font-size: var(--t-2); }
 
 /* --- the way past the front of the page -------------------------------- */
