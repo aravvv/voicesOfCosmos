@@ -1181,7 +1181,9 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     const url = URL.createObjectURL(blob);
     const link = el('a');
     link.href = url;
-    link.download = 'voices-of-cosmos-diary.txt';
+    // The day it was made is in the name, the way the postcard and the pass
+    // picture name theirs: two files from two days are two files.
+    link.download = `voices-of-cosmos-diary-${dayKey()}.txt`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     savePages.textContent = 'Saved';

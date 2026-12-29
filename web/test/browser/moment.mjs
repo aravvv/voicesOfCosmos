@@ -1597,7 +1597,7 @@ async function main() {
     });
     check(
       'the diary can be saved as a text file',
-      /^voices-of-cosmos-diary\.txt$/.test(diaryFile.file ?? ''),
+      /^voices-of-cosmos-diary-\d{4}-\d{2}-\d{2}\.txt$/.test(diaryFile.file ?? ''),
       String(diaryFile.file)
     );
     check(
