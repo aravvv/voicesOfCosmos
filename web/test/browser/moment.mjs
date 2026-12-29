@@ -1561,6 +1561,50 @@ async function main() {
       JSON.stringify(pagedHints)
     );
     check('and the paged diary drew without a page error', paged.errors.length === 0, paged.errors.join(' | '));
+
+    // The diary is in this browser and nowhere else, so the one way out has to
+    // work: a file made here, from the pages that are here.
+    const filePage = await openPage(context);
+    await filePage.page.goto(base, { waitUntil: 'networkidle2', timeout: 60000 });
+    await waitForReading(filePage.page);
+    await filePage.page.evaluate(() => {
+      localStorage.setItem(
+        'voc.diary',
+        JSON.stringify([
+          { day: '2026-12-15', date: 'Tuesday, 15 December 2026 · over Asia', entry: 'The first page.' },
+          { day: '2026-12-16', date: 'Wednesday, 16 December 2026 · over Africa', entry: 'The second page.' },
+        ])
+      );
+    });
+    await filePage.page.reload({ waitUntil: 'networkidle2', timeout: 60000 });
+    await waitForReading(filePage.page);
+    const diaryFile = await filePage.page.evaluate(async () => {
+      const before = window.__downloads.length;
+      const button = [...document.querySelectorAll('button')].find((b) => /Save the pages as a file/.test(b.textContent));
+      if (!button) return { pressed: false };
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const file = window.__downloads.slice(before).find((d) => /\.txt$/.test(d.name));
+      if (!file) return { pressed: true, file: null };
+      const text = await (await fetch(file.href)).text();
+      return { pressed: true, file: file.name, text };
+    });
+    check(
+      'the diary can be saved as a text file',
+      /^voices-of-cosmos-diary\.txt$/.test(diaryFile.file ?? ''),
+      String(diaryFile.file)
+    );
+    check(
+      'and the file is the pages, newest first, in the page\u2019s own date order',
+      // The page dates, not the bare dates: the header line names the day the
+      // file was made, which can be one of them.
+      typeof diaryFile.text === 'string' &&
+        diaryFile.text.indexOf('Wednesday, 16 December 2026') > 0 &&
+        diaryFile.text.indexOf('Wednesday, 16 December 2026') <
+          diaryFile.text.indexOf('Tuesday, 15 December 2026'),
+      String(diaryFile.text ?? '').slice(0, 160)
+    );
+    check('and saving it made no page error', filePage.errors.length === 0, filePage.errors.join(' | '));
     await paged.page.close();
 
     check('the link opened without a page error', saved.errors.length === 0, saved.errors.join(' | '));
