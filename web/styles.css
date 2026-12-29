@@ -2897,10 +2897,13 @@ img.sheet-thing {
   color: rgba(186, 198, 224, 0.88);
 }
 
-.diary-forget {
+.diary-forget,
+.diary-save {
   margin-top: 0.3rem;
   font-size: var(--t-2);
 }
+
+.diary-save { margin-right: 1.1rem; }
 
 .crew-again { margin-top: 0.5rem; font-size: var(--t-2); }
 

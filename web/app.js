@@ -34,7 +34,7 @@ import { photoLibrary } from './photolibrary.js';
 import { crewBlock } from './crew.js';
 import { mountSpine } from './spine.js';
 import { countTo } from './motion.js';
-import { dayKey, readEntries, keepEntry, forgetEntries, browserStore } from './keepsake.js';
+import { dayKey, readEntries, keepEntry, forgetEntries, browserStore, diaryText } from './keepsake.js';
 
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 // NASA’s shared demo key: not a secret, rate limited, and the page copes
@@ -1171,6 +1171,25 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
     'diary-privacy',
     'One page a day, kept in this browser only: the first reading of the day is the one that stays. Nothing about them is sent anywhere.'
   );
+  // The diary is in this browser and nowhere else, which is the promise and the
+  // catch: clearing browser data loses it. A file is the way out that keeps the
+  // promise - it is made here, from what is here.
+  const savePages = el('button', 'link-btn diary-save', 'Save the pages as a file');
+  savePages.type = 'button';
+  savePages.addEventListener('click', () => {
+    const blob = new Blob([diaryText(readEntries())], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = el('a');
+    link.href = url;
+    link.download = 'voices-of-cosmos-diary.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    savePages.textContent = 'Saved';
+    setTimeout(() => {
+      savePages.textContent = 'Save the pages as a file';
+    }, 4000);
+  });
+
   // If it is kept, it has to be forgettable. The button says what it does and
   // asks once, in the same place, rather than opening a dialog over the page.
   const forget = el('button', 'link-btn diary-forget', 'Forget the pages kept here');
@@ -1214,7 +1233,7 @@ function diaryBlock(iss, solar, { saved = false } = {}) {
   block.append(head, diaryStrip(iss, solar, { saved }));
   // The privacy note and the forget button are about the visitor’s own diary.
   // A kept moment is not showing that diary, so they are not here.
-  if (!saved) block.append(kept, forget);
+  if (!saved) block.append(kept, savePages, forget);
   return block;
 }
 
