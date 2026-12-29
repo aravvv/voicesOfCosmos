@@ -53,6 +53,50 @@ export function keepEntry(entry, store = browserStore()) {
   return { entries: next, added: true };
 }
 
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** A day in the page's own order: 9 September 2026. */
+function dayWords(date) {
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/**
+ * The kept pages as one file the visitor can keep.
+ *
+ * The diary lives in this browser only, which is the promise and also the
+ * catch: clearing browser data loses it. A text file is the way out that keeps
+ * the promise - it is made here, from what is here, and nothing is uploaded to
+ * make it. Newest first, the way the block turns.
+ */
+export function diaryText(entries, { madeAt = new Date() } = {}) {
+  const pages = [...entries].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+  const count = pages.length;
+  const lines = [
+    'voices of cosmos',
+    count === 0
+      ? 'No pages kept.'
+      : `The station's diary: ${count} page${count === 1 ? '' : 's'}, newest first, taken from this browser on ${dayWords(madeAt)}.`,
+    '',
+  ];
+  for (const page of pages) {
+    lines.push(page.date ?? page.day, page.entry, '');
+  }
+  return lines.join('\n').trimEnd() + '\n';
+}
+
 export function writeEntries(entries, store = browserStore()) {
   if (!store) return false;
   try {

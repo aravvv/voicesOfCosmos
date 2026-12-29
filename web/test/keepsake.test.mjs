@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayKey, readEntries, keepEntry, writeEntries, forgetEntries } from '../keepsake.js';
+import { dayKey, readEntries, keepEntry, writeEntries, forgetEntries, diaryText } from '../keepsake.js';
 
 function fakeStore() {
   const map = new Map();
@@ -53,4 +53,25 @@ test('forgetting clears the diary', () => {
   keepEntry(page('2026-12-11'), store);
   forgetEntries(store);
   assert.deepEqual(readEntries(store), []);
+});
+
+test('the diary file is the pages, newest first, with the day each was written', () => {
+  const entries = [
+    { day: '2026-12-25', date: 'Friday, 25 December 2026 · over the Southern Ocean', entry: 'The light changed first.' },
+    { day: '2026-12-27', date: 'Sunday, 27 December 2026 · over the Indian Ocean', entry: 'We came over the Indian Ocean.' },
+  ];
+  const text = diaryText(entries, { madeAt: new Date(2026, 11, 29) });
+  const lines = text.split('\n');
+  assert.equal(lines[0], 'voices of cosmos');
+  assert.match(lines[1], /2 pages, newest first, taken from this browser on 29 December 2026/);
+  // newest first, the way the block turns
+  assert.ok(text.indexOf('27 December 2026') < text.indexOf('25 December 2026'));
+  assert.match(text, /We came over the Indian Ocean\./);
+  assert.ok(text.endsWith('\n'), 'a text file ends with a newline');
+});
+
+test('an empty diary makes a file that says so, not a broken one', () => {
+  const text = diaryText([], { madeAt: new Date(2026, 11, 29) });
+  assert.match(text, /No pages kept\./);
+  assert.equal(text.split('\n')[0], 'voices of cosmos');
 });
