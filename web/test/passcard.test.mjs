@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace, recheckWords } from '../passcard.js';
+import { daysAway, linkPlace, recheckWords, duration } from '../passcard.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 
@@ -72,4 +72,11 @@ test('a come-back day in another year says which year', () => {
 
 test('no pass, no line', () => {
   assert.equal(recheckWords(null), '');
+});
+
+test('a pass that lasts whole minutes does not end in zero seconds', () => {
+  assert.equal(duration(420), '7 min');
+  assert.equal(duration(400), '6 min 40 s');
+  assert.equal(duration(45), '45 s');
+  assert.equal(duration(60), '1 min');
 });

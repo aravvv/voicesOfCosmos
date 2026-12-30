@@ -86,9 +86,12 @@ function elementAge(hours) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-function duration(seconds) {
+export function duration(seconds) {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
+  // "7 min 0 s" is a number with a nothing on the end of it; a pass that lasts
+  // exactly seven minutes says seven minutes.
+  if (minutes && !rest) return `${minutes} min`;
   return minutes ? `${minutes} min ${rest} s` : `${rest} s`;
 }
 
