@@ -1005,6 +1005,15 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.passes-path {
+  margin: 0 0 0.5rem;
+  font-size: var(--t-3);
+  line-height: 1.5;
+  color: rgba(186, 198, 224, 0.9);
+}
+
+.passes-path[hidden] { display: none; }
+
 .passes-where {
   margin: 0 0 0.5rem;
   font-size: var(--t-3);

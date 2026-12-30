@@ -265,6 +265,10 @@ export function mountPasses(root) {
   // The answer past the window, when the window has none.
   const further = el('p', 'passes-further');
   further.hidden = true;
+  // Which way to look first and which way it leaves: the highest point alone
+  // does not tell a reader standing outside where to face at the start.
+  const path = el('p', 'passes-path');
+  path.hidden = true;
   const where = el('p', 'passes-where');
   // Said once, next to the control that changes it: the city on this page is
   // not the visitor’s unless they chose it, and the strip at the top of the
@@ -354,6 +358,7 @@ export function mountPasses(root) {
   root.append(
     heading,
     when,
+    path,
     further,
     where,
     cityNote,
@@ -421,6 +426,17 @@ export function mountPasses(root) {
     // not, and the block should say which day is worth coming back on rather
     // than leaving the visitor to guess. Under three days the time has stopped
     // moving enough for the sentence to be noise.
+    // The way it crosses the sky, from the same element set as the time.
+    const rise = next ? compass(next.riseAzimuth) : null;
+    const sets = next ? compass(next.setAzimuth) : null;
+    if (rise && sets) {
+      path.hidden = false;
+      path.textContent = `It comes up in the ${rise} and goes down in the ${sets}.`;
+    } else {
+      path.hidden = true;
+      path.textContent = '';
+    }
+
     const recheckText = next ? recheckWords(next) : '';
     recheck.hidden = !recheckText;
     recheck.textContent = recheckText;

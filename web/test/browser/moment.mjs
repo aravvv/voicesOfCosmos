@@ -1218,6 +1218,18 @@ async function main() {
       `${String(placeLink.text).slice(0, 120)} (from ${placeLink.from})`
     );
 
+
+    // Which way to look first: the highest point alone does not tell a reader
+    // standing outside where the pass comes up.
+    const skyPath = await linked.page.evaluate(() => {
+      const line = document.querySelector('.passes-path');
+      return { hidden: line ? line.hidden : null, text: line ? line.textContent.trim() : null };
+    });
+    check(
+      'the block says which way the pass comes up and goes down',
+      skyPath.hidden === false && /It comes up in the .+ and goes down in the ./i.test(skyPath.text ?? ''),
+      JSON.stringify(skyPath)
+    );
     // A place that came from the device is where the person is standing, and a
     // link is public. The control has to say what it will carry before it is
     // pressed, and neither the clipboard nor the field the page offers when a
