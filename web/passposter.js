@@ -204,6 +204,17 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   context.font = `400 22px ${FONT}`;
   context.fillText(facts.join('  ·  '), pad, afterPlace + 104);
 
+  // Which way to look first. On the page this line sits under the time; on a
+  // picture taken outside it is the difference between facing the right way and
+  // missing the pass.
+  const rise = compass(pass.riseAzimuth);
+  const sets = compass(pass.setAzimuth);
+  if (rise && sets) {
+    context.fillStyle = 'rgba(169, 163, 184, 0.9)';
+    context.font = `400 20px ${FONT}`;
+    context.fillText(`Comes up in the ${rise} and goes down in the ${sets}.`, pad, afterPlace + 140);
+  }
+
   drawCityMap(context, { x: 764, y: 150, width: 372, height: 210 }, city);
   context.fillStyle = 'rgba(169, 163, 184, 0.8)';
   context.font = `400 15px ${FONT}`;
