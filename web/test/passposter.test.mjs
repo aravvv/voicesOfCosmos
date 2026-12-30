@@ -29,6 +29,14 @@ test('the day to come back on names its year only when the year changes', () => 
   assert.match(source, /comeBackDay\.getFullYear\(\) === pass\.start\.getFullYear\(\)/);
 });
 
+test('the picture says which way the pass comes up and goes down', () => {
+  assert.match(source, /Comes up in the \$\{rise\} and goes down in the \$\{sets\}/);
+});
+
+test('the picture says how long the pass lasts', () => {
+  assert.match(source, /lasted \? `\$\{lasted\} long`/);
+});
+
 test('the age of the orbit data is written in words, never as a raw number of hours', () => {
   assert.match(source, /written down less than an hour ago/);
   assert.match(source, /hours ago/);
