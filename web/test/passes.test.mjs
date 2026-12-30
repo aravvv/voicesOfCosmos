@@ -41,6 +41,17 @@ test('passes come and go over ten days, and some of them are visible', () => {
   assert.ok(visible.length < passes.length, 'every pass visible would be wrong');
 });
 
+test('a pass knows where it comes up and where it goes down', () => {
+  const passes = findPasses(parseTle(TLE), bengaluru, { from, days: 10, minElevation: 10 });
+  for (const pass of passes.slice(0, 20)) {
+    assert.ok(pass.riseAzimuth >= 0 && pass.riseAzimuth < 360, `rise ${pass.riseAzimuth}`);
+    assert.ok(pass.setAzimuth >= 0 && pass.setAzimuth < 360, `set ${pass.setAzimuth}`);
+    // A pass that rises and sets in the same direction is a bug in the sampling,
+    // not a pass: it crosses the sky.
+    assert.notEqual(pass.riseAzimuth, pass.setAzimuth);
+  }
+});
+
 test('the next visible pass is the first one that is visible', () => {
   const tle = parseTle(TLE);
   const next = nextVisiblePass(tle, bengaluru, { from, days: 10 });

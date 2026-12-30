@@ -134,6 +134,10 @@ export function findPasses(tle, observer, { from = Date.now(), days = 10, minEle
           peak: time,
           maxElevation: now.elevation,
           peakAzimuth: now.azimuth,
+          // Where it comes up and where it goes down: the highest point alone
+          // does not tell a reader which way to look first.
+          riseAzimuth: now.azimuth,
+          setAzimuth: now.azimuth,
           visible: false,
         };
       }
@@ -146,6 +150,7 @@ export function findPasses(tle, observer, { from = Date.now(), days = 10, minEle
         current.visible = true;
       }
       current.end = time;
+      current.setAzimuth = now.azimuth;
     } else if (current) {
       passes.push(finish(current));
       current = null;
@@ -165,6 +170,8 @@ function finish(pass) {
     peak: new Date(pass.peak),
     maxElevation: Math.round(pass.maxElevation * 10) / 10,
     peakAzimuth: Number.isFinite(pass.peakAzimuth) ? Math.round(pass.peakAzimuth) : null,
+    riseAzimuth: Number.isFinite(pass.riseAzimuth) ? Math.round(pass.riseAzimuth) : null,
+    setAzimuth: Number.isFinite(pass.setAzimuth) ? Math.round(pass.setAzimuth) : null,
     seconds: Math.round((pass.end - pass.start) / 1000),
     visible: pass.visible,
   };
