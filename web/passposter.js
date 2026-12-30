@@ -182,8 +182,19 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
 
   const facing = compass(pass.peakAzimuth);
   const peak = pass.peak ? (pass.peak instanceof Date ? pass.peak : new Date(pass.peak)) : null;
+  // How long you get, which is the other thing you want when you are outside
+  // with the picture open on a phone.
+  const lasted =
+    Number.isFinite(pass.seconds) && pass.seconds > 0
+      ? Math.floor(pass.seconds / 60) && pass.seconds % 60 === 0
+        ? `${Math.floor(pass.seconds / 60)} min`
+        : Math.floor(pass.seconds / 60)
+          ? `${Math.floor(pass.seconds / 60)} min ${pass.seconds % 60} s`
+          : `${pass.seconds} s`
+      : null;
   const facts = [
     `${Math.round(pass.maxElevation)}° above the horizon`,
+    lasted ? `${lasted} long` : null,
     peak && Number.isFinite(peak.getTime()) ? `highest at ${clockWords(peak)}` : null,
     // The block's phrase, not a second way of saying it: "highest in the east"
     // on both, because the picture is read next to the page or instead of it.
