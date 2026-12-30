@@ -3,6 +3,24 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-30
+
+- A pass now records where it comes up and where it goes down, from the same samples that give its peak: the highest point alone does not tell a reader standing outside which way to face at the start.
+
+- The block says which way the pass comes up and goes down: "It comes up in the north-north-east and goes down in the north-east."
+
+- The picture says the same thing, and how long the pass lasts. A picture taken outside is where the duration and the direction matter most.
+
+- The picture says "highest in the east", the way the block says it, not "to the east": one phrase for one fact, on the page and off it.
+
+- The picture's facts line is measured and set smaller until it fits beside the map. The duration made it long enough to run into the map at a fixed size.
+
+- The picture says highest once, not twice in one line: "highest at 10:07 PM in the east", not "highest at 10:07 PM · highest in the east".
+
+- A pass that lasts whole minutes says "7 min", not "7 min 0 s".
+
+- The picture's new lines are held by its own tests.
+
 ## 2026-12-29
 
 - The kept diary can be saved as one text file. The pages live in this browser and nowhere else, which is the promise and the catch: clearing browser data loses them. "Save the pages as a file" writes them out here, newest first, with the day each was written, and nothing is uploaded to make it.
