@@ -185,7 +185,9 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   const facts = [
     `${Math.round(pass.maxElevation)}° above the horizon`,
     peak && Number.isFinite(peak.getTime()) ? `highest at ${clockWords(peak)}` : null,
-    facing ? `to the ${facing}` : null,
+    // The block's phrase, not a second way of saying it: "highest in the east"
+    // on both, because the picture is read next to the page or instead of it.
+    facing ? `highest in the ${facing}` : null,
   ].filter(Boolean);
   context.fillStyle = 'rgba(169, 163, 184, 0.95)';
   context.font = `400 22px ${FONT}`;
