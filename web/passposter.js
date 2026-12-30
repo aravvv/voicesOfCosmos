@@ -201,8 +201,18 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
     facing ? `highest in the ${facing}` : null,
   ].filter(Boolean);
   context.fillStyle = 'rgba(169, 163, 184, 0.95)';
-  context.font = `400 22px ${FONT}`;
-  context.fillText(facts.join('  ·  '), pad, afterPlace + 104);
+  // Measured against the column and set smaller until it fits, the way the
+  // postcard's numbers line is: the duration made this line long enough to run
+  // into the map at a fixed size.
+  const factsText = facts.join('  ·  ');
+  const factsWidth = 764 - pad - 24;
+  let factsSize = 22;
+  context.font = `400 ${factsSize}px ${FONT}`;
+  while (context.measureText(factsText).width > factsWidth && factsSize > 13) {
+    factsSize -= 1;
+    context.font = `400 ${factsSize}px ${FONT}`;
+  }
+  context.fillText(factsText, pad, afterPlace + 104);
 
   // Which way to look first. On the page this line sits under the time; on a
   // picture taken outside it is the difference between facing the right way and
