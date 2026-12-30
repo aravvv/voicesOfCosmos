@@ -192,14 +192,20 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
           ? `${Math.floor(pass.seconds / 60)} min ${pass.seconds % 60} s`
           : `${pass.seconds} s`
       : null;
-  const facts = [
-    `${Math.round(pass.maxElevation)}° above the horizon`,
-    lasted ? `${lasted} long` : null,
-    peak && Number.isFinite(peak.getTime()) ? `highest at ${clockWords(peak)}` : null,
-    // The block's phrase, not a second way of saying it: "highest in the east"
-    // on both, because the picture is read next to the page or instead of it.
-    facing ? `highest in the ${facing}` : null,
-  ].filter(Boolean);
+  // One "highest", not two: the peak is a time and a direction, and saying
+  // "highest at 10:07 PM · highest in the east" repeats the word without adding
+  // anything.
+  const highest =
+    peak && Number.isFinite(peak.getTime())
+      ? facing
+        ? `highest at ${clockWords(peak)} in the ${facing}`
+        : `highest at ${clockWords(peak)}`
+      : facing
+        ? `highest in the ${facing}`
+        : null;
+  const facts = [`${Math.round(pass.maxElevation)}° above the horizon`, lasted ? `${lasted} long` : null, highest].filter(
+    Boolean
+  );
   context.fillStyle = 'rgba(169, 163, 184, 0.95)';
   // Measured against the column and set smaller until it fits, the way the
   // postcard's numbers line is: the duration made this line long enough to run
