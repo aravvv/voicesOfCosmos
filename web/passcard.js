@@ -190,6 +190,13 @@ function skyChart(pass) {
     .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
     .join(' ');
   const peak = project(pass.maxElevation, pass.peakAzimuth ?? 0);
+  // Which way the pass travels: an arrowhead at the end it sets at, so the line
+  // is not just a shape but a direction.
+  const end = (pass.track ?? []).length ? pass.track[pass.track.length - 1] : null;
+  const tip = end ? project(end.elevation, end.azimuth) : null;
+  const before = (pass.track ?? []).length > 1 ? pass.track[pass.track.length - 2] : null;
+  const tail = before ? project(before.elevation, before.azimuth) : null;
+  const angle = tip && tail ? (Math.atan2(tip[1] - tail[1], tip[0] - tail[0]) * 180) / Math.PI : 0;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
   svg.setAttribute('class', 'passes-sky');
@@ -198,6 +205,11 @@ function skyChart(pass) {
     `<circle class="sky-rim" cx="${centre}" cy="${centre}" r="${radius}" />`,
     `<polyline class="sky-track" points="${line}" />`,
     `<circle class="sky-peak" cx="${peak[0].toFixed(1)}" cy="${peak[1].toFixed(1)}" r="3.5" />`,
+    tip
+      ? `<polygon class="sky-arrow" points="-4,-3.4 4,0 -4,3.4" transform="translate(${tip[0].toFixed(1)} ${tip[1].toFixed(
+          1
+        )}) rotate(${angle.toFixed(0)})" />`
+      : '',
     `<text class="sky-letter" x="${centre}" y="13" text-anchor="middle">N</text>`,
     `<text class="sky-letter" x="${size - 4}" y="${centre + 4}" text-anchor="end">E</text>`,
     `<text class="sky-letter" x="${centre}" y="${size - 3}" text-anchor="middle">S</text>`,

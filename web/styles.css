@@ -1052,6 +1052,11 @@ html, body {
   fill: #ffcf8a;
 }
 
+/* The way the pass travels: the end of the line is the end it sets at. */
+.sky-arrow {
+  fill: rgba(255, 207, 138, 0.9);
+}
+
 .sky-letter {
   fill: rgba(186, 198, 224, 0.75);
   font-family: var(--font-ui);
