@@ -3,6 +3,26 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2026-12-31
+
+- The pass block draws the pass across the sky: a chart looking straight up, the horizon as the ring, north up and east right, the pass drawn from the samples the finder recorded, and a dot where it is highest. The sentence above it says the same thing in words, and the drawing carries that sentence as its own description for a reader who cannot see it.
+
+- A pass now carries the way it crosses the sky, from the horizon up and back, in a dozen or so points: the two ends alone could not be drawn as a curve.
+
+- The chart shows which way the pass travels: an arrowhead at the end it sets at, so the line is a direction and not only a shape.
+
+- The chart is a signpost, so it is small: at 220 pixels it pushed the city line and the controls off the first screen of the block, and it is 176 now.
+
+- The chart's compass letters are drawn at a size that survives being shrunk: the drawing is made at 220 and shown at 176, so a 12 became a 9.6.
+
+- The chart's caption explains the arrow too, not only the dot.
+
+- The chart's projection is one function, with the four directions tested: north at the top, east on the right, overhead in the middle, and an elevation off the scale held at the edge.
+
+- A check holds the arrow on the chart, and one holds the drawing and its description.
+
+- The readme's file table says the block draws the sky.
+
 ## 2026-12-30
 
 - A pass now records where it comes up and where it goes down, from the same samples that give its peak: the highest point alone does not tell a reader standing outside which way to face at the start.
