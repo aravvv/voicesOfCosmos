@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace, recheckWords, duration } from '../passcard.js';
+import { daysAway, linkPlace, recheckWords, duration, skyPoint } from '../passcard.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 
@@ -79,4 +79,26 @@ test('a pass that lasts whole minutes does not end in zero seconds', () => {
   assert.equal(duration(400), '6 min 40 s');
   assert.equal(duration(45), '45 s');
   assert.equal(duration(60), '1 min');
+});
+
+// --- the chart looking up -----------------------------------------------
+
+test('the chart puts north at the top and east on the right', () => {
+  const [nx, ny] = skyPoint(0, 0);
+  assert.equal(Math.round(nx), 110);
+  assert.equal(Math.round(ny), 18);
+  const [ex, ey] = skyPoint(0, 90);
+  assert.equal(Math.round(ex), 202);
+  assert.equal(Math.round(ey), 110);
+});
+
+test('a point overhead is the middle of the chart', () => {
+  const [x, y] = skyPoint(90, 0);
+  assert.equal(Math.round(x), 110);
+  assert.equal(Math.round(y), 110);
+});
+
+test('an elevation off the end of the scale is held at the horizon or overhead', () => {
+  assert.deepEqual(skyPoint(-5, 0), skyPoint(0, 0));
+  assert.deepEqual(skyPoint(120, 0), skyPoint(90, 0));
 });

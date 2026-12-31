@@ -173,18 +173,19 @@ function copyField(text) {
  * North is up, east is right, and a point high in the sky sits near the middle,
  * which is how a star chart reads.
  */
+export function skyPoint(elevation, azimuth, centre = 110, radius = 92) {
+  // North is up, east is right, and a point overhead sits in the middle: the
+  // way a star chart reads when you hold it above your head.
+  const elev = (Math.max(0, Math.min(90, elevation)) * Math.PI) / 180;
+  const az = (azimuth * Math.PI) / 180;
+  return [centre + radius * Math.cos(elev) * Math.sin(az), centre - radius * Math.cos(elev) * Math.cos(az)];
+}
+
 function skyChart(pass) {
   const size = 220;
   const centre = size / 2;
   const radius = centre - 18;
-  const project = (elevation, azimuth) => {
-    const elev = (Math.max(0, Math.min(90, elevation)) * Math.PI) / 180;
-    const az = (azimuth * Math.PI) / 180;
-    return [
-      centre + radius * Math.cos(elev) * Math.sin(az),
-      centre - radius * Math.cos(elev) * Math.cos(az),
-    ];
-  };
+  const project = (elevation, azimuth) => skyPoint(elevation, azimuth, centre, radius);
   const line = (pass.track ?? [])
     .map((point) => project(point.elevation, point.azimuth))
     .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
