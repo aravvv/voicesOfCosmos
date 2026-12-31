@@ -1242,12 +1242,19 @@ async function main() {
         label: chart?.getAttribute('aria-label') ?? null,
         points: track ? track.getAttribute('points').trim().split(/\s+/).length : 0,
         note: document.querySelector('.passes-sky-note')?.hidden === false,
+        // The way it travels, drawn at the end it sets at.
+        arrow: chart?.querySelector('.sky-arrow')?.getAttribute('transform') ?? null,
       };
     });
     check(
       'the block draws the pass across the sky, from the samples it found',
       sky.drawn && sky.points >= 3 && sky.note,
       JSON.stringify(sky)
+    );
+    check(
+      'and the chart shows which way the pass travels',
+      /translate\([\d.]+ [\d.]+\) rotate\(-?\d+\)/.test(sky.arrow ?? ''),
+      String(sky.arrow)
     );
     check(
       'and the drawing says in words what it shows, for a reader who cannot see it',
