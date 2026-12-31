@@ -167,6 +167,45 @@ function copyField(text) {
   return field;
 }
 
+/**
+ * The pass as a shape in the sky: a chart looking straight up, with the horizon
+ * as the ring and the pass drawn from the samples the pass finder recorded.
+ * North is up, east is right, and a point high in the sky sits near the middle,
+ * which is how a star chart reads.
+ */
+function skyChart(pass) {
+  const size = 220;
+  const centre = size / 2;
+  const radius = centre - 18;
+  const project = (elevation, azimuth) => {
+    const elev = (Math.max(0, Math.min(90, elevation)) * Math.PI) / 180;
+    const az = (azimuth * Math.PI) / 180;
+    return [
+      centre + radius * Math.cos(elev) * Math.sin(az),
+      centre - radius * Math.cos(elev) * Math.cos(az),
+    ];
+  };
+  const line = (pass.track ?? [])
+    .map((point) => project(point.elevation, point.azimuth))
+    .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(' ');
+  const peak = project(pass.maxElevation, pass.peakAzimuth ?? 0);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('class', 'passes-sky');
+  svg.setAttribute('role', 'img');
+  svg.innerHTML = [
+    `<circle class="sky-rim" cx="${centre}" cy="${centre}" r="${radius}" />`,
+    `<polyline class="sky-track" points="${line}" />`,
+    `<circle class="sky-peak" cx="${peak[0].toFixed(1)}" cy="${peak[1].toFixed(1)}" r="3.5" />`,
+    `<text class="sky-letter" x="${centre}" y="13" text-anchor="middle">N</text>`,
+    `<text class="sky-letter" x="${size - 4}" y="${centre + 4}" text-anchor="end">E</text>`,
+    `<text class="sky-letter" x="${centre}" y="${size - 3}" text-anchor="middle">S</text>`,
+    `<text class="sky-letter" x="4" y="${centre + 4}" text-anchor="start">W</text>`,
+  ].join('');
+  return svg;
+}
+
 function readCity() {
   // A link that names a place wins over anything this browser kept: someone who
   // was handed "passes over Delhi" wants Delhi, not last week's city. Nothing
@@ -272,6 +311,11 @@ export function mountPasses(root) {
   // does not tell a reader standing outside where to face at the start.
   const path = el('p', 'passes-path');
   path.hidden = true;
+  // The drawing of the sky, under the sentence that says it in words.
+  const sky = el('div', 'passes-sky-wrap');
+  sky.hidden = true;
+  const skyNote = el('p', 'passes-sky-note', 'Looking up: the ring is the horizon, and the dot is the highest point.');
+  skyNote.hidden = true;
   const where = el('p', 'passes-where');
   // Said once, next to the control that changes it: the city on this page is
   // not the visitor’s unless they chose it, and the strip at the top of the
@@ -362,6 +406,8 @@ export function mountPasses(root) {
     heading,
     when,
     path,
+    sky,
+    skyNote,
     further,
     where,
     cityNote,
@@ -438,6 +484,23 @@ export function mountPasses(root) {
     } else {
       path.hidden = true;
       path.textContent = '';
+    }
+
+    // The shape of the pass, when the finder recorded enough of it to draw.
+    const drawable = next && Array.isArray(next.track) && next.track.length >= 3;
+    sky.hidden = !drawable;
+    skyNote.hidden = !drawable;
+    if (drawable) {
+      const chart = skyChart(next);
+      chart.setAttribute(
+        'aria-label',
+        `The sky looking up over ${result.city.name}: the pass comes up in the ${rise}, reaches ${next.maxElevation}° in the ${
+          compass(next.peakAzimuth) ?? 'sky'
+        } and goes down in the ${sets}.`
+      );
+      sky.replaceChildren(chart);
+    } else {
+      sky.replaceChildren();
     }
 
     const recheckText = next ? recheckWords(next) : '';

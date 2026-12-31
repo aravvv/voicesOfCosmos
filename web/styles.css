@@ -1014,6 +1014,57 @@ html, body {
 
 .passes-path[hidden] { display: none; }
 
+/* The sky above the city, looking up: a ring for the horizon, a line for the
+   pass, a dot where it is highest. Small enough to sit under the sentence. */
+.passes-sky-wrap {
+  margin: 0 0 0.2rem;
+}
+
+.passes-sky-wrap[hidden] { display: none; }
+
+.passes-sky {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  /* Centred: the chart is a square in a column, and a square pinned to the left
+     edge of a phone reads as a picture that failed to load its other half. */
+  margin: 0 auto;
+}
+
+.sky-rim {
+  fill: none;
+  stroke: rgba(126, 148, 196, 0.28);
+  stroke-width: 1;
+}
+
+.sky-track {
+  fill: none;
+  stroke: rgba(255, 207, 138, 0.9);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sky-peak {
+  fill: #ffcf8a;
+}
+
+.sky-letter {
+  fill: rgba(186, 198, 224, 0.75);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.passes-sky-note {
+  margin: 0 0 0.6rem;
+  font-size: var(--t-2);
+  color: rgba(186, 198, 224, 0.82);
+  max-width: 40ch;
+}
+
+.passes-sky-note[hidden] { display: none; }
+
 .passes-where {
   margin: 0 0 0.5rem;
   font-size: var(--t-3);

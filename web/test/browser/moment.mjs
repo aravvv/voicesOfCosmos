@@ -1230,7 +1230,32 @@ async function main() {
       skyPath.hidden === false && /It comes up in the .+ and goes down in the ./i.test(skyPath.text ?? ''),
       JSON.stringify(skyPath)
     );
-    // A place that came from the device is where the person is standing, and a
+
+
+    // The shape of the pass, not only its two ends: the drawing has to come
+    // from the samples, so it has to have more than the two ends in it.
+    const sky = await linked.page.evaluate(() => {
+      const chart = document.querySelector('.passes-sky');
+      const track = chart?.querySelector('.sky-track');
+      return {
+        drawn: Boolean(chart),
+        label: chart?.getAttribute('aria-label') ?? null,
+        points: track ? track.getAttribute('points').trim().split(/\s+/).length : 0,
+        note: document.querySelector('.passes-sky-note')?.hidden === false,
+      };
+    });
+    check(
+      'the block draws the pass across the sky, from the samples it found',
+      sky.drawn && sky.points >= 3 && sky.note,
+      JSON.stringify(sky)
+    );
+    check(
+      'and the drawing says in words what it shows, for a reader who cannot see it',
+      ['The sky looking up over ', 'comes up in the ', 'reaches ', ' and goes down in the '].every((part) =>
+        (sky.label ?? '').includes(part)
+      ),
+      String(sky.label)
+    );    // A place that came from the device is where the person is standing, and a
     // link is public. The control has to say what it will carry before it is
     // pressed, and neither the clipboard nor the field the page offers when a
     // browser will not copy may hold the device's coordinates. Synthetic
