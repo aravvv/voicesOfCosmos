@@ -1060,7 +1060,7 @@ html, body {
 .sky-letter {
   fill: rgba(186, 198, 224, 0.75);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .passes-sky-note {

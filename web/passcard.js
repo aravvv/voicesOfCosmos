@@ -210,10 +210,12 @@ function skyChart(pass) {
           1
         )}) rotate(${angle.toFixed(0)})" />`
       : '',
-    `<text class="sky-letter" x="${centre}" y="13" text-anchor="middle">N</text>`,
-    `<text class="sky-letter" x="${size - 4}" y="${centre + 4}" text-anchor="end">E</text>`,
-    `<text class="sky-letter" x="${centre}" y="${size - 3}" text-anchor="middle">S</text>`,
-    `<text class="sky-letter" x="4" y="${centre + 4}" text-anchor="start">W</text>`,
+    // 15 in the drawing's own units, which renders at about 12 on a phone: the
+    // chart is drawn at 220 and shown at 176, so a 12 became a 9.6.
+    `<text class="sky-letter" x="${centre}" y="16" text-anchor="middle">N</text>`,
+    `<text class="sky-letter" x="${size - 2}" y="${centre + 5}" text-anchor="end">E</text>`,
+    `<text class="sky-letter" x="${centre}" y="${size - 2}" text-anchor="middle">S</text>`,
+    `<text class="sky-letter" x="2" y="${centre + 5}" text-anchor="start">W</text>`,
   ].join('');
   return svg;
 }
