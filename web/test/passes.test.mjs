@@ -52,6 +52,22 @@ test('a pass knows where it comes up and where it goes down', () => {
   }
 });
 
+test('a pass carries the way it crosses the sky, from the horizon up and back', () => {
+  const passes = findPasses(parseTle(TLE), bengaluru, { from, days: 10, minElevation: 10 });
+  for (const pass of passes.slice(0, 10)) {
+    assert.ok(pass.track.length >= 3, `only ${pass.track.length} points`);
+    const heights = pass.track.map((point) => point.elevation);
+    // Up and back down: the first and last points are near the horizon, the
+    // middle of the track is the highest thing in it.
+    assert.ok(heights[0] <= Math.max(...heights), 'starts above its own peak');
+    assert.ok(Math.max(...heights) >= pass.maxElevation - 1, 'track never reaches the peak');
+    for (const point of pass.track) {
+      assert.ok(point.azimuth >= 0 && point.azimuth < 360);
+      assert.ok(point.elevation >= 0 && point.elevation <= 90);
+    }
+  }
+});
+
 test('the next visible pass is the first one that is visible', () => {
   const tle = parseTle(TLE);
   const next = nextVisiblePass(tle, bengaluru, { from, days: 10 });

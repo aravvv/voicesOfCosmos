@@ -151,6 +151,17 @@ export function findPasses(tle, observer, { from = Date.now(), days = 10, minEle
       }
       current.end = time;
       current.setAzimuth = now.azimuth;
+      // A few points along the pass, so the page can draw the way it crosses
+      // the sky rather than only naming the two ends. Every sixth sample is
+      // about two minutes at the window's step, which is enough for a curve and
+      // small enough to keep the object cheap.
+      current.samples = current.samples ?? [];
+      if (current.samples.length < 24) {
+        const last = current.samples[current.samples.length - 1];
+        if (!last || Math.abs(now.azimuth - last.azimuth) > 0.5 || Math.abs(now.elevation - last.elevation) > 0.5) {
+          current.samples.push({ elevation: now.elevation, azimuth: now.azimuth });
+        }
+      }
     } else if (current) {
       passes.push(finish(current));
       current = null;
@@ -171,6 +182,14 @@ function finish(pass) {
     maxElevation: Math.round(pass.maxElevation * 10) / 10,
     peakAzimuth: Number.isFinite(pass.peakAzimuth) ? Math.round(pass.peakAzimuth) : null,
     riseAzimuth: Number.isFinite(pass.riseAzimuth) ? Math.round(pass.riseAzimuth) : null,
+    // The way across the sky, rounded to a tenth of a degree: a drawing needs a
+    // shape, not the precision of the prediction.
+    track: Array.isArray(pass.samples)
+      ? pass.samples.map((point) => ({
+          elevation: Math.round(point.elevation * 10) / 10,
+          azimuth: Math.round(point.azimuth * 10) / 10,
+        }))
+      : [],
     setAzimuth: Number.isFinite(pass.setAzimuth) ? Math.round(pass.setAzimuth) : null,
     seconds: Math.round((pass.end - pass.start) / 1000),
     visible: pass.visible,
