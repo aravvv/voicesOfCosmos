@@ -1025,7 +1025,9 @@ html, body {
 .passes-sky {
   display: block;
   width: 100%;
-  max-width: 220px;
+  /* Small: the chart is a signpost, and at 220 pixels it pushed the city line
+     and the controls off the first screen of the block. */
+  max-width: 176px;
   height: auto;
   /* Centred: the chart is a square in a column, and a square pinned to the left
      edge of a phone reads as a picture that failed to load its other half. */

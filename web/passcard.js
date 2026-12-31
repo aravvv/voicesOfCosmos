@@ -314,7 +314,7 @@ export function mountPasses(root) {
   // The drawing of the sky, under the sentence that says it in words.
   const sky = el('div', 'passes-sky-wrap');
   sky.hidden = true;
-  const skyNote = el('p', 'passes-sky-note', 'Looking up: the ring is the horizon, and the dot is the highest point.');
+  const skyNote = el('p', 'passes-sky-note', 'Looking up: the ring is the horizon, the dot is the highest point.');
   skyNote.hidden = true;
   const where = el('p', 'passes-where');
   // Said once, next to the control that changes it: the city on this page is
