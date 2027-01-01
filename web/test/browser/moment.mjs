@@ -1227,7 +1227,9 @@ async function main() {
     });
     check(
       'the block says which way the pass comes up and goes down',
-      skyPath.hidden === false && /It comes up in the .+ and goes down in the ./i.test(skyPath.text ?? ''),
+      skyPath.hidden === false &&
+        /It comes up in the .+ and goes down in the .+/i.test(skyPath.text ?? '') &&
+        /About .+ of it is above 30°\./.test(skyPath.text ?? ''),
       JSON.stringify(skyPath)
     );
 
