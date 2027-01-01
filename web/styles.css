@@ -1040,6 +1040,13 @@ html, body {
   stroke-width: 1;
 }
 
+.sky-thirty {
+  fill: none;
+  stroke: rgba(126, 148, 196, 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
 .sky-track {
   fill: none;
   stroke: rgba(255, 207, 138, 0.9);

@@ -204,6 +204,11 @@ function skyChart(pass) {
   svg.setAttribute('role', 'img');
   svg.innerHTML = [
     `<circle class="sky-rim" cx="${centre}" cy="${centre}" r="${radius}" />`,
+    // Thirty degrees up: the line the sentence above calls the part worth going
+    // out for, drawn so the number has a place on the chart.
+    `<circle class="sky-thirty" cx="${centre}" cy="${centre}" r="${(radius * Math.cos(Math.PI / 6)).toFixed(
+      1
+    )}" />`,
     `<polyline class="sky-track" points="${line}" />`,
     `<circle class="sky-peak" cx="${peak[0].toFixed(1)}" cy="${peak[1].toFixed(1)}" r="3.5" />`,
     tip
