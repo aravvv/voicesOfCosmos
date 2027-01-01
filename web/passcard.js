@@ -498,10 +498,11 @@ export function mountPasses(root) {
     // The way it crosses the sky, from the same element set as the time.
     const rise = next ? compass(next.riseAzimuth) : null;
     const sets = next ? compass(next.setAzimuth) : null;
+    // How much of the pass is worth standing outside for: the part above 30°,
+    // from the same track the chart is drawn from. Computed here because both
+    // the sentence and the drawing's description count it.
+    const high = next ? timeAbove(next) : null;
     if (rise && sets) {
-      // How much of the pass is worth standing outside for: the part above 30°,
-      // from the same track the chart is drawn from.
-      const high = timeAbove(next);
       const above = high ? ` About ${duration(high)} of it is above 30°.` : '';
       path.hidden = false;
       path.textContent = `It comes up in the ${rise} and goes down in the ${sets}.${above}`;
@@ -520,7 +521,7 @@ export function mountPasses(root) {
         'aria-label',
         `The sky looking up over ${result.city.name}: the pass comes up in the ${rise}, reaches ${next.maxElevation}° in the ${
           compass(next.peakAzimuth) ?? 'sky'
-        } and goes down in the ${sets}.`
+        }${high ? `, is above 30° for about ${duration(high)}` : ''} and goes down in the ${sets}.`
       );
       sky.replaceChildren(chart);
     } else {

@@ -1246,12 +1246,26 @@ async function main() {
         note: document.querySelector('.passes-sky-note')?.hidden === false,
         // The way it travels, drawn at the end it sets at.
         arrow: chart?.querySelector('.sky-arrow')?.getAttribute('transform') ?? null,
+        // The thirty-degree ring, at the radius the projection gives it.
+        thirty: (() => {
+          const ring = chart?.querySelector('.sky-thirty');
+          const rim = chart?.querySelector('.sky-rim');
+          if (!ring || !rim) return null;
+          return {
+            ratio: Number(ring.getAttribute('r')) / Number(rim.getAttribute('r')),
+          };
+        })(),
       };
     });
     check(
       'the block draws the pass across the sky, from the samples it found',
       sky.drawn && sky.points >= 3 && sky.note,
       JSON.stringify(sky)
+    );
+    check(
+      'the chart draws the thirty-degree line at the right radius',
+      sky.thirty !== null && Math.abs(sky.thirty.ratio - Math.cos(Math.PI / 6)) < 0.01,
+      JSON.stringify(sky.thirty)
     );
     check(
       'and the chart shows which way the pass travels',
