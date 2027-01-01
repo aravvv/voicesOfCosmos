@@ -510,8 +510,12 @@ export function mountPasses(root) {
     const rise = next ? compass(next.riseAzimuth) : null;
     const sets = next ? compass(next.setAzimuth) : null;
     if (rise && sets) {
+      // How much of the pass is worth standing outside for: the part above 30°,
+      // from the same track the chart is drawn from.
+      const high = timeAbove(next);
+      const above = high ? ` About ${duration(high)} of it is above 30°.` : '';
       path.hidden = false;
-      path.textContent = `It comes up in the ${rise} and goes down in the ${sets}.`;
+      path.textContent = `It comes up in the ${rise} and goes down in the ${sets}.${above}`;
     } else {
       path.hidden = true;
       path.textContent = '';
