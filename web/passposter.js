@@ -7,7 +7,7 @@
 
 import { project } from './geo.js';
 import { LAND } from './world.js';
-import { compass } from './passes.js';
+import { compass, timeAbove } from './passes.js';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -203,9 +203,16 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
       : facing
         ? `highest in the ${facing}`
         : null;
-  const facts = [`${Math.round(pass.maxElevation)}° above the horizon`, lasted ? `${lasted} long` : null, highest].filter(
-    Boolean
-  );
+  // How much of it is worth standing outside for, which is the number you want
+  // when the picture is the only thing you took with you.
+  const above = timeAbove(pass);
+  const good = above ? `above 30° for ${Math.floor(above / 60) ? `${Math.round(above / 60)} min` : `${above} s`}` : null;
+  const facts = [
+    `${Math.round(pass.maxElevation)}° above the horizon`,
+    lasted ? `${lasted} long` : null,
+    good,
+    highest,
+  ].filter(Boolean);
   context.fillStyle = 'rgba(169, 163, 184, 0.95)';
   // Measured against the column and set smaller until it fits, the way the
   // postcard's numbers line is: the duration made this line long enough to run
