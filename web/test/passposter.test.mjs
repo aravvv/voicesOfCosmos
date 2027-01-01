@@ -33,6 +33,11 @@ test('the picture says which way the pass comes up and goes down', () => {
   assert.match(source, /Comes up in the \$\{rise\} and goes down in the \$\{sets\}/);
 });
 
+test('the picture says how much of the pass is above thirty degrees', () => {
+  assert.match(source, /above 30° for/);
+  assert.match(source, /timeAbove\(pass\)/);
+});
+
 test('the picture says how long the pass lasts', () => {
   assert.match(source, /lasted \? `\$\{lasted\} long`/);
 });
