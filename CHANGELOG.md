@@ -3,6 +3,22 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2027-01-01
+
+- The pass block says how much of the pass is worth standing outside for: "About 4 min of it is above 30°", from the track the chart is drawn from, weighted by the time between samples rather than by how many samples there are.
+
+- The chart draws that line: a dashed ring at 30° up, so the number in the sentence has a place on the drawing, and the caption says which ring it is.
+
+- The picture says it too. A picture taken outside is where that number is worth most.
+
+- The time above a height lives with the pass data, where the track is made, rather than in the block that draws it.
+
+- The drawing's description counts the same time the sentence does, for a reader who cannot see the chart.
+
+- A check holds the thirty-degree ring at the radius the projection gives it.
+
+- The picture's own tests hold the thirty-degree line too.
+
 ## 2026-12-31
 
 - The pass block draws the pass across the sky: a chart looking straight up, the horizon as the ring, north up and east right, the pass drawn from the samples the finder recorded, and a dot where it is highest. The sentence above it says the same thing in words, and the drawing carries that sentence as its own description for a reader who cannot see it.
