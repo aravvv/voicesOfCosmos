@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace, recheckWords, duration, skyPoint } from '../passcard.js';
+import { daysAway, linkPlace, recheckWords, duration, skyPoint, timeAbove } from '../passcard.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 
@@ -101,4 +101,26 @@ test('a point overhead is the middle of the chart', () => {
 test('an elevation off the end of the scale is held at the horizon or overhead', () => {
   assert.deepEqual(skyPoint(-5, 0), skyPoint(0, 0));
   assert.deepEqual(skyPoint(120, 0), skyPoint(90, 0));
+});
+
+test('the time above a height is the time, not the number of samples', () => {
+  // Samples bunched near the peak, where the sky moves slowly: a count would
+  // say most of the pass is above 30 degrees, and the times say otherwise.
+  const pass = {
+    track: [
+      { elevation: 10, azimuth: 250, t: 0 },
+      { elevation: 25, azimuth: 260, t: 30 },
+      { elevation: 40, azimuth: 270, t: 60 },
+      { elevation: 60, azimuth: 280, t: 150 },
+      { elevation: 40, azimuth: 290, t: 240 },
+      { elevation: 20, azimuth: 300, t: 300 },
+      { elevation: 5, azimuth: 310, t: 330 },
+    ],
+  };
+  // Above 30, interval by interval, on the midpoint of each: 30..60 (32.5),
+  // 60..150 (50), 150..240 (50) and 240..300 (30), which is 270 seconds of a
+  // 330-second pass. A count of samples would have said 4 of 7, near two thirds.
+  assert.equal(timeAbove(pass), 270);
+  assert.equal(timeAbove(pass, 90), 0);
+  assert.equal(timeAbove({ track: [] }), null);
 });

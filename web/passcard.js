@@ -173,6 +173,22 @@ function copyField(text) {
  * North is up, east is right, and a point high in the sky sits near the middle,
  * which is how a star chart reads.
  */
+/**
+ * How long a pass spends above a given height, from the track it carries. The
+ * intervals are weighted by the time between samples, so the answer is the
+ * time above the line rather than the share of samples above it.
+ */
+export function timeAbove(pass, degrees = 30) {
+  const track = Array.isArray(pass?.track) ? pass.track : [];
+  if (track.length < 2) return null;
+  let seconds = 0;
+  for (let index = 1; index < track.length; index += 1) {
+    const middle = (track[index].elevation + track[index - 1].elevation) / 2;
+    if (middle >= degrees) seconds += track[index].t - track[index - 1].t;
+  }
+  return Math.round(seconds);
+}
+
 export function skyPoint(elevation, azimuth, centre = 110, radius = 92) {
   // North is up, east is right, and a point overhead sits in the middle: the
   // way a star chart reads when you hold it above your head.

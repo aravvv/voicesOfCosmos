@@ -159,7 +159,14 @@ export function findPasses(tle, observer, { from = Date.now(), days = 10, minEle
       if (current.samples.length < 24) {
         const last = current.samples[current.samples.length - 1];
         if (!last || Math.abs(now.azimuth - last.azimuth) > 0.5 || Math.abs(now.elevation - last.elevation) > 0.5) {
-          current.samples.push({ elevation: now.elevation, azimuth: now.azimuth });
+          current.samples.push({
+            elevation: now.elevation,
+            azimuth: now.azimuth,
+            // Seconds into the pass: the samples are not evenly spaced, because
+            // they are recorded when the sky has moved half a degree, so a
+            // count of samples would over-weight the fast part of the pass.
+            t: Math.round((time - current.start) / 1000),
+          });
         }
       }
     } else if (current) {
@@ -188,6 +195,7 @@ function finish(pass) {
       ? pass.samples.map((point) => ({
           elevation: Math.round(point.elevation * 10) / 10,
           azimuth: Math.round(point.azimuth * 10) / 10,
+          t: point.t,
         }))
       : [],
     setAzimuth: Number.isFinite(pass.setAzimuth) ? Math.round(pass.setAzimuth) : null,
