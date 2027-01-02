@@ -15,6 +15,7 @@ import {
   encodeMoment,
   decodeMoment,
   greatCircleKm,
+  movementWords,
 } from './cosmos.js';
 import { play, playOrbit, renderWav, renderBuffer, envelope } from './audio.js';
 import { orbitChapters, orbitTrack, lapMinutes } from './orbit.js';
@@ -1601,11 +1602,25 @@ if (!savedMoment) {
 function headlineForMoment() {
   const headline = document.querySelector('.headline');
   if (!headline) return;
-  const soft = el('span', 'soft', 'It had been moving all night.');
+  // The moment's own hour, not the reader's: a link to a reading taken at
+  // eleven in the morning cannot say the station had been moving all night.
+  const soft = el('span', 'soft', movementWords(new Date(savedMoment.iss.timestamp * 1000), { past: true }));
   headline.replaceChildren(document.createTextNode('There was a small house above your head. '), soft);
 }
 
+/**
+ * On the live page the second line follows the clock, once, as the page opens.
+ * It is the one sentence above the reading, so it is set before anything is
+ * asked for rather than after: nothing about it depends on the station
+ * answering.
+ */
+function headlineForNow() {
+  const soft = document.querySelector('.headline .soft');
+  if (soft) soft.textContent = movementWords(new Date());
+}
+
 if (savedMoment) headlineForMoment();
+else headlineForNow();
 
 /**
  * Where the reading sits in a kept moment.

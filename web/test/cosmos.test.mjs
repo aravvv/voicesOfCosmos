@@ -326,3 +326,17 @@ test('a diary title starts with a capital, even over an ocean', () => {
   const diary = diaryFor({ latitude: 8.37, longitude: 150.06, altitude: 414, velocity: 27600, visibility: 'daylight' }, { solarEvents: 1 });
   assert.match(diary.title, /^[A-Z]/);
 });
+
+import { movementWords } from '../cosmos.js';
+
+test('the headline follows the clock, not the hour it was written', () => {
+  const at = (hour) => new Date(2027, 0, 2, hour, 30);
+  assert.equal(movementWords(at(2)), 'It has been moving all night.');
+  assert.equal(movementWords(at(7)), 'It has been moving all morning.');
+  assert.equal(movementWords(at(14)), 'It has been moving all afternoon.');
+  assert.equal(movementWords(at(19)), 'It has been moving all evening.');
+  assert.equal(movementWords(at(23)), 'It has been moving all night.');
+  // A moment in a link already happened, so it is in the past tense and in the
+  // hour it happened in, not the hour it is opened in.
+  assert.equal(movementWords(at(9), { past: true }), 'It had been moving all morning.');
+});

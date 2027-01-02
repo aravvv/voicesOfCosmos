@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { NOT_PUBLISHED, stageSite } from '../../../tools/stage-site.mjs';
+import { movementWords } from '../../cosmos.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -945,12 +946,16 @@ async function main() {
       };
     });
     const headline = await saved.page.evaluate(() => document.querySelector('.headline')?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
+    // The part of the day is the moment's own hour, worked out by the same
+    // function the page uses: a reading taken at half past five in the evening
+    // cannot say the station had been moving all night.
+    const expected = movementWords(new Date(READING.timestamp * 1000), { past: true });
     check(
       'the headline is about then, in the same voice',
       /^There was a small house above your head\./.test(headline ?? '') &&
-        /had been moving all night/i.test(headline ?? '') &&
+        (headline ?? '').endsWith(expected) &&
         !/There is /.test(headline ?? ''),
-      headline
+      `${headline} (expected to end "${expected}")`
     );
 
     const order = await saved.page.evaluate(() => {

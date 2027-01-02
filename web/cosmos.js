@@ -538,6 +538,28 @@ export function orbitFacts(iss) {
 }
 
 /**
+ * The headline's second line: what the station has been doing while you were
+ * getting on with your day.
+ *
+ * It said "It has been moving all night" at every hour, which is a page that
+ * has not looked out of the window. Four windows of the clock, so the sentence
+ * is true whenever it is read, and the past tense for a moment in a link, which
+ * is a thing that already happened.
+ */
+export function movementWords(when = new Date(), { past = false } = {}) {
+  const hour = when.getHours();
+  const part =
+    hour >= 5 && hour < 12
+      ? 'all morning'
+      : hour >= 12 && hour < 17
+        ? 'all afternoon'
+        : hour >= 17 && hour < 21
+          ? 'all evening'
+          : 'all night';
+  return `It ${past ? 'had' : 'has'} been moving ${part}.`;
+}
+
+/**
  * The facts pane. `source: 'reading'` rows come from the numbers on the page;
  * the rest are NASA’s published figures.
  */
