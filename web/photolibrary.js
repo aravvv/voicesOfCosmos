@@ -6,7 +6,7 @@
 // live and nothing pretends to be: these are photographs the crew took, and
 // the note says so once, in the page’s own voice.
 
-import { PHOTOS, dateWords, newestWords, altitudeKm } from './stationphotos.js';
+import { PHOTOS, dateWords, newestWords, altitudeKm, titleAdds } from './stationphotos.js';
 import { expandable } from './expand.js';
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -93,7 +93,10 @@ export function photoLibrary() {
       image.removeAttribute('srcset');
     }
     image.alt = photo.title || 'A photograph of Earth taken from the International Space Station';
-    title.textContent = photo.title || '';
+    // A title that is only the caption's own opening words is the reader
+    // meeting the same sentence twice, so it is not shown.
+    title.textContent = titleAdds(photo) ? photo.title || '' : '';
+    title.hidden = !title.textContent;
     caption.textContent = photo.caption || '';
     // The photograph’s own altitude, from the caption NASA published with it.
     const altitude = altitudeKm(photo.caption);

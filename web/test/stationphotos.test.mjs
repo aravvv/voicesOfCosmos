@@ -64,3 +64,28 @@ test('a photograph carries its own altitude, converted from NASA\'s miles', () =
   // number it can stand behind.
   for (const photo of PHOTOS) assert.ok(altitudeKm(photo.caption), `${photo.id} has no altitude in its caption`);
 });
+
+import { titleAdds } from '../stationphotos.js';
+
+test('a title that is the caption\'s own opening words is not shown twice', () => {
+  const same = {
+    title: 'The sun illuminating a cloudy Pacific Ocean',
+    caption:
+      'This view from a window on the SpaceX Dragon highlights the sun illuminating a cloudy Pacific Ocean as the International Space Station orbited 263 miles above Earth.',
+  };
+  assert.equal(titleAdds(same), false);
+  // The last photograph's caption opens with the title word for word.
+  const last = PHOTOS[PHOTOS.length - 1];
+  assert.equal(titleAdds(last), false);
+});
+
+test('a title that says something the caption does not is kept', () => {
+  const extra = {
+    title: 'Noctilucent clouds pictured above far western Kazakhstan',
+    caption:
+      'Noctilucent clouds, polar mesospheric clouds illuminated by sunlight just after the Sun has set below the horizon, are pictured from the International Space Station.',
+  };
+  assert.equal(titleAdds(extra), true);
+  // No title at all is not a title worth showing.
+  assert.equal(titleAdds({ caption: 'A photograph.' }), false);
+});

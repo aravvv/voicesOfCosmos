@@ -125,6 +125,31 @@ export const PHOTOS = [
   page: `https://images.nasa.gov/details/${photo.id}`,
 }));
 
+/**
+ * Whether a photograph's title is worth showing above its caption.
+ *
+ * Every title here is a short summary of NASA's caption, so on most of them the
+ * reader met the same words twice in a row: "The sun illuminating a cloudy
+ * Pacific Ocean" sat directly above a caption that opens "This view from a
+ * window on the SpaceX Dragon highlights the sun illuminating a cloudy Pacific
+ * Ocean". The title stays when it says something the caption does not, and goes
+ * when it is the caption's own words moved up a line.
+ */
+export function titleAdds(photo) {
+  const words = (text) =>
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+  const title = words(photo?.title);
+  if (!title.length) return false;
+  const caption = ` ${words(photo?.caption).join(' ')} `;
+  if (!caption.trim()) return true;
+  const opening = title.slice(0, Math.min(4, title.length)).join(' ');
+  return !caption.includes(` ${opening} `);
+}
+
 /** The set, newest first, with the words each one needs. */
 export function stationPhotoSet() {
   return PHOTOS;
