@@ -246,7 +246,12 @@ test('a Sun that was never asked says so', () => {
 import { solarLabel } from '../cosmos.js';
 
 test('a working feed reports the notices it found', () => {
-  assert.deepEqual(solarLabel({ status: 'ok', count: 0 }), { value: 'quiet', note: '' });
+  // A count on its own leaves the reader to guess what was counted: the line
+  // under the facts says what a notice is and who posts them.
+  const quiet = solarLabel({ status: 'ok', count: 0 });
+  assert.equal(quiet.value, 'quiet');
+  assert.match(quiet.note, /Space Weather Prediction Center/);
+  assert.match(solarLabel({ status: 'ok', count: 4 }).note, /solar flares/);
   assert.equal(solarLabel({ status: 'ok', count: 1 }).value, '1 notice from NOAA');
   assert.equal(solarLabel({ status: 'ok', count: 4 }).value, '4 notices from NOAA');
 });

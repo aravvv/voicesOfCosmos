@@ -374,10 +374,14 @@ export function solarLabel(solar) {
   // card that is NOAA’s rather than NASA’s.
   // The row's label says "Space weather" now, so the value does not say it a
   // second time: it was a sentence in a cell, and it broke across three lines
-  // under a label that already named the subject.
+  // under a label that already named the subject. What a notice is belongs in
+  // the line under the facts, where there is room for it.
   return {
     value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'} from NOAA`,
-    note: '',
+    note:
+      count === 0
+        ? 'NOAA’s Space Weather Prediction Center has nothing posted right now, so the music plays plain.'
+        : 'NOAA’s Space Weather Prediction Center posts them: solar flares, geomagnetic storms, radio blackouts. They are what makes the music push against its key.',
   };
 }
 
