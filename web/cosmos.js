@@ -372,8 +372,11 @@ export function solarLabel(solar) {
   // "36 notices" leaves the visitor to guess what is being counted. The noun
   // says it, and the source stays in the line: this is the one number on the
   // card that is NOAA’s rather than NASA’s.
+  // The row's label says "Space weather" now, so the value does not say it a
+  // second time: it was a sentence in a cell, and it broke across three lines
+  // under a label that already named the subject.
   return {
-    value: count === 0 ? 'quiet' : `${count} space weather ${count === 1 ? 'notice' : 'notices'} from NOAA`,
+    value: count === 0 ? 'quiet' : `${count} ${count === 1 ? 'notice' : 'notices'} from NOAA`,
     note: '',
   };
 }
@@ -411,11 +414,13 @@ export function mappingRows(iss, solarEvents = 0) {
             : 'soft, in between',
     },
     {
-      reading: 'Sun',
+      // The same label and the same words as the card above it: one count, one
+      // name, whichever of the two a reader is looking at.
+      reading: 'Space weather',
       value:
         solarEvents === null || solarEvents === undefined
           ? 'not asked'
-          : `${solarEvents} space weather ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
+          : `${solarEvents} ${solarEvents === 1 ? 'notice' : 'notices'} from NOAA`,
       decision: music.complexity > 0.5 ? 'a thicker harmony, and sparkles on top' : 'a thin, plain texture',
     },
     {

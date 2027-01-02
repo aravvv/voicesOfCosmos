@@ -597,6 +597,11 @@ html, body {
 
 .fact { margin: 0; }
 
+/* A value that carries its source rather than a unit gets the whole card: in
+   half of it, "86 notices from NOAA" broke onto three lines under a two-word
+   label, and the grid read as broken rather than as two columns. */
+.fact-wide { grid-column: 1 / -1; }
+
 .fact dt {
   font-size: var(--t-1);
   letter-spacing: 0.14em;

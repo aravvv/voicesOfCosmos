@@ -167,10 +167,14 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const height = fact('Height');
   const speed = fact('Speed');
   const light = fact('Light');
-  const sun = fact('Sun');
+  const sun = fact('Space weather');
 
   const sunLabel = solarLabel(solar);
   sun.textContent = sunLabel.value;
+  // This row is a count with the name of who counted it, not a number with a
+  // unit. In half the card it broke into three lines and left the grid looking
+  // broken, so it takes the whole width.
+  sun.parentElement.classList.add('fact-wide');
   const feedNote = el('p', 'feed-note', sunLabel.note);
   feedNote.hidden = !sunLabel.note;
 

@@ -218,7 +218,7 @@ import { mappingRows } from '../cosmos.js';
 test('the mapping is five rows, each with a reading and a decision', () => {
   const rows = mappingRows(snapshot, 2);
   assert.equal(rows.length, 5);
-  assert.deepEqual(rows.map((row) => row.reading), ['Height', 'Speed', 'Light', 'Sun', 'Place']);
+  assert.deepEqual(rows.map((row) => row.reading), ['Height', 'Speed', 'Light', 'Space weather', 'Place']);
   for (const row of rows) {
     assert.ok(row.value.length > 0, `${row.reading} needs a value`);
     assert.ok(row.decision.length > 0, `${row.reading} needs a decision`);
@@ -232,7 +232,7 @@ test('the rows say the numbers the mapping actually used', () => {
   assert.equal(speed.value, '27,609 km/h');
   assert.match(speed.decision, /62 bpm/);
   assert.equal(light.value, 'in daylight');
-  assert.equal(sun.value, '2 space weather notices from NOAA');
+  assert.equal(sun.value, '2 notices from NOAA');
   assert.equal(place.value, 'North America');
   assert.match(place.decision, /cosmic scale/);
 });
@@ -247,8 +247,8 @@ import { solarLabel } from '../cosmos.js';
 
 test('a working feed reports the notices it found', () => {
   assert.deepEqual(solarLabel({ status: 'ok', count: 0 }), { value: 'quiet', note: '' });
-  assert.equal(solarLabel({ status: 'ok', count: 1 }).value, '1 space weather notice from NOAA');
-  assert.equal(solarLabel({ status: 'ok', count: 4 }).value, '4 space weather notices from NOAA');
+  assert.equal(solarLabel({ status: 'ok', count: 1 }).value, '1 notice from NOAA');
+  assert.equal(solarLabel({ status: 'ok', count: 4 }).value, '4 notices from NOAA');
 });
 
 test('a feed that is out of requests says so, and does not pretend', () => {
