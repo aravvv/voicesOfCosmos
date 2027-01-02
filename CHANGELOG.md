@@ -3,6 +3,24 @@
 What changed on the page, newest day first. One line per commit, written for
 someone who visited the day before.
 
+## 2027-01-02
+
+- The card's fourth fact is no longer labelled "Sun" while counting something else. It says "Space weather", and the count fits on one line instead of breaking across three under a label that did not name it.
+
+- The line under the facts says what a notice is and who posts them, so "86 notices" is a number with a meaning rather than a number with a source.
+
+- The facts stop gluing NASA's "five miles a second" to the reading's own speed with an "about" between them. They are 600 km/h apart, and each now carries the name of whoever says it.
+
+- The headline's second line follows the clock: "all morning", "all afternoon", "all evening", "all night". It said "all night" at nine in the morning. A moment in a link uses the hour it was taken, in the past tense.
+
+- The clock and the length on a pass line come from the same rounded minute, so "7:54 to 8:00 PM, 6 min 40 s long" cannot happen: the line reads "7:54 to 8:01 PM, 7 min long" and adds up.
+
+- The picture takes its clock and its length from that same rounding, so a picture on a phone outside agrees with the line it was made from.
+
+- The time above 30° is counted in whole minutes, the way the picture counts it, instead of "about 3 min 30 s" after the word "about".
+
+- The artwork no longer shows a title made of the caption's own opening words: the caption alone, in NASA's words, then where and when it was taken.
+
 ## 2027-01-01
 
 - The pass block says how much of the pass is worth standing outside for: "About 4 min of it is above 30°", from the track the chart is drawn from, weighted by the time between samples rather than by how many samples there are.
