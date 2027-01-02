@@ -543,7 +543,6 @@ export function orbitFacts(iss) {
  */
 export function stationFacts(iss) {
   const lap = orbitFacts(iss);
-  const speed = Math.round(Number.isFinite(iss.velocity) ? iss.velocity : 27600);
 
   return [
     {
@@ -557,7 +556,12 @@ export function stationFacts(iss) {
       source: 'nasa',
     },
     {
-      text: `It travels at five miles a second, about ${speed.toLocaleString('en-US')} km/h on this reading.`,
+      // "five miles a second, about 27,557 km/h on this reading" put an "about"
+      // between NASA's rounded figure and the exact number from the card, as if
+      // they were the same number. They are 600 km/h apart: five miles a second
+      // is 28,163, and NASA rounds it to 28,000. Two numbers, each with the
+      // name of whoever says it, so neither has to stand for the other.
+      text: `It travels at about five miles a second, which NASA rounds to 28,000 km/h. The number on the card above is this reading's own speed, a little lower.`,
       source: 'nasa',
     },
     {
