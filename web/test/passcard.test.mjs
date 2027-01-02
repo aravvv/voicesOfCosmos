@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { daysAway, linkPlace, recheckWords, duration, skyPoint } from '../passcard.js';
-import { timeAbove, shownWindow } from '../passes.js';
+import { timeAbove, shownWindow, aboutMinutes } from '../passes.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 
@@ -143,4 +143,14 @@ test('a pass that already lands on whole minutes is left alone', () => {
   const clock = shownWindow(pass);
   assert.equal(duration(clock.seconds), '5 min');
   assert.equal(clock.start.getMinutes(), 48);
+});
+
+test('the time above thirty degrees is counted in whole minutes, the way the picture counts it', () => {
+  // 210 seconds is three and a half minutes. "About 3 min 30 s" is a second of
+  // a pass you watch with your eyes, said twice over, after the word "about".
+  assert.equal(aboutMinutes(210), '4 min');
+  assert.equal(aboutMinutes(180), '3 min');
+  assert.equal(aboutMinutes(40), '1 min');
+  assert.equal(aboutMinutes(20), 'under a minute');
+  assert.equal(aboutMinutes(0), '');
 });

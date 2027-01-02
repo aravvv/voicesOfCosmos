@@ -237,6 +237,21 @@ export function shownWindow(pass) {
   return { start, end, seconds: Math.round((end.getTime() - start.getTime()) / 1000) };
 }
 
+/**
+ * A part of a pass, in whole minutes.
+ *
+ * The time above thirty degrees is measured from the track in seconds, and the
+ * sentence that used it said "about 3 min 30 s": a second of a pass you watch
+ * with your eyes, said twice over, in a sentence that had already said "about".
+ * Whole minutes, the same way the picture counts them, so the page and the
+ * picture cannot disagree about the same part of the same pass.
+ */
+export function aboutMinutes(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  const minutes = Math.round(seconds / 60);
+  return minutes < 1 ? 'under a minute' : `${minutes} min`;
+}
+
 const COMPASS = [
   'north',
   'north-north-east',

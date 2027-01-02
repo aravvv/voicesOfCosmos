@@ -7,7 +7,7 @@
 
 import { project } from './geo.js';
 import { LAND } from './world.js';
-import { compass, timeAbove, shownWindow } from './passes.js';
+import { compass, timeAbove, shownWindow, aboutMinutes } from './passes.js';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -208,7 +208,7 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   // How much of it is worth standing outside for, which is the number you want
   // when the picture is the only thing you took with you.
   const above = timeAbove(pass);
-  const good = above ? `above 30° for ${Math.floor(above / 60) ? `${Math.round(above / 60)} min` : `${above} s`}` : null;
+  const good = above ? `above 30° for ${aboutMinutes(above)}` : null;
   const facts = [
     `${Math.round(pass.maxElevation)}° above the horizon`,
     lasted ? `${lasted} long` : null,

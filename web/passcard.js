@@ -7,7 +7,7 @@
 // set was used and how old it is, so a stale one cannot pass itself off as
 // current.
 
-import { parseTle, findPassesCached, ageHours, compass, TLE_URL, timeAbove, shownWindow } from './passes.js';
+import { parseTle, findPassesCached, ageHours, compass, TLE_URL, timeAbove, shownWindow, aboutMinutes } from './passes.js';
 import { decodeWhere, encodeWhere } from './cosmos.js';
 import { nearestCityPlace } from './cities.js';
 import { passPosterBlob } from './passposter.js';
@@ -503,8 +503,16 @@ export function mountPasses(root) {
     // from the same track the chart is drawn from. Computed here because both
     // the sentence and the drawing's description count it.
     const high = next ? timeAbove(next) : null;
+    const aboveWords = high ? aboutMinutes(high) : '';
+    // "about about" is not a sentence: the drawing's description keeps the
+    // "about" for a length in minutes and drops it for one under a minute.
+    const aboveSpoken = aboveWords === 'under a minute' ? aboveWords : aboveWords ? `about ${aboveWords}` : '';
     if (rise && sets) {
-      const above = high ? ` About ${duration(high)} of it is above 30°.` : '';
+      const above = !aboveWords
+        ? ''
+        : aboveWords === 'under a minute'
+          ? ' Less than a minute of it is above 30°.'
+          : ` About ${aboveWords} of it is above 30°.`;
       path.hidden = false;
       path.textContent = `It comes up in the ${rise} and goes down in the ${sets}.${above}`;
     } else {
@@ -522,7 +530,7 @@ export function mountPasses(root) {
         'aria-label',
         `The sky looking up over ${result.city.name}: the pass comes up in the ${rise}, reaches ${next.maxElevation}° in the ${
           compass(next.peakAzimuth) ?? 'sky'
-        }${high ? `, is above 30° for about ${duration(high)}` : ''} and goes down in the ${sets}.`
+        }${aboveSpoken ? `, is above 30° for ${aboveSpoken}` : ''} and goes down in the ${sets}.`
       );
       sky.replaceChildren(chart);
     } else {
