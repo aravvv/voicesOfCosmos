@@ -168,6 +168,11 @@ function positionCard(iss, solar, { saved = false } = {}) {
   const speed = fact('Speed');
   const light = fact('Light');
   const sun = fact('Space weather');
+  // The light is a state, not a number, and it used to share a row with the
+  // count. With the count on its own line the light was left alone in half a
+  // row, so it takes the width too: two numbers side by side, then two states
+  // one under the other.
+  light.parentElement.classList.add('fact-wide');
 
   const sunLabel = solarLabel(solar);
   sun.textContent = sunLabel.value;
