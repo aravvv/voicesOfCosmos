@@ -86,6 +86,23 @@ function elementAge(hours) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
+/**
+ * The clock and the length, from the same rounding.
+ *
+ * The times were shown to the minute and the length to the second, so one line
+ * read "7:54 to 8:00 PM, 6 min 40 s long" and the arithmetic in front of the
+ * reader did not add up: 7:54 to 8:00 is six minutes. Thirty seconds is
+ * invisible for a pass you watch with your eyes; a line that does not add up is
+ * not. Both come from the same rounded minute now, and the length is the
+ * difference between the two times on the line.
+ */
+export function shownWindow(pass) {
+  const minute = 60000;
+  const start = new Date(Math.round(pass.start.getTime() / minute) * minute);
+  const end = new Date(Math.round(pass.end.getTime() / minute) * minute);
+  return { start, end, seconds: Math.round((end.getTime() - start.getTime()) / 1000) };
+}
+
 export function duration(seconds) {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
@@ -481,12 +498,13 @@ export function mountPasses(root) {
     } else {
       when.classList.remove('passes-none');
       const facing = compass(next.peakAzimuth);
+      const clock = shownWindow(next);
       when.replaceChildren(
-        document.createTextNode(`${dateWords(next.start)}, ${timeRange(next.start, next.end)}. `),
+        document.createTextNode(`${dateWords(clock.start)}, ${timeRange(clock.start, clock.end)}. `),
         el(
           'span',
           'passes-soft',
-          `${next.maxElevation}° high, ${duration(next.seconds)} long, ${daysAway(next)}${facing ? `, highest in the ${facing}` : ''}.`
+          `${next.maxElevation}° high, ${duration(clock.seconds)} long, ${daysAway(next)}${facing ? `, highest in the ${facing}` : ''}.`
         )
       );
     }
@@ -540,6 +558,7 @@ export function mountPasses(root) {
         el('li', 'passes-next-head', 'Also visible from there:'),
         ...later.map((pass) => {
           const facing = compass(pass.peakAzimuth);
+          const clock = shownWindow(pass);
           return el(
             'li',
             'passes-next-row',
@@ -550,7 +569,7 @@ export function mountPasses(root) {
             // The same label as the pass above it: a bare "north-east" next to
             // "highest in the east" leaves the reader to work out what the
             // direction in the row is the direction of.
-            `${dateWords(pass.start)}, ${timeRange(pass.start, pass.end)}, ${pass.maxElevation}° high, ${duration(pass.seconds)} long${facing ? `, highest in the ${facing}` : ''}, ${daysAway(pass)}`
+            `${dateWords(clock.start)}, ${timeRange(clock.start, clock.end)}, ${pass.maxElevation}° high, ${duration(clock.seconds)} long${facing ? `, highest in the ${facing}` : ''}, ${daysAway(pass)}`
           );
         })
       );
@@ -660,9 +679,10 @@ export function mountPasses(root) {
         return;
       }
       const facing = compass(first.peakAzimuth);
+      const firstClock = shownWindow(first);
       further.replaceChildren(
         document.createTextNode(
-          `The first one you could see is ${dateWords(first.start)}, ${timeRange(first.start, first.end)}, ${daysAway(first)}. `
+          `The first one you could see is ${dateWords(firstClock.start)}, ${timeRange(firstClock.start, firstClock.end)}, ${daysAway(first)}. `
         ),
         el(
           'span',

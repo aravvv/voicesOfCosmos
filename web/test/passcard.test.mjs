@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace, recheckWords, duration, skyPoint } from '../passcard.js';
+import { daysAway, linkPlace, recheckWords, duration, skyPoint, shownWindow } from '../passcard.js';
 import { timeAbove } from '../passes.js';
 
 const at = (iso) => ({ start: new Date(iso) });
@@ -124,4 +124,23 @@ test('the time above a height is the time, not the number of samples', () => {
   assert.equal(timeAbove(pass), 270);
   assert.equal(timeAbove(pass, 90), 0);
   assert.equal(timeAbove({ track: [] }), null);
+});
+
+test('the clock on the line and the length on the line add up', () => {
+  // A real pass of six minutes and forty seconds: the block used to show
+  // "7:54 to 8:00 PM, 6 min 40 s long", and 7:54 to 8:00 is six minutes.
+  const pass = { start: new Date(2027, 0, 3, 19, 54, 12), end: new Date(2027, 0, 3, 20, 0, 52) };
+  const clock = shownWindow(pass);
+  assert.equal(clock.start.getMinutes(), 54);
+  assert.equal(clock.start.getHours(), 19);
+  assert.equal(clock.end.getMinutes(), 1);
+  assert.equal(clock.end.getHours(), 20);
+  assert.equal(duration(clock.seconds), '7 min');
+});
+
+test('a pass that already lands on whole minutes is left alone', () => {
+  const pass = { start: new Date(2027, 0, 4, 5, 48, 0), end: new Date(2027, 0, 4, 5, 53, 0) };
+  const clock = shownWindow(pass);
+  assert.equal(duration(clock.seconds), '5 min');
+  assert.equal(clock.start.getMinutes(), 48);
 });
