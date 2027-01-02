@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysAway, linkPlace, recheckWords, duration, skyPoint, shownWindow } from '../passcard.js';
-import { timeAbove } from '../passes.js';
+import { daysAway, linkPlace, recheckWords, duration, skyPoint } from '../passcard.js';
+import { timeAbove, shownWindow } from '../passes.js';
 
 const at = (iso) => ({ start: new Date(iso) });
 

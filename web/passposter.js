@@ -7,7 +7,7 @@
 
 import { project } from './geo.js';
 import { LAND } from './world.js';
-import { compass, timeAbove } from './passes.js';
+import { compass, timeAbove, shownWindow } from './passes.js';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -168,8 +168,14 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
 
   const afterPlace = 232 + (place.length - 1) * 70;
 
-  const start = pass.start instanceof Date ? pass.start : new Date(pass.start);
-  const end = pass.end instanceof Date ? pass.end : new Date(pass.end);
+  // The same rounded minute the block uses, so a picture taken out of the house
+  // cannot say a different length from the line it was made from.
+  const clock = shownWindow({
+    start: pass.start instanceof Date ? pass.start : new Date(pass.start),
+    end: pass.end instanceof Date ? pass.end : new Date(pass.end),
+  });
+  const start = clock.start;
+  const end = clock.end;
   // Day then month, like every date the page writes: the reader's locale gave
   // "Wednesday, December 30" on a picture made by a page that says 30 December.
   // The year is in it because the picture is kept: a pass read a year later
@@ -184,14 +190,10 @@ export function drawPassPoster(canvas, { city, pass, elementAgeHours = null, ele
   const peak = pass.peak ? (pass.peak instanceof Date ? pass.peak : new Date(pass.peak)) : null;
   // How long you get, which is the other thing you want when you are outside
   // with the picture open on a phone.
-  const lasted =
-    Number.isFinite(pass.seconds) && pass.seconds > 0
-      ? Math.floor(pass.seconds / 60) && pass.seconds % 60 === 0
-        ? `${Math.floor(pass.seconds / 60)} min`
-        : Math.floor(pass.seconds / 60)
-          ? `${Math.floor(pass.seconds / 60)} min ${pass.seconds % 60} s`
-          : `${pass.seconds} s`
-      : null;
+  // The window's own length, which is a whole number of minutes by
+  // construction, so the picture never carries a "6 min 40 s" beside a clock
+  // that says six minutes.
+  const lasted = clock.seconds > 0 ? `${Math.round(clock.seconds / 60)} min` : null;
   // One "highest", not two: the peak is a time and a direction, and saying
   // "highest at 10:07 PM · highest in the east" repeats the word without adding
   // anything.

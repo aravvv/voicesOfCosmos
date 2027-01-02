@@ -52,3 +52,11 @@ test('both entry points are exported for the page to use', () => {
   assert.equal(typeof drawPassPoster, 'function');
   assert.equal(typeof passPosterBlob, 'function');
 });
+
+test('the picture takes its clock and its length from the same rounded minute as the line', () => {
+  // A picture is the thing people take outside, so it is the last place that
+  // should disagree with the page it came from about how long the pass lasts.
+  assert.match(source, /shownWindow\(\{/);
+  assert.match(source, /clock\.seconds/);
+  assert.doesNotMatch(source, /pass\.seconds % 60/);
+});

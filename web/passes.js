@@ -220,6 +220,23 @@ export function timeAbove(pass, degrees = 30) {
   return Math.round(seconds);
 }
 
+/**
+ * The clock and the length, from the same rounding.
+ *
+ * The times were shown to the minute and the length to the second, so one line
+ * read "7:54 to 8:00 PM, 6 min 40 s long" and the arithmetic in front of the
+ * reader did not add up: 7:54 to 8:00 is six minutes. Thirty seconds is
+ * invisible for a pass you watch with your eyes; a line that does not add up is
+ * not. Both come from the same rounded minute now, and the length is the
+ * difference between the two times on the line.
+ */
+export function shownWindow(pass) {
+  const minute = 60000;
+  const start = new Date(Math.round(pass.start.getTime() / minute) * minute);
+  const end = new Date(Math.round(pass.end.getTime() / minute) * minute);
+  return { start, end, seconds: Math.round((end.getTime() - start.getTime()) / 1000) };
+}
+
 const COMPASS = [
   'north',
   'north-north-east',
